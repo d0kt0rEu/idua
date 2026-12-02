@@ -71,7 +71,7 @@ git add .
 git commit -m "Idua: repo skeleton and LFS session-1 scripts"
 gh repo create idua --public --source . --push
 ```
-- [ ] Repo is up at `github.com/d0kt0rEu/idua`.
+- [x] Repo is up at `github.com/d0kt0rEu/idua`.
 - [ ] From now on every command goes into `docs/build-log.md` with a note on why.
 
 ## 6. Stop point: measure 1 SBU (10 min + the build)
@@ -93,7 +93,7 @@ time { ../configure --prefix=$LFS/tools \
              --enable-default-hash-style=gnu && make && make install; }
 cd $LFS/sources && rm -rf binutils-2.47
 ```
-- [ ] The `real` time is **1 SBU**. Write it in the build log. Every other package's time in the book is a multiple of it.
+- [x] The `real` time is **1 SBU** (21.1 s). Write it in the build log. Every other package's time in the book is a multiple of it.
 
 ## Remember for later
 - Limine, not GRUB (chapter 10 is replaced). Idua's kernel goes in its own folder on Arch's ESP plus a `limine.conf` entry.

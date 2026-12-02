@@ -14,7 +14,7 @@ Newest session at the bottom.
 | Arch ESP | `nvme0n1p1`, 1 GB vfat, on the Intel 512 GB (Arch disk). mounted at `/boot`, 738 MB free of 1022 MB |
 | limine.conf | `/boot/EFI/BOOT/limine.conf` |
 | Host toolchain | GCC 16.2.1, Binutils 2.47, kernel 7.3.6; book's version-check all OK |
-| 1 SBU | _fill in after Binutils pass 1_ |
+| 1 SBU | **21.1 s** (Binutils 2.47 pass 1, `-j16`; user 1m26.8s) |
 
 ## Session 1 — 2026-12-02
 
@@ -23,6 +23,10 @@ Newest session at the bottom.
 - Arch ESP backed up to `~/backups/arch-esp-2026-12-02.tar`.
 - Ch. 2.6–2.7: `lfs-env.sh`, `mount-lfs.sh` (LABEL=idua at /mnt/lfs).
 - Ch. 3: `ch3-sources.sh`: 94 files, all md5sums match, 628 MB in `$LFS/sources`.
+- Ch. 4: `ch4-setup.sh` (layout, lfs user, .bash_profile/.bashrc, MAKEFLAGS=-j16), `passwd lfs`, `/etc/bash.bashrc` moved to `.NOUSE`.
+- Backup: `~/lfs-backups/idua-ch4-20261202-2236.tar.zst` (without sources).
+- Repo pushed to github.com/d0kt0rEu/idua (public).
+- Ch. 5.2: Binutils pass 1 built by hand, timed: real 21.1 s = 1 SBU.
 
 ```
 # command
