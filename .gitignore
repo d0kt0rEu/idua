@@ -1,0 +1,17 @@
+# Rust
+/pwpm/target/
+
+# Built packages and signatures
+*.pkg.tar.zst
+*.pkg.tar.zst.sig
+
+# LFS sources and backups never go in git
+/sources/
+*.tar.xz
+*.tar.gz
+*.tar.zst
+
+# Editors
+.idea/
+.vscode/
+*.swp

@@ -1,0 +1,30 @@
+# Idua build log
+
+Every command that changes the host or the LFS partition goes here, with one line on why.
+Newest session at the bottom.
+
+## Facts
+
+| What | Value |
+|------|-------|
+| Book | LFS 13.1-systemd (published 2026-09-01) |
+| Host | Arch Linux, Ryzen 7 9800X3D (8C/16T), 64 GB RAM, UEFI |
+| GPU | RTX 5070 (Blackwell, open kernel modules only) |
+| LFS partition | LABEL=idua, ext4, 200 GB, `nvme1n1p6` on the Samsung 990 EVO Plus 2TB (Windows disk). NVMe names swap between boots, so always use the label |
+| Arch ESP | `nvme0n1p1`, 1 GB vfat, on the Intel 512 GB (Arch disk). mounted at `/boot`, 738 MB free of 1022 MB |
+| limine.conf | `/boot/EFI/BOOT/limine.conf` |
+| Host toolchain | GCC 16.2.1, Binutils 2.47, kernel 7.3.6; book's version-check all OK |
+| 1 SBU | _fill in after Binutils pass 1_ |
+
+## Session 1 — 2026-12-02
+
+- Windows shrunk from Arch (ntfsresize + GParted), `idua` partition made; Windows boots fine after.
+- Host packages installed, `host-check.sh` all OK.
+- Arch ESP backed up to `~/backups/arch-esp-2026-12-02.tar`.
+- Ch. 2.6–2.7: `lfs-env.sh`, `mount-lfs.sh` (LABEL=idua at /mnt/lfs).
+- Ch. 3: `ch3-sources.sh`: 94 files, all md5sums match, 628 MB in `$LFS/sources`.
+
+```
+# command
+# why
+```
