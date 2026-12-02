@@ -59,8 +59,8 @@ sudo LFS=/mnt/lfs ~/idua/scripts/ch4-setup.sh          # 4.2–4.4: layout, lfs 
 sudo passwd lfs
 sudo LFS=/mnt/lfs ~/idua/scripts/backup-lfs.sh ch4     # first tarball backup
 ```
-- [ ] Read each script before running it; they're short and commented. Ask about any line.
-- [ ] `su - lfs`, then `echo $LFS $LFS_TGT $MAKEFLAGS` shows `/mnt/lfs x86_64-lfs-linux-gnu -j16`.
+- [x] Read each script before running it; they're short and commented. Ask about any line.
+- [x] `su - lfs`, then `echo $LFS $LFS_TGT $MAKEFLAGS` shows `/mnt/lfs x86_64-lfs-linux-gnu -j16`.
 
 ## 5. The idua repo (15 min)
 The folder already exists at `~/idua` (Claude made the skeleton). Turn it into the GitHub repo:
