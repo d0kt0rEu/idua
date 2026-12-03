@@ -44,7 +44,7 @@ else
 fi
 
 # The scripts that run inside the chroot.
-for s in "$here"/ch7.sh "$here"/ch8.sh; do
+for s in "$here"/ch7.sh "$here"/ch8.sh "$here"/ch9.sh; do
     if [ -e "$s" ]; then
         install -m 755 "$s" "$LFS/sources/"
     fi
