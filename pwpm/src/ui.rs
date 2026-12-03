@@ -65,6 +65,18 @@ impl Color {
         }
     }
 
+    /// The nearest of the Linux console's 16 colours (an SGR foreground code)
+    fn basic(self) -> u8 {
+        match self {
+            Color::Accent | Color::Moving | Color::Writing => 33, // yellow
+            Color::Ok => 32,                                     // green
+            Color::Err => 31,                                    // red
+            Color::Dim | Color::Reading | Color::Track => 37,    // light grey
+            Color::Hashed => 34,                                 // blue
+            Color::Free | Color::System => 30,                   // black
+        }
+    }
+
     fn of(cell: Cell) -> Color {
         match cell {
             Cell::Free => Color::Free,
@@ -166,6 +178,7 @@ impl Work {
 pub struct Ui {
     live: bool,      // a real terminal: animate and colour
     truecolor: bool, // 24-bit colour, or fall back to 256
+    console: bool,   // the Linux console (TERM=linux): 16 colours, a small font
     width: usize,    // terminal columns
     style: Style,
     halves: bool, // two squares per text cell with ▀, as in the mockup
@@ -183,6 +196,10 @@ impl Ui {
         let live = io::stdout().is_terminal() && std::env::var_os("NO_COLOR").is_none();
         let truecolor = matches!(std::env::var("COLORTERM").as_deref(), Ok("truecolor") | Ok("24bit"));
         let width = terminal_size::terminal_size().map(|(w, _)| w.0 as usize).unwrap_or(80);
+        // The Linux console has 16 colours and a font without most block and
+        // line characters: plain colours, and the classic [####----] bar.
+        let console = std::env::var("TERM").is_ok_and(|t| t == "linux");
+        let style = if console && style == Style::Map { Style::Classic } else { style };
         // The map needs about 44 columns; narrower terminals get bars.
         let style = if style == Style::Map && width < MAP_W + 4 { Style::Bars } else { style };
         // JetBrains' terminal draws ▀ from the font, with gaps around it.
@@ -193,7 +210,7 @@ impl Ui {
             .and_then(|v| v.parse().ok())
             .map(Duration::from_millis);
         let halves = !std::env::var("TERMINAL_EMULATOR").is_ok_and(|t| t.contains("JetBrains"));
-        Ui { live, truecolor, width, style, halves, tick: 0, frame_gap, gap: FRAME, last_draw: None, drawn: 0, shown: Vec::new(), last_content: Vec::new() }
+        Ui { live, truecolor, console, width, style, halves, tick: 0, frame_gap, gap: FRAME, last_draw: None, drawn: 0, shown: Vec::new(), last_content: Vec::new() }
     }
 
     // ---------- colour ----------
@@ -215,11 +232,17 @@ impl Ui {
     }
 
     fn fg(&self, c: Color) -> String {
+        if self.console {
+            return format!("\x1b[{}m", c.basic());
+        }
         let (r, g, b, i) = c.rgb();
         if self.truecolor { format!("\x1b[38;2;{r};{g};{b}m") } else { format!("\x1b[38;5;{i}m") }
     }
 
     fn bg(&self, c: Color) -> String {
+        if self.console {
+            return format!("\x1b[{}m", c.basic() + 10);
+        }
         let (r, g, b, i) = c.rgb();
         if self.truecolor { format!("\x1b[48;2;{r};{g};{b}m") } else { format!("\x1b[48;5;{i}m") }
     }
@@ -421,7 +444,12 @@ impl Ui {
         self.last_content = lines.clone();
         self.last_draw = Some(Instant::now());
         self.tick += 1;
-        let glyph = SPIN[self.tick % SPIN.len()].to_string();
+        // The console's font has no braille: a plain | / - \\ there
+        let glyph = if self.console {
+            ['|', '/', '-', '\\'][self.tick % 4].to_string()
+        } else {
+            SPIN[self.tick % SPIN.len()].to_string()
+        };
         if let Some(first) = lines.first_mut() {
             *first = first.replacen(SPIN_MARK, &glyph, 1);
         }

@@ -39,7 +39,8 @@ Every package has a `system` field: the LFS base, idua-base, the kernel, firmwar
 **Output:** Map is the default progress view, Bars and Classic are options (`--progress bars|classic`)
 ([motion mockup](https://claude.ai/artifact/QG9DvCtzxdV7Zu1jyGuLFx)). Animation never adds time:
 it draws real progress, and jumps to done when work finishes early. Lines fit the terminal width,
-light and dark palettes, 256-colour fallback without truecolor.
+light and dark palettes, 256-colour fallback without truecolor. On the Linux console (`TERM=linux`):
+16 colours, the classic bar and an ASCII spinner, since its font has no block or braille characters.
 
 ## Package format (draft v1)
 
