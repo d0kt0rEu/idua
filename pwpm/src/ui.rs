@@ -1,482 +1,136 @@
-//! Terminal output in the pwpm style.
-//!
-//! Three progress styles, from the design:
-//!   map      (default) a grid of squares, each one a slice of the package's bytes
-//!   bars     one ━━━━╸━━━━ bar per step
-//!   classic  one [####----] bar per step
-//!
-//! Rules:
-//! - Animation never adds time. It only draws real progress, at most every
-//!   80 ms, and a step that finishes early jumps straight to ✓.
-//! - Lines never wrap: they're cut to the terminal width. Too narrow for the
-//!   map (under 44 columns)? Bars instead.
-//! - Truecolor when the terminal says it supports it, 256 colours otherwise.
-//! - Not a terminal (piped, CI log)? No animation and no colour: just ✓ lines.
+//! pwpm, the Idua package manager.
+//! For now: pwpm -b <dir>/.pwpm/pkg.def [--progress map|bars|classic]
 
-use crate::map::{self, Cell, Layout, MAP_W};
-use std::io::{self, IsTerminal, Write};
-use std::time::{Duration, Instant};
+mod archive;
+mod map;
+mod payload;
+mod pkgdef;
+mod ui;
 
-const SPIN: [char; 10] = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
-const FRAME: Duration = Duration::from_millis(80);
-const BAR: usize = 24;
+use pkgdef::{ListResult, PkgDef};
+use std::path::Path;
+use std::{env, fs, process};
+use ui::{Style, Ui, Work};
 
-/// The palette from the pwpm mockup: (truecolor RGB, nearest 256-colour index).
-#[derive(Clone, Copy, PartialEq)]
-pub enum Color {
-    Accent,  // amber        #FFAD00  spinner, bars, packed squares
-    Ok,      // green        #92CF9C  ✓
-    Err,     // red          #FDA1A0  ✗
-    Dim,     // grey         #ABA6B3  details
-    Track,   // violet       #3A3348  empty part of a bar
-    Free,    // violet-black #221B2E  free square
-    System,  // grey-violet  #3E3650  square in use by something else
-    Reading, // white        #E7E7E7  slice being hashed
-    Hashed,  // blue         #7C93C9  slice hashed
-    Moving,  // yellow       #F7E062  slice leaving its spot
-    Writing, // light amber  #FFD27A  slice landing in the run
+const USAGE: &str = "usage: pwpm -b <dir>/.pwpm/pkg.def [--progress map|bars|classic]";
+
+/// zstd level 19 needs roughly this much memory per thread.
+const MB_PER_THREAD: u64 = 80;
+
+/// How many threads to work with. Fits any machine:
+/// - all CPU threads but one, so the system always has one to itself; but
+///   all but two while the map is on screen, so drawing it never takes time
+///   from the work (measured on a 16-thread laptop: 15 threads packed 30%
+///   faster than 7, and the 15th thread adds very little)
+/// - no more than a quarter of the free memory, at 80 MB per thread
+/// - at least 1, at most 16
+///
+/// PWPM_JOBS=N overrides all of this, for testing.
+pub fn workers(drawing: bool) -> usize {
+    if let Some(n) = env::var("PWPM_JOBS").ok().and_then(|v| v.parse::<usize>().ok()) {
+        return n.max(1);
+    }
+    let threads = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1);
+    let spare = if drawing { 2 } else { 1 };
+    let by_threads = threads.saturating_sub(spare);
+    let by_memory = match free_memory_mb() {
+        Some(mb) => (mb / 4 / MB_PER_THREAD) as usize,
+        None => by_threads, // couldn't tell: go by threads alone
+    };
+    by_threads.min(by_memory).clamp(1, 16)
 }
 
-impl Color {
-    fn rgb(self) -> (u8, u8, u8, u8) {
-        match self {
-            Color::Accent => (0xFF, 0xAD, 0x00, 214),
-            Color::Ok => (0x92, 0xCF, 0x9C, 114),
-            Color::Err => (0xFD, 0xA1, 0xA0, 217),
-            Color::Dim => (0xAB, 0xA6, 0xB3, 248),
-            Color::Track => (0x3A, 0x33, 0x48, 237),
-            Color::Free => (0x22, 0x1B, 0x2E, 235),
-            Color::System => (0x3E, 0x36, 0x50, 238),
-            Color::Reading => (0xE7, 0xE7, 0xE7, 254),
-            Color::Hashed => (0x7C, 0x93, 0xC9, 110),
-            Color::Moving => (0xF7, 0xE0, 0x62, 221),
-            Color::Writing => (0xFF, 0xD2, 0x7A, 222),
-        }
+/// Free memory in MB, from the "MemAvailable:  12345678 kB" line of /proc/meminfo.
+fn free_memory_mb() -> Option<u64> {
+    let info = std::fs::read_to_string("/proc/meminfo").ok()?;
+    let line = info.lines().find(|l| l.starts_with("MemAvailable:"))?;
+    let kb: u64 = line.split_whitespace().nth(1)?.parse().ok()?;
+    Some(kb / 1024)
+}
+
+fn main() {
+    // Run at low priority (nice 10), like a background job. Threads started
+    // later, including zstd's, inherit it, so the rest of the system stays
+    // smooth while pwpm uses the CPU. `unsafe` because it calls the C library
+    // directly; this call can't break memory, and if it fails we just carry on.
+    unsafe {
+        libc::setpriority(libc::PRIO_PROCESS, 0, 10);
     }
 
-    fn of(cell: Cell) -> Color {
-        match cell {
-            Cell::Free => Color::Free,
-            Cell::System => Color::System,
-            Cell::Reading => Color::Reading,
-            Cell::Hashed => Color::Hashed,
-            Cell::Moving => Color::Moving,
-            Cell::Writing => Color::Writing,
-            Cell::New => Color::Accent,
+    let args: Vec<String> = env::args().skip(1).collect();
+    let (path, style) = match parse_args(&args) {
+        Some(x) => x,
+        None => {
+            eprintln!("{USAGE}");
+            process::exit(2);
         }
-    }
-}
-
-#[derive(Clone, Copy, PartialEq)]
-pub enum Style {
-    Map,
-    Bars,
-    Classic,
-}
-
-impl Style {
-    pub fn parse(s: &str) -> Option<Style> {
-        match s {
-            "map" => Some(Style::Map),
-            "bars" => Some(Style::Bars),
-            "classic" => Some(Style::Classic),
-            _ => None,
-        }
+    };
+    let mut ui = Ui::new(style);
+    // Every step returns Result, so one place handles every error.
+    if let Err(e) = build(Path::new(path), &mut ui) {
+        ui.fail(&e);
+        process::exit(1);
     }
 }
 
-#[derive(Clone, Copy, PartialEq)]
-pub enum Phase {
-    Hashing,
-    Packing,
+/// -b <path>, and optionally --progress <style>, in either order.
+fn parse_args(args: &[String]) -> Option<(&str, Style)> {
+    let mut path = None;
+    let mut style = Style::Map; // the default, as designed
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "-b" | "--build" => path = Some(args.get(i + 1)?.as_str()),
+            "--progress" => style = Style::parse(args.get(i + 1)?)?,
+            _ => return None,
+        }
+        i += 2;
+    }
+    Some((path?, style))
 }
 
-/// How far the work has got, per entry, in bytes. The map is drawn from this.
-/// Entries sit one after another in files.tsv order: entry i covers bytes
-/// starts[i] .. starts[i] + sizes[i] of the map.
-pub struct Work {
-    pub total: u64,
-    starts: Vec<u64>,
-    sizes: Vec<u64>,
-    pub hashed: Vec<u64>, // bytes hashed so far, per entry
-    pub packed: u64,      // bytes packed so far, all entries together
-    pub jobs: usize,      // how many hashing threads are running
-    pub layout: Layout,   // the map's picture, fixed for this package
-}
+/// pwpm -b: check the package folder, hash it, write or verify the file list, pack it.
+fn build(path: &Path, ui: &mut Ui) -> Result<(), String> {
+    // pkg.def must sit in a folder called .pwpm
+    let meta_dir = match path.parent() {
+        Some(d) if d.file_name().is_some_and(|n| n == ".pwpm") => d,
+        _ => return Err("pkg.def must be inside a .pwpm/ folder".to_string()),
+    };
+    // The package root is the folder that holds .pwpm/
+    let root = match meta_dir.parent() {
+        Some(p) if !p.as_os_str().is_empty() => p,
+        _ => Path::new("."),
+    };
 
-impl Work {
-    /// `name` picks the map's picture, so each package always looks the same.
-    pub fn new(sizes: Vec<u64>, name: &str) -> Work {
-        let mut starts = Vec::with_capacity(sizes.len());
-        let mut total = 0;
-        for s in &sizes {
-            starts.push(total);
-            total += s;
-        }
-        let hashed = vec![0; sizes.len()];
-        let layout = Layout::new(total, map::seed(name));
-        Work { total, starts, sizes, hashed, packed: 0, jobs: 1, layout }
-    }
+    // 1. pkg.def and .pwpm/
+    let def = PkgDef::load(path)?;
+    pkgdef::check_meta_dir(meta_dir, &def)?;
+    ui.done(&def.label(), "pkg.def ok");
 
-    pub fn hashed_total(&self) -> u64 {
-        self.hashed.iter().sum()
-    }
+    // 2. Walk the payload: names, types, sizes. Quick, so a spinner is enough.
+    ui.begin();
+    let mut entries = payload::scan(root, ui)?;
+    let total: u64 = entries.iter().map(|e| e.size).sum();
+    ui.done(&format!("found {} entries", entries.len()), &ui::size(total));
 
-    /// How many bytes between a and b are hashed. A file is hashed from its
-    /// start, so file i's hashed bytes are starts[i] .. starts[i] + hashed[i].
-    pub fn hashed_in(&self, a: u64, b: u64) -> u64 {
-        // partition_point: binary search for the first entry that ends after a
-        let first = self.starts.partition_point(|&s| s < a).saturating_sub(1);
-        let mut sum = 0;
-        for i in first..self.starts.len() {
-            let start = self.starts[i];
-            if start >= b {
-                break;
-            }
-            let done_end = start + self.hashed[i].min(self.sizes[i]);
-            let (lo, hi) = (start.max(a), done_end.min(b));
-            if hi > lo {
-                sum += hi - lo;
-            }
-        }
-        sum
-    }
-}
+    // 3. Hash every file. From here on the map shows the package's bytes.
+    let mut work = Work::new(entries.iter().map(|e| e.size).collect(), &def.package.name);
+    ui.begin();
+    payload::hash_all(root, &mut entries, ui, &mut work)?;
 
-pub struct Ui {
-    live: bool,      // a real terminal: animate and colour
-    truecolor: bool, // 24-bit colour, or fall back to 256
-    width: usize,    // terminal columns
-    style: Style,
-    halves: bool, // two squares per text cell with ▀, as in the mockup
-    started: Instant,
-    last_draw: Option<Instant>,
-    drawn: usize,       // how many lines the live block takes right now
-    shown: Vec<String>, // what those lines say, to redraw only what changed
-}
+    // 4. The file list
+    let tsv: String = entries.iter().map(|e| e.to_tsv() + "\n").collect();
+    let list = meta_dir.join(&def.meta.files);
+    let list_msg = match pkgdef::write_or_verify(&list, &tsv)? {
+        ListResult::Wrote => format!("wrote .pwpm/{}", def.meta.files),
+        ListResult::Matches => format!(".pwpm/{} matches", def.meta.files),
+    };
 
-impl Ui {
-    pub fn new(style: Style) -> Ui {
-        let live = io::stdout().is_terminal() && std::env::var_os("NO_COLOR").is_none();
-        let truecolor = matches!(std::env::var("COLORTERM").as_deref(), Ok("truecolor") | Ok("24bit"));
-        let width = terminal_size::terminal_size().map(|(w, _)| w.0 as usize).unwrap_or(80);
-        // The map needs about 44 columns; narrower terminals get bars.
-        let style = if style == Style::Map && width < MAP_W + 4 { Style::Bars } else { style };
-        // JetBrains' terminal draws ▀ from the font, with gaps around it.
-        // There, each square gets a whole cell instead.
-        let halves = !std::env::var("TERMINAL_EMULATOR").is_ok_and(|t| t.contains("JetBrains"));
-        Ui { live, truecolor, width, style, halves, started: Instant::now(), last_draw: None, drawn: 0, shown: Vec::new() }
-    }
-
-    // ---------- colour ----------
-
-    /// Wrap text in a colour, or leave it plain when we're not on a terminal.
-    pub fn paint(&self, color: Color, text: &str) -> String {
-        if !self.live {
-            return text.to_string();
-        }
-        format!("{}{text}\x1b[0m", self.fg(color))
-    }
-
-    /// Like paint, but bold.
-    fn bold(&self, color: Color, text: &str) -> String {
-        if !self.live {
-            return text.to_string();
-        }
-        format!("\x1b[1m{}{text}\x1b[0m", self.fg(color))
-    }
-
-    fn fg(&self, c: Color) -> String {
-        let (r, g, b, i) = c.rgb();
-        if self.truecolor { format!("\x1b[38;2;{r};{g};{b}m") } else { format!("\x1b[38;5;{i}m") }
-    }
-
-    fn bg(&self, c: Color) -> String {
-        let (r, g, b, i) = c.rgb();
-        if self.truecolor { format!("\x1b[48;2;{r};{g};{b}m") } else { format!("\x1b[48;5;{i}m") }
-    }
-
-    // ---------- steps ----------
-
-    /// Start timing a new step.
-    pub fn begin(&mut self) {
-        self.started = Instant::now();
-        self.last_draw = None;
-    }
-
-    /// A step with no known total: "⠹ label · detail".
-    pub fn spin(&mut self, label: &str, detail: &str) {
-        if !self.due() {
-            return;
-        }
-        let text = format!("{label} · {detail}");
-        let line = format!("{} {}", self.spinner(), self.paint(Color::Dim, &fit(&text, self.width.saturating_sub(3))));
-        self.frame(&[line]);
-    }
-
-    /// A step with a known total, drawn in the chosen style.
-    pub fn work(&mut self, phase: Phase, item: &str, w: &Work) {
-        if !self.due() {
-            return;
-        }
-        let verb = match phase {
-            Phase::Hashing => "hashing",
-            Phase::Packing => "packing",
-        };
-        let done = match phase {
-            Phase::Hashing => w.hashed_total(),
-            Phase::Packing => w.packed,
-        };
-        let lines = match self.style {
-            Style::Map => self.map_block(verb, item, done, w),
-            _ => vec![self.bar_line(verb, item, done, w.total)],
-        };
-        self.frame(&lines);
-    }
-
-    /// Finish a step: replace the live block with "✓ text · extra".
-    pub fn done(&mut self, text: &str, extra: &str) {
-        self.clear();
-        let extra = if extra.is_empty() { String::new() } else { self.paint(Color::Dim, &format!(" · {extra}")) };
-        println!("{} {text}{extra}", self.paint(Color::Ok, "✓"));
-    }
-
-    /// Finish the last step and leave the full map on screen, like the mockup.
-    pub fn done_with_map(&mut self, text: &str, extra: &str, w: &Work) {
-        self.done(text, extra);
-        if self.live && self.style == Style::Map && w.total > 0 {
-            for line in self.grid(w) {
-                println!("{line}");
-            }
-        }
-    }
-
-    /// Print an error: "✗ text" in red, on stderr.
-    pub fn fail(&mut self, text: &str) {
-        self.clear();
-        eprintln!("{} {}", self.paint(Color::Err, "✗"), self.paint(Color::Err, text));
-    }
-
-    // ---------- the map ----------
-
-    /// Header, grid, legend and scale, laid out as in the mockup:
-    ///   ⠹ hashing · usr/lib/libfoo.so  8 jobs   47%
-    ///   (the grid)
-    ///   █ system  █ hashed  █ packed  █ free
-    ///   1 square = 5 MiB · 38 squares
-    fn map_block(&self, verb: &str, item: &str, done: u64, w: &Work) -> Vec<String> {
-        // Header: the item is cut so "verb · item" fits in 33 columns, then
-        // padded to 34, then the percentage in 4: 40 wide, like the grid.
-        let jobs = if verb == "hashing" && w.jobs > 1 { format!("  {} jobs", w.jobs) } else { String::new() };
-        let item = fit(&format!("{item}{jobs}"), 33 - verb.chars().count() - 3);
-        let left = verb.chars().count() + 3 + item.chars().count();
-        let mut lines = vec![format!(
-            "{} {}{}{}{}",
-            self.spinner(),
-            self.bold(Color::Accent, verb),
-            format_args!(" · {item}"),
-            " ".repeat(34usize.saturating_sub(left).max(1)),
-            self.paint(Color::Dim, &format!("{:>4}", pct(done, w.total)))
-        )];
-        lines.extend(self.grid(w));
-        let key = |c: Color, t: &str| format!("{} {t}  ", self.paint(c, "█"));
-        lines.push(format!(
-            "{}{}{}{}",
-            key(Color::System, "system"),
-            key(Color::Hashed, "hashed"),
-            key(Color::Accent, "packed"),
-            key(Color::Free, "free")
-        ));
-        let l = &w.layout;
-        lines.push(self.paint(
-            Color::Dim,
-            &format!("1 square = {} MiB · {} squares", unit_str(l.unit), l.squares),
-        ));
-        lines
-    }
-
-    /// The grid. Normally two rows of squares share one line of text: '▀' with
-    /// the top square as its colour and the bottom one as the background, as
-    /// in the mockup. In JetBrains' terminal each square is a whole cell.
-    /// Colour codes are only sent when a colour changes, to keep frames small.
-    fn grid(&self, w: &Work) -> Vec<String> {
-        let cells = w.layout.cells(w);
-        let rows: Vec<&[Cell]> = cells.chunks(MAP_W).collect();
-        let mut out = Vec::new();
-        if self.halves {
-            for pair in rows.chunks(2) {
-                let mut line = String::new();
-                let mut last = None;
-                // zip walks the top row and the bottom row side by side
-                for (&t, &b) in pair[0].iter().zip(pair[1]) {
-                    let (top, bottom) = (Color::of(t), Color::of(b));
-                    if last != Some((top, bottom)) {
-                        line.push_str(&self.fg(top));
-                        line.push_str(&self.bg(bottom));
-                        last = Some((top, bottom));
-                    }
-                    line.push('▀');
-                }
-                line.push_str("\x1b[0m");
-                out.push(line);
-            }
-        } else {
-            for row in rows {
-                let mut line = String::new();
-                let mut last = None;
-                for &cell in row {
-                    let c = Color::of(cell);
-                    if last != Some(c) {
-                        line.push_str(&self.bg(c));
-                        last = Some(c);
-                    }
-                    line.push(' ');
-                }
-                line.push_str("\x1b[0m");
-                out.push(line);
-            }
-        }
-        out
-    }
-
-    // ---------- bars ----------
-
-    /// "⠹ packing · usr/bin/hello       ━━━━━━━━━╸━━━━━━━━━━━━━━  42%"
-    fn bar_line(&self, verb: &str, item: &str, done: u64, total: u64) -> String {
-        let pct = format!("{:>4}", pct(done, total));
-        let bar_w = if self.style == Style::Classic { BAR + 2 } else { BAR };
-        let room = self.width.saturating_sub(2 + 1 + bar_w + 1 + pct.len() + 1);
-        let label = fit(&format!("{verb} · {item}"), room);
-        let pad = " ".repeat(room.saturating_sub(label.chars().count()));
-        let frac = if total == 0 { 1.0 } else { (done as f64 / total as f64).min(1.0) };
-        let full = (frac * BAR as f64) as usize;
-        let bar = if self.style == Style::Classic {
-            format!(
-                "[{}{}]",
-                self.paint(Color::Accent, &"#".repeat(full)),
-                self.paint(Color::Track, &"-".repeat(BAR - full))
-            )
-        } else {
-            let head = if full < BAR && frac > 0.0 { "╸" } else { "" };
-            let rest = BAR - full - head.chars().count();
-            format!(
-                "{}{}",
-                self.paint(Color::Accent, &format!("{}{head}", "━".repeat(full))),
-                self.paint(Color::Track, &"━".repeat(rest))
-            )
-        };
-        format!("{} {label}{pad} {bar} {}", self.spinner(), self.paint(Color::Dim, &pct))
-    }
-
-    // ---------- drawing ----------
-
-    fn due(&mut self) -> bool {
-        if !self.live {
-            return false;
-        }
-        let now = Instant::now();
-        match self.last_draw {
-            Some(t) if now - t < FRAME => false,
-            _ => {
-                self.last_draw = Some(now);
-                true
-            }
-        }
-    }
-
-    fn spinner(&self) -> String {
-        let frame = (self.started.elapsed().as_millis() / 80) as usize % SPIN.len();
-        self.paint(Color::Accent, &SPIN[frame].to_string())
-    }
-
-    /// Draw the live block over the previous one. If it has the same number
-    /// of lines, only the lines that changed are rewritten: usually just the
-    /// spinner and a row or two of squares, so a frame stays small.
-    fn frame(&mut self, lines: &[String]) {
-        let mut s = String::new();
-        if self.drawn > 1 {
-            s.push_str(&format!("\x1b[{}A", self.drawn - 1)); // up to the block's first line
-        }
-        if lines.len() == self.shown.len() {
-            for (i, line) in lines.iter().enumerate() {
-                if i > 0 {
-                    s.push('\n');
-                }
-                if *line != self.shown[i] {
-                    s.push_str("\r\x1b[2K"); // clear this line, then draw it
-                    s.push_str(line);
-                }
-            }
-            // The cursor has to end at the end of the last line, as after a full draw.
-            s.push_str(&format!("\r\x1b[{}C", visible_len(&lines[lines.len() - 1]).max(1)));
-        } else {
-            s.push_str("\r\x1b[J"); // clear everything below, then draw it all
-            s.push_str(&lines.join("\n"));
-        }
-        let mut out = io::stdout();
-        let _ = out.write_all(s.as_bytes());
-        let _ = out.flush();
-        self.drawn = lines.len();
-        self.shown = lines.to_vec();
-    }
-
-    fn clear(&mut self) {
-        if self.live && self.drawn > 0 {
-            self.shown.clear(); // force a full redraw: clears the whole block
-            self.frame(&[String::new()]);
-            let _ = io::stdout().write_all(b"\r");
-            self.drawn = 0;
-            self.shown.clear();
-        }
-    }
-}
-
-fn unit_str(u: f64) -> String {
-    if u < 1.0 { format!("{u}") } else { format!("{u:.0}") }
-}
-
-fn pct(done: u64, total: u64) -> String {
-    // checked_div gives None when total is 0 (nothing to do counts as 100%)
-    let p = (done * 100).checked_div(total).unwrap_or(100).min(100);
-    format!("{p}%")
-}
-
-/// How many columns a line takes on screen: its characters minus colour codes.
-fn visible_len(line: &str) -> usize {
-    let mut n = 0;
-    let mut in_code = false;
-    for c in line.chars() {
-        match (in_code, c) {
-            (false, '\x1b') => in_code = true,
-            (true, 'm') => in_code = false,
-            (false, _) => n += 1,
-            _ => {}
-        }
-    }
-    n
-}
-
-/// Cut text to `n` characters, ending in … if it was longer.
-fn fit(text: &str, n: usize) -> String {
-    if text.chars().count() <= n {
-        return text.to_string();
-    }
-    if n == 0 {
-        return String::new();
-    }
-    let mut s: String = text.chars().take(n - 1).collect();
-    s.push('…');
-    s
-}
-
-/// 1536 → "1.5 KiB", 52_000_000 → "49.6 MiB"
-pub fn size(bytes: u64) -> String {
-    const UNITS: [&str; 4] = ["B", "KiB", "MiB", "GiB"];
-    let mut v = bytes as f64;
-    let mut u = 0;
-    while v >= 1024.0 && u < UNITS.len() - 1 {
-        v /= 1024.0;
-        u += 1;
-    }
-    if u == 0 { format!("{bytes} B") } else { format!("{v:.1} {}", UNITS[u]) }
+    // 5. The archive
+    let out = def.archive_name();
+    archive::write(root, &def.meta_files(), &entries, Path::new(&out), ui, &mut work)?;
+    let size = fs::metadata(&out).map(|m| m.len()).unwrap_or(0);
+    ui.done("hashed every file", &list_msg);
+    ui.done_with_map(&format!("packed {out}"), &ui::size(size), &work);
+    Ok(())
 }

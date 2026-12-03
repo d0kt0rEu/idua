@@ -46,8 +46,9 @@ pub fn write(root: &Path, meta: &[&str], entries: &[Entry], out: &Path, ui: &mut
     let packed = AtomicU64::new(0);
     let current = std::sync::Mutex::new(String::new());
 
+    let threads = crate::workers(ui.drawing());
     let result = thread::scope(|s| {
-        let packer = s.spawn(|| write_inner(root, meta, entries, &part, &packed, &current));
+        let packer = s.spawn(|| write_inner(root, meta, entries, &part, &packed, &current, threads));
         while !packer.is_finished() {
             work.packed = packed.load(Ordering::Relaxed);
             let item = current.lock().unwrap().clone();
@@ -87,13 +88,14 @@ fn write_inner(
     part: &Path,
     packed: &AtomicU64,
     current: &std::sync::Mutex<String>,
+    threads: usize,
 ) -> Result<(), String> {
     let file = fs::File::create(part).map_err(|e| format!("can't create {}: {e}", part.display()))?;
     // zstd level 19: slow to pack, small to download, still fast to unpack
     let mut zst = zstd::Encoder::new(file, 19).map_err(|e| e.to_string())?;
     // Compress on several cores. zstd's multithreaded output doesn't depend on
     // how many threads there are, so packages stay byte-identical across machines.
-    let threads = crate::workers() as u32;
+    let threads = threads as u32;
     zst.multithread(threads).map_err(|e| e.to_string())?;
     zst.set_parameter(zstd::stream::raw::CParameter::JobSize(JOB_SIZE)).map_err(|e| e.to_string())?;
     let mut tar = tar::Builder::new(zst);

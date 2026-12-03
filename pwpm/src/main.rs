@@ -14,12 +14,54 @@ use ui::{Style, Ui, Work};
 
 const USAGE: &str = "usage: pwpm -b <dir>/.pwpm/pkg.def [--progress map|bars|classic]";
 
-/// How many threads to work with: all cores but one, at most 8. The spare core
-/// keeps the desktop responsive, and the cap keeps zstd's memory use in check
-/// (level 19 needs roughly 80 MB per thread).
+/// zstd level 19 needs roughly this much memory per thread.
+const MB_PER_THREAD: u64 = 80;
+
+/// How many threads to work with. Fits any machine:
+/// - one per real core, minus one. A core running two threads (SMT /
+///   Hyper-Threading) packs barely faster than with one, but runs hotter,
+///   and on a laptop the heat slows everything down.
+/// - no more than a quarter of the free memory, at 80 MB per thread
+/// - at least 1, at most 16
+///
+/// PWPM_JOBS=N overrides all of this, for testing.
 pub fn workers() -> usize {
-    let cores = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1);
-    cores.saturating_sub(1).clamp(1, 8)
+    if let Some(n) = env::var("PWPM_JOBS").ok().and_then(|v| v.parse::<usize>().ok()) {
+        return n.max(1);
+    }
+    let threads = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1);
+    let cores = real_cores().unwrap_or(threads);
+    let by_cores = cores.saturating_sub(1);
+    let by_memory = match free_memory_mb() {
+        Some(mb) => (mb / 4 / MB_PER_THREAD) as usize,
+        None => by_cores, // couldn't tell: go by cores alone
+    };
+    by_cores.min(by_memory).clamp(1, 16)
+}
+
+/// Real cores, not threads. Linux lists, for every CPU thread, which threads
+/// share its core ("0,8" or "0-1"); counting the different lists counts cores.
+fn real_cores() -> Option<usize> {
+    let mut cores = std::collections::HashSet::new();
+    for entry in fs::read_dir("/sys/devices/system/cpu").ok()? {
+        let name = entry.ok()?.file_name().into_string().ok()?;
+        // cpu0, cpu1, ... (skip cpufreq, cpuidle and friends)
+        if name.starts_with("cpu") && name[3..].chars().all(|c| c.is_ascii_digit()) && name.len() > 3 {
+            let path = format!("/sys/devices/system/cpu/{name}/topology/core_cpus_list");
+            if let Ok(list) = fs::read_to_string(path) {
+                cores.insert(list.trim().to_string());
+            }
+        }
+    }
+    if cores.is_empty() { None } else { Some(cores.len()) }
+}
+
+/// Free memory in MB, from the "MemAvailable:  12345678 kB" line of /proc/meminfo.
+fn free_memory_mb() -> Option<u64> {
+    let info = std::fs::read_to_string("/proc/meminfo").ok()?;
+    let line = info.lines().find(|l| l.starts_with("MemAvailable:"))?;
+    let kb: u64 = line.split_whitespace().nth(1)?.parse().ok()?;
+    Some(kb / 1024)
 }
 
 fn main() {
