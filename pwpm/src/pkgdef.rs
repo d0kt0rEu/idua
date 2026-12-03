@@ -67,8 +67,12 @@ impl PkgDef {
     /// Read and check a pkg.def file: parse it, then check the format and name.
     pub fn load(path: &Path) -> Result<PkgDef, String> {
         let text = fs::read_to_string(path).map_err(|e| format!("can't read {}: {e}", path.display()))?;
-        let def: PkgDef =
-            toml::from_str(&text).map_err(|e| format!("{} is not a valid pkg.def:\n{e}", path.display()))?;
+        PkgDef::parse(&text, &path.display().to_string())
+    }
+
+    /// Parse and check pkg.def text; `what` names it in errors.
+    pub fn parse(text: &str, what: &str) -> Result<PkgDef, String> {
+        let def: PkgDef = toml::from_str(text).map_err(|e| format!("{what} is not a valid pkg.def:\n{e}"))?;
         if def.format != FORMAT {
             return Err(format!("pkg.def format {} is not one this pwpm knows ({FORMAT})", def.format));
         }

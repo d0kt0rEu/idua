@@ -1,5 +1,7 @@
 //! pwpm, the Idua package manager.
-//! For now: -b (pack), -i (install), -l (list), -o (owner of a file).
+//! -b pack, -i install (a file, or a package from the repo), -U update,
+//! -y refresh the repo index, -f find, -q query, -l list, -o owner of a file.
+//! For the repo's publisher: --keygen, --index (repo.rs, sign.rs).
 
 mod archive;
 mod db;
@@ -7,7 +9,10 @@ mod install;
 mod map;
 mod payload;
 mod pkgdef;
+mod repo;
+mod sign;
 mod ui;
+mod version;
 
 use pkgdef::{ListResult, PkgDef};
 use std::path::Path;
@@ -15,12 +20,21 @@ use std::{env, fs, process};
 use ui::{Style, Ui, Work};
 
 const USAGE: &str = "usage:
-  pwpm -b <dir>/.pwpm/pkg.def [--repo]     pack a package folder
-  pwpm -i <file>.pkg.tar.zst [--overwrite] install a package
-  pwpm -l                                  list installed packages
+  pwpm -i <name>...                        install packages from the repo, with what they need
+  pwpm -i <file>.pkg.tar.zst [--overwrite] install a package file
+  pwpm -U [<name>...]                      update these packages (none named: all of them)
+  pwpm -y                                  refresh the repo index (-i and -U do it themselves)
+  pwpm -f <text>                           find packages in the repo
+  pwpm -q <name>                           a package's versions, license, dependencies
+  pwpm -l [<name>]                         list installed packages, or one package's files
   pwpm -o <path>                           which package owns a file
+  pwpm -b <dir>/.pwpm/pkg.def [--repo]     pack a package folder
+publishing the repo:
+  pwpm --keygen <file>                     new signing key: <file> (secret) and its .pub
+  pwpm --index <dir> --key <file> --files <url>
+                                           sign <dir>/index.toml for the packages in <dir>
 options:
-  --root <dir>       work on the system in <dir> instead of / (for -i, -l, -o)
+  --root <dir>       work on the system in <dir> instead of /
   --progress map|bars|classic";
 
 /// zstd levels, as Arch does it. Packages you build for yourself (the LFS
@@ -33,9 +47,15 @@ const LEVEL_REPO: i32 = 19; // the highest level that doesn't need more memory t
 /// What the command line asked for.
 enum Action<'a> {
     Build(&'a str),
-    Install(&'a str),
-    List,
+    Install(Vec<&'a str>),
+    Update(Vec<&'a str>),
+    Refresh,
+    Find(&'a str),
+    Query(&'a str),
+    List(Option<&'a str>),
     Owner(&'a str),
+    Keygen(&'a str),
+    Index(&'a str),
 }
 
 struct Options<'a> {
@@ -44,6 +64,8 @@ struct Options<'a> {
     level: i32,
     root: &'a str,
     overwrite: bool,
+    key: Option<&'a str>,
+    files: Option<&'a str>,
 }
 
 /// zstd level 19 needs roughly this much memory per thread.
@@ -99,9 +121,19 @@ fn main() {
     // Every step returns Result, so one place handles every error.
     let result = match opts.action {
         Action::Build(path) => build(Path::new(path), opts.level, &mut ui),
-        Action::Install(file) => install::install(Path::new(file), root, opts.overwrite, &mut ui),
-        Action::List => list(root),
+        Action::Install(args) => install_args(&args, root, opts.overwrite, &mut ui),
+        Action::Update(names) => update(&names, root, &mut ui),
+        Action::Refresh => repo::refresh(root, &mut ui).map(|_| ()),
+        Action::Find(text) => find(root, text, &mut ui),
+        Action::Query(name) => query(root, name),
+        Action::List(None) => list(root),
+        Action::List(Some(name)) => list_files(root, name),
         Action::Owner(path) => owner(root, path),
+        Action::Keygen(path) => sign::keygen(Path::new(path)),
+        Action::Index(dir) => match (opts.key, opts.files) {
+            (Some(key), Some(files)) => repo::make_index(Path::new(dir), Path::new(key), files, &mut ui),
+            _ => Err("--index needs --key <secret key> and --files <url the packages are under>".to_string()),
+        },
     };
     if let Err(e) = result {
         ui.fail(&e);
@@ -116,18 +148,52 @@ fn parse_args(args: &[String]) -> Option<Options<'_>> {
     let mut level = LEVEL_LOCAL;
     let mut root = "/";
     let mut overwrite = false;
+    let mut key = None;
+    let mut files = None;
+    // The words after args[i] up to the next option: -i a b c
+    let words = |i: usize| -> Vec<&str> {
+        args[i + 1..].iter().take_while(|a| !a.starts_with('-')).map(|s| s.as_str()).collect()
+    };
     let mut i = 0;
     while i < args.len() {
         let next = args.get(i + 1).map(|s| s.as_str());
         let mut takes_value = true;
         match args[i].as_str() {
             "-b" | "--build" => action = Some(Action::Build(next?)),
-            "-i" | "--install" => action = Some(Action::Install(next?)),
-            "-o" | "--owns" => action = Some(Action::Owner(next?)),
-            "-l" | "--list" => {
-                action = Some(Action::List);
+            "-i" | "--install" => {
+                let w = words(i);
+                if w.is_empty() {
+                    return None;
+                }
+                takes_value = false;
+                i += w.len();
+                action = Some(Action::Install(w));
+            }
+            "-U" | "--update" => {
+                let w = words(i);
+                takes_value = false;
+                i += w.len();
+                action = Some(Action::Update(w));
+            }
+            "-y" | "--refresh" => {
+                action = Some(Action::Refresh);
                 takes_value = false;
             }
+            "-f" | "--find" => action = Some(Action::Find(next?)),
+            "-q" | "--query" => action = Some(Action::Query(next?)),
+            "-o" | "--owns" => action = Some(Action::Owner(next?)),
+            "-l" | "--list" => {
+                let w = words(i);
+                if w.len() > 1 {
+                    return None;
+                }
+                takes_value = !w.is_empty();
+                action = Some(Action::List(w.first().copied()));
+            }
+            "--keygen" => action = Some(Action::Keygen(next?)),
+            "--index" => action = Some(Action::Index(next?)),
+            "--key" => key = Some(next?),
+            "--files" => files = Some(next?),
             "--progress" => style = Style::parse(next?)?,
             "--root" => root = next?,
             "--repo" => {
@@ -142,7 +208,7 @@ fn parse_args(args: &[String]) -> Option<Options<'_>> {
         }
         i += if takes_value { 2 } else { 1 };
     }
-    Some(Options { action: action?, style, level, root, overwrite })
+    Some(Options { action: action?, style, level, root, overwrite, key, files })
 }
 
 /// pwpm -l: every installed package, with its version.
@@ -153,6 +219,96 @@ fn list(root: &Path) -> Result<(), String> {
         println!("{} {}-{}", name, def.package.version, def.package.release);
     }
     Ok(())
+}
+
+/// pwpm -l <name>: every path a package installed (folders end in /).
+fn list_files(root: &Path, name: &str) -> Result<(), String> {
+    let db = db::Db::open(root)?;
+    if !db.is_installed(name) {
+        return Err(format!("{name} is not installed"));
+    }
+    for f in db.files(name)? {
+        let slash = if f.kind == 'd' { "/" } else { "" };
+        println!("/{}{slash}", f.path);
+    }
+    Ok(())
+}
+
+/// pwpm -i: files are installed as they are; names come from the repo, with
+/// whatever they need that isn't installed yet.
+fn install_args(args: &[&str], root: &Path, overwrite: bool, ui: &mut Ui) -> Result<(), String> {
+    let is_file = |a: &&str| a.ends_with(".pkg.tar.zst") || a.contains('/') || Path::new(a).is_file();
+    let (files, names): (Vec<&str>, Vec<&str>) = args.iter().copied().partition(is_file);
+    for f in &files {
+        install::install(Path::new(f), root, overwrite, ui)?;
+    }
+    if names.is_empty() {
+        return Ok(());
+    }
+    let index = repo::refresh_or_stored(root, ui)?;
+    let names: Vec<String> = names.iter().map(|s| s.to_string()).collect();
+    run_plan(&index, root, &names, overwrite, ui)
+}
+
+/// pwpm -U [names]: newer versions from the repo.
+fn update(names: &[&str], root: &Path, ui: &mut Ui) -> Result<(), String> {
+    let index = repo::refresh_or_stored(root, ui)?;
+    let db = db::Db::open(root)?;
+    let names: Vec<String> = if names.is_empty() {
+        let all = repo::upgradable(&index, &db)?;
+        if all.is_empty() {
+            ui.done("everything is up to date", "");
+            return Ok(());
+        }
+        all
+    } else {
+        for n in names {
+            if !db.is_installed(n) {
+                return Err(format!("{n} is not installed (pwpm -i {n} installs it)"));
+            }
+        }
+        names.iter().map(|s| s.to_string()).collect()
+    };
+    run_plan(&index, root, &names, false, ui)
+}
+
+/// Download everything first, so a broken connection leaves nothing half
+/// done; then install in order, dependencies first.
+fn run_plan(index: &repo::Index, root: &Path, names: &[String], overwrite: bool, ui: &mut Ui) -> Result<(), String> {
+    let db = db::Db::open(root)?;
+    let (todo, notes) = repo::plan(index, &db, names)?;
+    for n in &notes {
+        ui.done(n, "");
+    }
+    if todo.is_empty() {
+        return Ok(());
+    }
+    let total: u64 = todo.iter().map(|e| e.size).sum();
+    let list: Vec<String> = todo.iter().map(|e| e.label()).collect();
+    println!("{} package{}: {} · {}", todo.len(), if todo.len() == 1 { "" } else { "s" }, list.join(", "), ui::size(total));
+    let mut paths = Vec::new();
+    for e in &todo {
+        paths.push(repo::fetch(root, index, e, ui)?);
+    }
+    for p in &paths {
+        install::install(p, root, overwrite, ui)?;
+    }
+    Ok(())
+}
+
+/// pwpm -f: search the index (the one from the last refresh, or a fresh one).
+fn find(root: &Path, text: &str, ui: &mut Ui) -> Result<(), String> {
+    let index = match repo::Index::stored(root)? {
+        Some(i) => i,
+        None => repo::refresh(root, ui)?,
+    };
+    repo::find(&index, &db::Db::open(root)?, text);
+    Ok(())
+}
+
+fn query(root: &Path, name: &str) -> Result<(), String> {
+    let index = repo::Index::stored(root).ok().flatten();
+    repo::query(index.as_ref(), &db::Db::open(root)?, name)
 }
 
 /// pwpm -o <path>: which package owns it. Takes /usr/bin/x or usr/bin/x.

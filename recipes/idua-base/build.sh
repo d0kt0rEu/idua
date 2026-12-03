@@ -4,6 +4,8 @@
 #   files/usr/lib/systemd/         DHCP for wired (en*) and Wi-Fi (wl*) cards,
 #                                  boot messages kept on tty1, and Idua's
 #                                  systemd presets (system-preset/80-idua.preset)
+#   files/usr/share/pwpm/keys/     ppr.pub, the key pwpm checks the online
+#                                  repo's index with (scripts/publish.sh --setup)
 # shellcheck shell=bash disable=SC2154
 package() {
     # Owner root (a checkout belongs to its user). Modes are set here, not
