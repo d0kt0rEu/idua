@@ -20,9 +20,9 @@
 # go in /etc/kernel/cmdline (one line), added to both entries.
 # Override with ESP=/path, LIMINE_CONF=/path/limine.conf or ROOT_PARTUUID=...
 #
-# In a chroot (building Idua from another system) there is no EFI partition
-# to update: install does step 1 and says so; boot-idua.sh on the host does
-# the rest.
+# In a chroot with no EFI partition mounted (building Idua from another
+# system), install does step 1 and says so; boot-idua.sh on the host does the
+# rest. In the installer's chroot the EFI partition is at /boot, so it runs.
 set -euo pipefail
 
 SAFE_GRAPHICS="modprobe.blacklist=nouveau,amdgpu,i915,xe"
@@ -89,15 +89,19 @@ install_kernel() {
     depmod "$kver"
     echo "idua-kernel: modules indexed for $kver"
 
-    # In a chroot, / isn't the root that process 1 sees
-    if systemd-detect-virt -q --chroot 2>/dev/null ||
-        [ "$(stat -c %d:%i /)" != "$(stat -c %d:%i /proc/1/root/. 2>/dev/null || stat -c %d:%i /)" ]; then
-        echo "idua-kernel: in a chroot, so the EFI partition isn't here: on the host, run boot-idua.sh"
-        return 0
+    local esp conf
+    if ! esp=$(find_esp); then
+        # Building Idua in a chroot from another system: no EFI partition
+        # here (/ isn't the root process 1 sees). The installer's chroot does
+        # have one, mounted at /boot, so this only skips when there's none.
+        if systemd-detect-virt -q --chroot 2>/dev/null ||
+            [ "$(stat -c %d:%i /)" != "$(stat -c %d:%i /proc/1/root/. 2>/dev/null || stat -c %d:%i /)" ]; then
+            echo "idua-kernel: in a chroot with no EFI partition mounted: on the host, run boot-idua.sh"
+            return 0
+        fi
+        die "no EFI partition mounted at /boot, /efi or /boot/efi (or set ESP=)"
     fi
-    local esp conf line
-    esp=$(find_esp) || die "no EFI partition mounted at /boot, /efi or /boot/efi (or set ESP=)"
-    conf=$(find_conf "$esp") || die "no limine.conf on the EFI partition ($esp)"
+    conf=$(find_conf "$esp") || die "no limine.conf on the EFI partition ($esp): is Limine installed? (idua-install sets it up)"
     line=$(cmdline)
 
     local need have
