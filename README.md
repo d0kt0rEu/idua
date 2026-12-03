@@ -3,8 +3,6 @@
 A rolling, Arch-flavoured distro built from [Linux From Scratch 13.1-systemd](https://www.linuxfromscratch.org/lfs/view/13.1-systemd/),
 with its own Rust package manager, **pwpm**, and COSMIC (Idua Dark theme) as the long-term desktop.
 
-Learning first, daily driver later, something to show off. For me and friends.
-
 ## Layout
 
 | Folder     | What lives there |
