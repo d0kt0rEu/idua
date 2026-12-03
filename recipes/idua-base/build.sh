@@ -23,3 +23,10 @@ package() {
     mv "$skel/bashrc" "$skel/.bashrc"
     mv "$skel/bash_profile" "$skel/.bash_profile"
 }
+
+# On every install and upgrade (pwpm runs it): what a new system needs that
+# a package can't ship as a file.
+post_install() {
+    # /etc/os-release is a link to the file this package ships
+    [ -e /etc/os-release ] || [ -L /etc/os-release ] || ln -s ../usr/lib/os-release /etc/os-release
+}

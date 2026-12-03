@@ -44,8 +44,9 @@ find_esp() {
 find_conf() {
     local esp=$1 c
     if [ -n "${LIMINE_CONF:-}" ]; then echo "$LIMINE_CONF"; return; fi
-    # Where Limine looks: next to its EFI program first, then the usual places
-    for c in EFI/BOOT/limine.conf EFI/limine/limine.conf limine.conf limine/limine.conf boot/limine.conf boot/limine/limine.conf; do
+    # Where Limine looks (its CONFIG.md): next to its EFI program first, then
+    # boot/limine/, boot/, limine/ and the top of the partition
+    for c in EFI/BOOT/limine.conf EFI/limine/limine.conf boot/limine/limine.conf boot/limine.conf limine/limine.conf limine.conf; do
         [ -f "$esp/$c" ] && { echo "$esp/$c"; return; }
     done
     return 1
