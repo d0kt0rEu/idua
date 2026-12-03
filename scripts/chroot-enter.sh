@@ -44,9 +44,11 @@ else
 fi
 
 # The scripts that run inside the chroot.
-if [ -e "$here/ch7.sh" ]; then
-    install -m 755 "$here/ch7.sh" "$LFS/sources/ch7.sh"
-fi
+for s in "$here"/ch7.sh "$here"/ch8.sh; do
+    if [ -e "$s" ]; then
+        install -m 755 "$s" "$LFS/sources/"
+    fi
+done
 
 # pwpm itself, so it's there for chapter 8. It's your latest build from
 # ~/idua/pwpm (cargo build --release); it only needs the chroot's glibc.
