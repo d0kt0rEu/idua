@@ -1,0 +1,17 @@
+# cmake: the build system many projects use (Neovim among them).
+# BLFS: https://www.linuxfromscratch.org/blfs/view/stable-systemd/general/cmake.html
+# libarchive and libuv come bundled (BLFS uses system copies: not in Idua yet).
+
+[package]
+name    = "cmake"
+version = "4.4.2"
+release = 1
+system  = false
+license = "BSD-3-Clause"
+
+[depends]
+runtime = ["curl", "nghttp2", "expat", "zlib", "bzip2", "xz", "zstd", "ncurses"]
+
+[[source]]
+url = "https://cmake.org/files/v4.4/cmake-4.4.2.tar.gz"
+md5 = "6911f0379d901db23619413f092b99ef"

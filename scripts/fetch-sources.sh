@@ -11,6 +11,8 @@
 #           publishes md5 sums): prints its sha256 to add to the recipe
 #   neither the file is taken as the HTTPS download gives it (for files
 #           that change, like Mozilla's certificate list)
+#   file     optional: the name to keep it under (for URLs ending in a bare
+#            v1.2.3.tar.gz, like GitHub's archives)
 #   mirrors  optional list of other URLs for the same file, tried in order
 #            when url fails (the checksum makes any mirror as good as url)
 # A file already there is checked again, not downloaded again.
@@ -32,8 +34,9 @@ failed=0
 for name in "$@"; do
     toml=$RECIPES/$name/recipe.toml
     [ -f "$toml" ] || { echo "✗ no recipe $name"; failed=1; continue; }
-    while IFS='|' read -r url sha md5 mirrors; do
-        file=$SOURCES/${url##*/}
+    while IFS='|' read -r url sha md5 fname mirrors; do
+        fname=${fname:-${url##*/}}
+        file=$SOURCES/$fname
         if [ ! -f "$file" ]; then
             for u in "$url" $mirrors; do
                 echo "↓ $name: $u"
@@ -44,28 +47,30 @@ for name in "$@"; do
         fi
         if [ -n "$sha" ]; then
             if echo "$sha  $file" | sha256sum -c --quiet 2>/dev/null; then
-                echo "✓ $name: ${url##*/} (sha256)"
+                echo "✓ $name: $fname (sha256)"
             else
-                echo "✗ $name: ${url##*/} doesn't match its sha256: removed"; rm -f "$file"; failed=1
+                echo "✗ $name: $fname doesn't match its sha256: removed"; rm -f "$file"; failed=1
             fi
         elif [ -n "$md5" ]; then
             if echo "$md5  $file" | md5sum -c --quiet 2>/dev/null; then
-                echo "✓ $name: ${url##*/} (md5); its sha256, for the recipe:"
+                echo "✓ $name: $fname (md5); its sha256, for the recipe:"
                 echo "      sha256 = \"$(sha256sum "$file" | cut -d' ' -f1)\""
             else
-                echo "✗ $name: ${url##*/} doesn't match its md5: removed"; rm -f "$file"; failed=1
+                echo "✗ $name: $fname doesn't match its md5: removed"; rm -f "$file"; failed=1
             fi
         else
-            echo "✓ $name: ${url##*/} (no checksum: taken as downloaded over HTTPS)"
+            echo "✓ $name: $fname (no checksum: taken as downloaded over HTTPS); its sha256, if it never changes:"
+            echo "      sha256 = \"$(sha256sum "$file" | cut -d' ' -f1)\""
         fi
-    done < <(awk '/^\[\[source\]\]/ { if (u != "") print u "|" s "|" m "|" r; u = s = m = r = ""; t = 1; next }
-                  /^\[/ { if (u != "") print u "|" s "|" m "|" r; u = s = m = r = ""; t = 0; next }
+    done < <(awk '/^\[\[source\]\]/ { if (u != "") print u "|" s "|" m "|" f "|" r; u = s = m = f = r = ""; t = 1; next }
+                  /^\[/ { if (u != "") print u "|" s "|" m "|" f "|" r; u = s = m = f = r = ""; t = 0; next }
                   t && /^mirrors *=/ { inm = 1 }
                   t && inm { l = $0; while (match(l, /"[^"]*"/)) { r = r " " substr(l, RSTART + 1, RLENGTH - 2); l = substr(l, RSTART + RLENGTH) }
                              if ($0 ~ /\]/) inm = 0; next }
+                  t && /^file *=/ { f = $0; sub(/^[^"]*"/, "", f); sub(/".*$/, "", f) }
                   t && /^url *=/ { u = $0; sub(/^[^"]*"/, "", u); sub(/".*$/, "", u) }
                   t && /^sha256 *=/ { s = $0; sub(/^[^"]*"/, "", s); sub(/".*$/, "", s) }
                   t && /^md5 *=/ { m = $0; sub(/^[^"]*"/, "", m); sub(/".*$/, "", m) }
-                  END { if (u != "") print u "|" s "|" m "|" r }' "$toml")
+                  END { if (u != "") print u "|" s "|" m "|" f "|" r }' "$toml")
 done
 exit $failed

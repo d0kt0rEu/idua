@@ -15,7 +15,7 @@ mod ui;
 mod version;
 
 use pkgdef::{ListResult, PkgDef};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::{env, fs, process};
 use ui::{Style, Ui, Work};
 
@@ -285,15 +285,34 @@ fn list_files(root: &Path, name: &str) -> Result<(), String> {
 fn install_args(args: &[&str], root: &Path, overwrite: bool, ui: &mut Ui) -> Result<(), String> {
     let is_file = |a: &&str| a.ends_with(".pkg.tar.zst") || a.contains('/') || Path::new(a).is_file();
     let (files, names): (Vec<&str>, Vec<&str>) = args.iter().copied().partition(is_file);
-    for f in &files {
-        install::install(Path::new(f), root, overwrite, ui)?;
-    }
+    let paths: Vec<PathBuf> = files.iter().map(PathBuf::from).collect();
+    install_all(&paths, root, overwrite, ui)?;
     if names.is_empty() {
         return Ok(());
     }
     let index = repo::refresh_or_stored(root, ui)?;
     let names: Vec<String> = names.iter().map(|s| s.to_string()).collect();
     run_plan(&index, root, &names, overwrite, ui)
+}
+
+/// Install package files in order, then run their install scripts: every
+/// package is in place before any script runs (and the scripts of the ones
+/// that did install still run if a later one fails).
+fn install_all(paths: &[PathBuf], root: &Path, overwrite: bool, ui: &mut Ui) -> Result<(), String> {
+    let mut pending = Vec::new();
+    let mut result = Ok(());
+    for p in paths {
+        match install::install(p, root, overwrite, ui) {
+            Ok(Some(s)) => pending.push(s),
+            Ok(None) => {}
+            Err(e) => {
+                result = Err(e);
+                break;
+            }
+        }
+    }
+    let scripts = install::run_pending(root, &pending, ui);
+    result.and(scripts)
 }
 
 /// pwpm -U [names]: newer versions from the repo. With no names, the
@@ -353,10 +372,7 @@ fn run_plan(index: &repo::Index, root: &Path, names: &[String], overwrite: bool,
     for e in &todo {
         paths.push(repo::fetch(root, index, e, ui)?);
     }
-    for p in &paths {
-        install::install(p, root, overwrite, ui)?;
-    }
-    Ok(())
+    install_all(&paths, root, overwrite, ui)
 }
 
 /// pwpm -f: search the index (the one from the last refresh, or a fresh one).
