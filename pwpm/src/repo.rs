@@ -95,7 +95,20 @@ fn agent() -> ureq::Agent {
 impl Index {
     /// Check a signed index and read it.
     fn from_signed(signed: &str, root: &Path) -> Result<Index, String> {
-        let text = sign::verify(signed, &sign::trusted_keys(root))?;
+        // An empty system (a new install, pwpm -i ... --root /mnt) has no
+        // keys of its own yet: it trusts the keys of the system doing the
+        // installing, as pacstrap does.
+        let mut keys = sign::trusted_keys(root);
+        if keys.is_empty() && !root.canonicalize().is_ok_and(|p| p == Path::new("/")) {
+            keys = sign::trusted_keys(Path::new("/"));
+        }
+        if keys.is_empty() {
+            return Err(format!(
+                "no trusted keys in {}: idua-base puts ppr's key there",
+                root.join("usr/share/pwpm/keys").display()
+            ));
+        }
+        let text = sign::verify(signed, &keys)?;
         let index: Index = toml::from_str(text).map_err(|e| format!("the index doesn't parse: {e}"))?;
         if index.format != INDEX_FORMAT {
             return Err(format!("index format {} is not one this pwpm knows ({INDEX_FORMAT}): update pwpm", index.format));

@@ -19,6 +19,13 @@ use std::path::Path;
 use std::{env, fs, process};
 use ui::{Style, Ui, Work};
 
+/// Every option parse_args takes.
+const KNOWN: [&str; 28] = [
+    "-b", "--build", "-i", "--install", "-U", "--update", "-Ua", "-Us", "-Uas", "-Usa", "-y", "--refresh",
+    "-f", "--find", "-q", "--query", "-o", "--owns", "-l", "--list", "--keygen", "--index", "--key", "--files",
+    "--root", "--progress", "--repo", "--overwrite",
+];
+
 const USAGE: &str = "usage:
   pwpm -i <name>...                        install packages from the repo, with what they need
   pwpm -i <file>.pkg.tar.zst [--overwrite] install a package file
@@ -122,6 +129,10 @@ fn main() {
 
     let args: Vec<String> = env::args().skip(1).collect();
     let Some(opts) = parse_args(&args) else {
+        // Name the word that didn't fit, then the usage.
+        if let Some(bad) = args.iter().find(|a| a.starts_with('-') && !KNOWN.contains(&a.as_str())) {
+            eprintln!("pwpm: there's no option {bad}\n");
+        }
         eprintln!("{USAGE}");
         process::exit(2);
     };
