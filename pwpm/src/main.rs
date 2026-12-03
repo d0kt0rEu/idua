@@ -18,42 +18,26 @@ const USAGE: &str = "usage: pwpm -b <dir>/.pwpm/pkg.def [--progress map|bars|cla
 const MB_PER_THREAD: u64 = 80;
 
 /// How many threads to work with. Fits any machine:
-/// - one per real core, minus one. A core running two threads (SMT /
-///   Hyper-Threading) packs barely faster than with one, but runs hotter,
-///   and on a laptop the heat slows everything down.
+/// - all CPU threads but one, so the system always has one to itself; but
+///   all but two while the map is on screen, so drawing it never takes time
+///   from the work (measured on a 16-thread laptop: 15 threads packed 30%
+///   faster than 7, and the 15th thread adds very little)
 /// - no more than a quarter of the free memory, at 80 MB per thread
 /// - at least 1, at most 16
 ///
 /// PWPM_JOBS=N overrides all of this, for testing.
-pub fn workers() -> usize {
+pub fn workers(drawing: bool) -> usize {
     if let Some(n) = env::var("PWPM_JOBS").ok().and_then(|v| v.parse::<usize>().ok()) {
         return n.max(1);
     }
     let threads = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1);
-    let cores = real_cores().unwrap_or(threads);
-    let by_cores = cores.saturating_sub(1);
+    let spare = if drawing { 2 } else { 1 };
+    let by_threads = threads.saturating_sub(spare);
     let by_memory = match free_memory_mb() {
         Some(mb) => (mb / 4 / MB_PER_THREAD) as usize,
-        None => by_cores, // couldn't tell: go by cores alone
+        None => by_threads, // couldn't tell: go by threads alone
     };
-    by_cores.min(by_memory).clamp(1, 16)
-}
-
-/// Real cores, not threads. Linux lists, for every CPU thread, which threads
-/// share its core ("0,8" or "0-1"); counting the different lists counts cores.
-fn real_cores() -> Option<usize> {
-    let mut cores = std::collections::HashSet::new();
-    for entry in fs::read_dir("/sys/devices/system/cpu").ok()? {
-        let name = entry.ok()?.file_name().into_string().ok()?;
-        // cpu0, cpu1, ... (skip cpufreq, cpuidle and friends)
-        if name.starts_with("cpu") && name[3..].chars().all(|c| c.is_ascii_digit()) && name.len() > 3 {
-            let path = format!("/sys/devices/system/cpu/{name}/topology/core_cpus_list");
-            if let Ok(list) = fs::read_to_string(path) {
-                cores.insert(list.trim().to_string());
-            }
-        }
-    }
-    if cores.is_empty() { None } else { Some(cores.len()) }
+    by_threads.min(by_memory).clamp(1, 16)
 }
 
 /// Free memory in MB, from the "MemAvailable:  12345678 kB" line of /proc/meminfo.
