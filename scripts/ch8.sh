@@ -54,6 +54,54 @@ tests() {
     echo "tests done, log: $TESTLOG" >&2
 }
 
+# slim <root>: the book's stripping (8.84) and its .la cleanup (8.85), done
+# to a package folder before it's packed, the way Arch's makepkg strips. So
+# pwpm's records always match the files on disk. Prints how many files it
+# changed. NOSTRIP=1 keeps the debug symbols (.la files still go).
+slim() {
+    local root=$1 n=0 f b own mode
+    while IFS= read -r f; do
+        rm -f "$f"
+        n=$((n + 1))
+    done < <(find "$root/usr/lib" "$root/usr/libexec" -name '*.la' 2>/dev/null)
+    if [ -n "${NOSTRIP:-}" ]; then echo "$n"; return 0; fi
+    # The book's list: every .so and .a in /usr/lib, every file in
+    # /usr/{bin,sbin,libexec}. Only real ELF files and ar archives, so no
+    # "file format not recognized" noise from scripts.
+    while IFS= read -r f; do
+        case $(head -c4 "$f" 2>/dev/null | tr -d '\0') in
+            $'\177ELF'|'!<ar') ;;
+            *) continue ;;
+        esac
+        # strip writes a new file; keep owner and mode (setuid!) as they were
+        own=$(stat -c %u:%g "$f")
+        mode=$(stat -c %a "$f")
+        b=${f##*/}
+        case $b in
+            # The book keeps these libraries' debug symbols in a .dbg file
+            # next to them (gdb and valgrind need them). Same here, in the package.
+            ld-linux-x86-64.so.2|libc.so.6|libthread_db.so.1|libquadmath.so.[0-9]*|\
+            libstdc++.so.[0-9]*|libitm.so.[0-9]*|libatomic.so.[0-9]*)
+                if [ ! -e "$f.dbg" ]; then
+                    (cd "${f%/*}" &&
+                     objcopy --only-keep-debug --compress-debug-sections=zstd "$b" "$b.dbg" &&
+                     strip --strip-unneeded "$b" &&
+                     objcopy --add-gnu-debuglink="$b.dbg" "$b") >&2 ||
+                        echo "slim: couldn't split debug symbols of $f, left as it was" >&2
+                fi
+                ;;
+            *)
+                strip --strip-unneeded "$f" >&2 || echo "slim: couldn't strip $f, left as it was" >&2
+                ;;
+        esac
+        chown "$own" "$f"
+        chmod "$mode" "$f"
+        n=$((n + 1))
+    done < <(find "$root/usr/lib" -type f \( -name '*.so*' -o -name '*.a' \) ! -name '*.dbg' 2>/dev/null
+             find "$root/usr/bin" "$root/usr/sbin" "$root/usr/libexec" -type f 2>/dev/null)
+    echo "$n"
+}
+
 # pack <name> <version>: turn $PKG into a package and install it with pwpm.
 pack() {
     local name=$1 ver=$2 d f
@@ -78,6 +126,9 @@ pack() {
         echo "dropping lib64/ (the system's own loader links): $(ls "$PKG/lib64")"
         rm -rf "${PKG:?}/lib64"
     fi
+    local slimmed
+    slimmed=$(slim "$PKG")
+    echo "slim: stripped or dropped $slimmed files"
     # Some packages (systemd) ship their own usr/share/factory/etc. A file
     # there that another package already ships (glibc's nsswitch.conf) stays
     # with that package and is dropped from this one.
@@ -1377,6 +1428,81 @@ b_e2fsprogs() {
     pack e2fsprogs 1.47.4
 }
 
+# ================= batch 5: the book's 8.84 Stripping and 8.85 Cleaning Up =================
+
+# One-time: every package built before pack learned to strip gets the same
+# treatment now. Its saved archive is unpacked, slimmed, packed again and
+# reinstalled, so pwpm's records match the stripped files and the .la files
+# pwpm removes are gone from its records too.
+repack_all() (
+    set -e
+    local name ver arc dir n log before after
+    local ownlist=$LOGS/owners-before-repack.tsv line path rest
+    [ -e "$LOGS/repack.done" ] && exit 0
+    echo
+    echo "8.84 stripping: repacking the packages built before pack stripped them"
+    # pwpm records every file as root:root, so a reinstall would reset files
+    # like dbus's launch helper (group messagebus). Note them all first
+    # (once, so a rerun after a failure still has the original list) and
+    # set them again at the end.
+    [ -e "$ownlist" ] ||
+        find /usr -xdev ! -type l \( ! -uid 0 -o ! -gid 0 \) -printf '%U:%G\t%m\t%p\n' > "$ownlist"
+    while read -r name ver; do
+        [ -e "$LOGS/repacked-$name" ] && continue
+        arc=$PKGS/$name-$ver-x86_64.pkg.tar.zst
+        dir=$STAGE/repack-$name
+        log=$LOGS/repack-$name.log
+        rm -rf "$dir"
+        mkdir -p "$dir"
+        tar --zstd -xpf "$arc" -C "$dir"
+        n=$(slim "$dir" 2> "$log")
+        if [ "$n" -gt 0 ]; then
+            before=$(stat -c %s "$arc")
+            rm -f "$dir/.pwpm/files.tsv"
+            if ! { (cd "$PKGS" && pwpm -b "$dir/.pwpm/pkg.def" --progress classic) &&
+                   pwpm -i "$arc" --progress classic; } >> "$log" 2>&1; then
+                echo "✗ repacking $name failed. Last lines of $log:"
+                tail -n 20 "$log"
+                exit 1
+            fi
+            after=$(stat -c %s "$arc")
+            awk -v n="$name" -v c="$n" -v a="$before" -v b="$after" \
+                'BEGIN { printf "✓ %-12s %5d files  %8.1f MB → %6.1f MB\n", n, c, a/1048576, b/1048576 }'
+        else
+            printf '  %-12s nothing to strip\n' "$name"
+        fi
+        rm -rf "$dir"
+        touch "$LOGS/repacked-$name"
+    done < <(pwpm -l)
+    while IFS= read -r line; do
+        path=${line##*$'\t'}
+        rest=${line%$'\t'*}
+        [ -e "$path" ] && [ ! -L "$path" ] || continue
+        chown "${rest%%$'\t'*}" "$path"
+        chmod "${rest#*$'\t'}" "$path"
+    done < "$ownlist"
+    ldconfig
+    touch "$LOGS/repack.done"
+)
+
+# The book's 8.85, live: none of these files belong to a package.
+cleanup_ch8() (
+    set -e
+    [ -e "$LOGS/cleanup.done" ] && exit 0
+    echo
+    echo "8.85 cleaning up"
+    # rm -rf /tmp/{*,.*} in the book; find does the same without trying . and ..
+    find /tmp -mindepth 1 -delete
+    # .la files left over from chapters 6 and 7 (the packages' own are gone)
+    find /usr/lib /usr/libexec -name \*.la -delete -print
+    # the temporary cross-compiler from chapters 6 and 7
+    find /usr -depth -name $(uname -m)-lfs-linux-gnu\* -print0 | xargs -0r rm -rfv
+    if id tester >/dev/null 2>&1; then
+        userdel -r tester
+    fi
+    touch "$LOGS/cleanup.done"
+)
+
 # section, tarball name (without .tar.*), function, book SBU, then options:
 #   flat       the tarball has no top folder
 #   dir=NAME   the tarball unpacks into NAME instead of its own name
@@ -1557,8 +1683,12 @@ for p in "${PACKAGES[@]}"; do
     # shellcheck disable=SC2086
     build $p
 done
+if [ -z "${ONLY:-}" ]; then
+    repack_all || { echo "Repacking stopped; send Claude the lines above. Run the script again to go on."; exit 1; }
+    cleanup_ch8 || { echo "The cleanup stopped; send Claude the lines above."; exit 1; }
+fi
 echo
-echo "This batch is done. pwpm -l lists what's installed."
+echo "Chapter 8 is done. pwpm -l lists what's installed."
 if [ -e "$LOGS/shadow-4.20.2.done" ] && ! grep -q '^root:\$' /etc/shadow 2>/dev/null; then
     echo "Set root's password now (the book's last step for Shadow):  passwd root"
 fi
