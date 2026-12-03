@@ -10,7 +10,7 @@ and delivered to `~/idua` once the desktop app is back on Arch.
 | **pwpm 0.2.2** | names an unknown option; an empty `--root` trusts the running system's keys; install scripts run after *all* of a command's packages are in place (needed to install a whole system: glibc's script needs bash); plain output on the Linux console (16 colours, `[####----]`, ASCII spinner) |
 | **Kernel 7.1.8-5** | installs itself: its script runs `idua-kernel install` (new in idua-base 4-5): depmod, copies the kernel to the EFI partition, rewrites Idua's Limine entries, removes kernels whose modules are gone. In the build chroot (no EFI partition) it only runs depmod; `boot-idua.sh` still does the rest from Arch |
 | **Neovim 0.12.7** | recipe; its libraries (LuaJIT, libuv, luv, lpeg, tree-sitter + parsers...) are built in from 14 checked copies, offline. **Test-built here**: `nvim --version` works, tree-sitter parsers load, only libc/libm/libgcc_s linked |
-| **CMake 4.4.2** | recipe (BLFS; libarchive and libuv bundled). Neovim needs it to build. Test-built here too (see the bottom) |
+| **CMake 4.4.2** | recipe (BLFS; libarchive and libuv bundled). Neovim needs it to build. **Test-built here** with the recipe as written: `cmake --version` 4.4.2, builds a project with Ninja |
 | **Boot recipes** | limine 12.11.3 (UEFI, built with GCC: test-built here), nasm, popt, efivar, efibootmgr (BLFS) |
 | **idua-install.sh** | installs Idua from ppr onto mounted partitions, from any Linux. Tested on loop disks with a stand-in pwpm (see "Not tested yet") |
 | **idua-system** | one package that pulls in the whole system (all 80 chapter 8 packages + idua-base, pwpm, kernel, firmware, Limine, efibootmgr, certificates, curl, iwd, sudo) |
