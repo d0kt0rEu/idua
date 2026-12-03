@@ -27,6 +27,9 @@ Newest session at the bottom.
 - Backup: `~/lfs-backups/idua-ch4-20261202-2236.tar.zst` (without sources).
 - Repo pushed to github.com/d0kt0rEu/idua (public).
 - Ch. 5.2: Binutils pass 1 built by hand, timed: real 21.1 s = 1 SBU.
+- Ch. 5.3: GCC 16.2.0 pass 1 (with mpfr, gmp, mpc inside): real 2m37s = 7.5 SBU (book says 4.3).
+- Ch. 5.4: Linux 7.1.8 API headers into $LFS/usr/include.
+- Ch. 5.5: glibc 2.44 (fhs + upstream_fixes patches): real 41.6 s = 2.0 SBU (book 1.3). Toolchain sanity checks all as expected.
 
 ```
 # command
