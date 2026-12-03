@@ -1300,6 +1300,10 @@ b_dbus() {
     meson setup --prefix=/usr --buildtype=release --wrap-mode=nofallback ..
     ninja
     DESTDIR=$PKG ninja install
+    # A DESTDIR install leaves the launch helper with the wrong mode; the
+    # fix from GLFS/BLFS. pack notes the owner and sets it again after install.
+    chown -v root:messagebus $PKG/usr/libexec/dbus-daemon-launch-helper
+    chmod -v      4750       $PKG/usr/libexec/dbus-daemon-launch-helper
     pack dbus 1.16.2
     mkdir -p /var/lib/dbus
     ln -sfv /etc/machine-id /var/lib/dbus
