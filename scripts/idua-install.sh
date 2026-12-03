@@ -11,7 +11,10 @@
 #   3. Install:
 #        sudo ./idua-install.sh /mnt --user <name> [--hostname idua]
 #             [--timezone Europe/Warsaw] [--keymap us] [--locale en_US.UTF-8]
-#             [--swap /dev/<swap>]
+#             [--swap /dev/<swap>] [--no-nvram]
+#
+#   --no-nvram  leave this PC's firmware boot menu alone: for a disk that
+#               will boot another PC (Limine goes in as the fallback loader)
 #
 # What it does:
 #   - gets pwpm (static) from ppr, after checking the index's signature with
@@ -39,7 +42,7 @@ set -euo pipefail
 PPR_KEY=a2d3a255fb4aaa17b95723c973e2b556cc7c27e38420908ed44282cceb8ba309
 INDEX_URL=${INDEX_URL:-https://raw.githubusercontent.com/d0kt0rEu/ppr/main/x86_64/index.toml}
 
-target="" hostname=idua timezone=UTC keymap=us locale=en_US.UTF-8 user="" swap=""
+target="" hostname=idua timezone=UTC keymap=us locale=en_US.UTF-8 user="" swap="" nvram=yes
 while [ $# -gt 0 ]; do
     case $1 in
         --hostname) hostname=${2:?}; shift ;;
@@ -48,6 +51,7 @@ while [ $# -gt 0 ]; do
         --locale) locale=${2:?}; shift ;;
         --user) user=${2:?}; shift ;;
         --swap) swap=${2:?}; shift ;;
+        --no-nvram) nvram=no ;;
         -h|--help) sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//'; exit 0 ;;
         -*) echo "idua-install: there's no option $1 (--help lists them)"; exit 2 ;;
         *) [ -z "$target" ] || { echo "idua-install: one target only"; exit 2; }; target=$1 ;;
@@ -69,7 +73,8 @@ mountpoint -q "$target" || die "$target isn't a mounted partition"
 esp=$target/boot
 mountpoint -q "$esp" && [ "$(findmnt -n -o FSTYPE "$esp")" = vfat ] ||
     die "mount the EFI partition at $esp (mount --mkdir /dev/<efi> $esp)"
-[ -d /sys/firmware/efi ] || die "this PC didn't start in UEFI mode: Idua boots with UEFI only"
+[ $nvram = no ] || [ -d /sys/firmware/efi ] ||
+    die "this PC didn't start in UEFI mode, so its boot menu can't be set: Idua boots with UEFI only (--no-nvram for a disk for another PC)"
 [ -f "/usr/share/zoneinfo/$timezone" ] || [ "$timezone" = UTC ] || echo "note: can't check time zone $timezone here; it's checked again inside"
 [ -z "$swap" ] || [ "$(blkid -s TYPE -o value "$swap" 2>/dev/null)" = swap ] || die "$swap isn't a swap partition (mkswap it first)"
 [[ $locale =~ ^[a-z]{2,3}_[A-Z]{2}\.UTF-8$ ]] || die "locale should look like en_US.UTF-8"
@@ -78,7 +83,7 @@ for c in curl openssl tar zstd findmnt blkid sha256sum; do
 done
 
 root_dev=$(findmnt -n -o SOURCE "$target")
-root_partuuid=$(blkid -s PARTUUID -o value "$root_dev")
+root_partuuid=${ROOT_PARTUUID:-$(blkid -s PARTUUID -o value "$root_dev" || true)}
 [ -n "$root_partuuid" ] || die "$root_dev has no PARTUUID (it must be a GPT partition)"
 esp_dev=$(findmnt -n -o SOURCE "$esp")
 
@@ -256,7 +261,12 @@ fs_line() { # <mountpoint> <fstab mountpoint> <options> <dump> <pass>
 echo "$hostname" > etc/hostname
 echo "LANG=$locale" > etc/locale.conf
 printf 'KEYMAP=%s\nFONT=Lat2-Terminus16\n' "$keymap" > etc/vconsole.conf
-in_idua() { chroot "$target" /usr/bin/env -i HOME=/root TERM="${TERM:-linux}" PATH=/usr/bin:/usr/sbin "$@"; }
+in_idua() {
+    # IDUA_INSTALL_DRY_CHROOT=1 only prints these commands (for testing the
+    # installer without a real system in the target)
+    if [ -n "${IDUA_INSTALL_DRY_CHROOT:-}" ]; then echo "[in Idua] $*"; return 0; fi
+    chroot "$target" /usr/bin/env -i HOME=/root TERM="${TERM:-linux}" PATH=/usr/bin:/usr/sbin "$@"
+}
 in_idua test -f "/usr/share/zoneinfo/$timezone" || die "no time zone $timezone in /usr/share/zoneinfo"
 ln -sf "../usr/share/zoneinfo/$timezone" etc/localtime
 in_idua localedef -i "${locale%.UTF-8}" -f UTF-8 "$locale"
@@ -280,11 +290,13 @@ if [ ! -e "$fallback" ]; then
     install -D -m644 usr/share/limine/BOOTX64.EFI "$fallback"
     echo "Limine is also the fallback loader (EFI/BOOT/BOOTX64.EFI)"
 fi
-disk=/dev/$(lsblk -n -o PKNAME "$esp_dev" | head -n1)
-part=$(cat "/sys/class/block/${esp_dev##*/}/partition")
-if in_idua efibootmgr | grep -q 'Limine'; then
+if [ $nvram = no ]; then
+    echo "--no-nvram: this PC's boot menu is untouched; the disk boots through EFI/BOOT/BOOTX64.EFI$([ -n "$others" ] && echo " (if that's Limine: another loader was there)")"
+elif in_idua efibootmgr | grep -q 'Limine'; then
     echo "the firmware already has a Limine entry"
 else
+    disk=/dev/$(lsblk -n -o PKNAME "$esp_dev" | head -n1)
+    part=$(cat "/sys/class/block/${esp_dev##*/}/partition")
     order=$(in_idua efibootmgr | sed -n 's/^BootOrder: //p')
     in_idua efibootmgr --create --disk "$disk" --part "$part" --label Limine --loader '\EFI\limine\BOOTX64.EFI' >/dev/null
     if [ -n "$others" ] && [ -n "$order" ]; then
