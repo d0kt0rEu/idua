@@ -1,0 +1,13 @@
+# nasm: an x86 assembler (Limine needs it to build).
+# BLFS: https://www.linuxfromscratch.org/blfs/view/stable-systemd/general/nasm.html
+
+[package]
+name    = "nasm"
+version = "3.02"
+release = 1
+system  = false
+license = "BSD-2-Clause"
+
+[[source]]
+url = "https://www.nasm.us/pub/nasm/releasebuilds/3.02/nasm-3.02.tar.xz"
+md5 = "31ba022fff8de3065b5bc5ad5559188c"

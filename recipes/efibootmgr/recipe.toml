@@ -1,0 +1,16 @@
+# efibootmgr: the UEFI boot menu (idua-install registers Limine with it).
+# BLFS: https://www.linuxfromscratch.org/blfs/view/stable-systemd/postlfs/efibootmgr.html
+
+[package]
+name    = "efibootmgr"
+version = "18"
+release = 1
+system  = false
+license = "GPL-2.0-or-later"
+
+[depends]
+runtime = ["efivar", "popt"]
+
+[[source]]
+url = "https://github.com/rhboot/efibootmgr/archive/18/efibootmgr-18.tar.gz"
+md5 = "e170147da25e1d5f72721ffc46fe4e06"
