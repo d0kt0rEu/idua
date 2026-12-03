@@ -30,6 +30,7 @@ Newest session at the bottom.
 - Ch. 5.3: GCC 16.2.0 pass 1 (with mpfr, gmp, mpc inside): real 2m37s = 7.5 SBU (book says 4.3).
 - Ch. 5.4: Linux 7.1.8 API headers into $LFS/usr/include.
 - Ch. 5.5: glibc 2.44 (fhs + upstream_fixes patches): real 41.6 s = 2.0 SBU (book 1.3). Toolchain sanity checks all as expected.
+- Ch. 5.6: libstdc++ from GCC 16.2.0: real 16.6 s = 0.8 SBU (book 0.3). Backup: ~/lfs-backups/idua-ch5-20261203-1610.tar.zst (591 MB).
 
 ```
 # command
