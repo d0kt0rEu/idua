@@ -26,7 +26,7 @@ SWAP_UUID=6e6a69f5-b139-4b37-95df-e599bbd653a5     # nvme0n1p2, Arch's swap, sha
 
 KVER_BASE=7.1.8
 KVER=$KVER_BASE-idua           # CONFIG_LOCALVERSION="-idua" in base.config
-KREL=4                         # the package release: 4 = kernel crypto for iwd (Wi-Fi)
+KREL=5                         # the package release: 5 = installs itself (idua-kernel), 4 = kernel crypto for iwd
 SBU=21.1
 LOGS=/sources/ch10-logs
 # shellcheck disable=SC2034  # PKGS and STAGE are used by pack() from ch8.sh
@@ -46,6 +46,8 @@ if [ "$inside" != yes ] || ! pwpm -l 2>/dev/null | grep '^idua-base ' >/dev/null
     exit 1
 fi
 [ "$(id -u)" -eq 0 ] || { echo "Run me as root inside the chroot."; exit 1; }
+command -v idua-kernel >/dev/null ||
+    { echo "idua-kernel is missing: the kernel package needs idua-base 4-5 or newer (/sources/install-recipe.sh idua-base)"; exit 1; }
 for f in base boot hw perf; do
     [ -e "$FRAGS/$f.config" ] || { echo "Missing $FRAGS/$f.config: re-enter with chroot-enter.sh, which copies ~/idua/kernel in."; exit 1; }
 done
@@ -135,12 +137,17 @@ PYEOF
         install -m644 System.map            "$PKG/usr/lib/modules/$KVER/System.map"
         install -m644 .config               "$PKG/usr/lib/modules/$KVER/config"
         [ "$(make -s kernelrelease)" = "$KVER" ] || { echo "kernel version is $(make -s kernelrelease), expected $KVER"; exit 1; }
-        export PKG PKGREL=$KREL
+        # The package's install script: idua-kernel (from idua-base) runs
+        # depmod, and on a running Idua puts the kernel on the EFI partition
+        # and in Limine's menu. So pwpm -Us updates the kernel completely.
+        # In this chroot it only runs depmod; boot-idua.sh does the rest.
+        echo "idua-kernel install $KVER" > "$STAGE/linux.script"
+        export PKG PKGREL=$KREL PKGSYSTEM=true PKGSCRIPT=$STAGE/linux.script
+        export PKGLICENSE=GPL-2.0-only PKGDEPENDS='"idua-base", "kmod"'
         # pack() from ch8.sh: pkg.def, pwpm -b, pwpm -i
         # shellcheck disable=SC1090
         source <(sed -n '/^slim() {/,/^}/p;/^pack() {/,/^}/p' /sources/ch8.sh)
         pack linux "$KVER_BASE"
-        depmod "$KVER"
         cd /sources
         rm -rf "linux-$KVER_BASE"
     ) > "$log" 2>&1; then

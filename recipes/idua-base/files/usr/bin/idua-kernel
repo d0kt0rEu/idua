@@ -1,0 +1,151 @@
+#!/bin/bash
+# idua-kernel: put an installed kernel where Limine boots it.
+#   idua-kernel install <version>   e.g. 7.1.8-idua
+#   idua-kernel list                kernels installed, and which are on the EFI partition
+#
+# The linux package's install script runs `idua-kernel install`, so pwpm -Us
+# updates the kernel completely. By hand, it's only needed to repair things.
+#
+# What install does:
+#   1. depmod <version> (the modules' index)
+#   2. copies /usr/lib/modules/<version>/vmlinuz to <ESP>/idua/vmlinuz-<version>
+#      and removes kernels there whose modules are gone
+#   3. rewrites the Idua block in limine.conf, between "# >>> Idua" and
+#      "# <<< Idua"; everything else in that file stays as it is (Arch's or
+#      Windows' entries), and the old file is kept as limine.conf.bak
+#
+# Found, not configured: the EFI partition is whichever of /boot, /efi or
+# /boot/efi is a FAT filesystem; limine.conf is wherever Limine looks for it;
+# root= is the PARTUUID of the partition mounted at /. Extra kernel options
+# go in /etc/kernel/cmdline (one line), added to both entries.
+# Override with ESP=/path, LIMINE_CONF=/path/limine.conf or ROOT_PARTUUID=...
+#
+# In a chroot (building Idua from another system) there is no EFI partition
+# to update: install does step 1 and says so; boot-idua.sh on the host does
+# the rest.
+set -euo pipefail
+
+SAFE_GRAPHICS="modprobe.blacklist=nouveau,amdgpu,i915,xe"
+
+die() { echo "idua-kernel: $*" >&2; exit 1; }
+
+find_esp() {
+    if [ -n "${ESP:-}" ]; then echo "$ESP"; return; fi
+    local d
+    for d in /boot /efi /boot/efi; do
+        # ls first: an automounted ESP (Idua's fstab) mounts on first access
+        ls "$d" >/dev/null 2>&1 || continue
+        [ "$(findmnt -n -o FSTYPE --target "$d" 2>/dev/null)" = vfat ] && [ "$(findmnt -n -o TARGET --target "$d")" = "$d" ] &&
+            { echo "$d"; return; }
+    done
+    return 1
+}
+
+find_conf() {
+    local esp=$1 c
+    if [ -n "${LIMINE_CONF:-}" ]; then echo "$LIMINE_CONF"; return; fi
+    # Where Limine looks: next to its EFI program first, then the usual places
+    for c in EFI/BOOT/limine.conf EFI/limine/limine.conf limine.conf limine/limine.conf boot/limine.conf boot/limine/limine.conf; do
+        [ -f "$esp/$c" ] && { echo "$esp/$c"; return; }
+    done
+    return 1
+}
+
+cmdline() {
+    local src partuuid=${ROOT_PARTUUID:-} extra=""
+    if [ -z "$partuuid" ]; then
+        src=$(findmnt -n -o SOURCE /) || die "can't tell which partition / is"
+        partuuid=$(blkid -s PARTUUID -o value "$src" 2>/dev/null || true)
+    fi
+    [ -n "$partuuid" ] || die "/ is ${src:-?}, which has no PARTUUID (Limine boots Idua by PARTUUID, without an initramfs)"
+    [ -f /etc/kernel/cmdline ] && extra=" $(tr '\n' ' ' < /etc/kernel/cmdline | sed 's/ *$//')"
+    echo "root=PARTUUID=$partuuid ro rootwait$extra"
+}
+
+entry() { # <version> <cmdline>
+    cat << EOF
+# >>> Idua (written by idua-kernel; changes here get replaced)
+/Idua Linux
+    comment: Idua • kernel $1
+    protocol: linux
+    path: boot():/idua/vmlinuz-$1
+    cmdline: $2 quiet
+
+/Idua Linux (safe graphics)
+    comment: Idua • kernel $1, GPU drivers off
+    protocol: linux
+    path: boot():/idua/vmlinuz-$1
+    cmdline: $2 $SAFE_GRAPHICS
+# <<< Idua
+EOF
+}
+
+install_kernel() {
+    local kver=${1:?usage: idua-kernel install <version>}
+    local mod=/usr/lib/modules/$kver
+    [ -f "$mod/vmlinuz" ] || die "no kernel at $mod/vmlinuz"
+    [ "$(id -u)" -eq 0 ] || die "needs root"
+
+    depmod "$kver"
+    echo "idua-kernel: modules indexed for $kver"
+
+    # In a chroot, / isn't the root that process 1 sees
+    if systemd-detect-virt -q --chroot 2>/dev/null ||
+        [ "$(stat -c %d:%i /)" != "$(stat -c %d:%i /proc/1/root/. 2>/dev/null || stat -c %d:%i /)" ]; then
+        echo "idua-kernel: in a chroot, so the EFI partition isn't here: on the host, run boot-idua.sh"
+        return 0
+    fi
+    local esp conf line
+    esp=$(find_esp) || die "no EFI partition mounted at /boot, /efi or /boot/efi (or set ESP=)"
+    conf=$(find_conf "$esp") || die "no limine.conf on the EFI partition ($esp)"
+    line=$(cmdline)
+
+    local need have
+    need=$(( $(stat -c %s "$mod/vmlinuz") / 1024 + 1024 ))
+    have=$(df -k --output=avail "$esp" | tail -n 1 | tr -d ' ')
+    [ "$have" -gt "$need" ] || die "$esp has ${have} KiB free; the kernel needs about ${need} KiB"
+
+    mkdir -p "$esp/idua"
+    cp "$mod/vmlinuz" "$esp/idua/vmlinuz-$kver.new"
+    sync -f "$esp/idua/vmlinuz-$kver.new"
+    mv "$esp/idua/vmlinuz-$kver.new" "$esp/idua/vmlinuz-$kver"
+    echo "idua-kernel: $esp/idua/vmlinuz-$kver"
+
+    # Kernels whose modules are gone can't boot properly any more
+    local k v
+    for k in "$esp"/idua/vmlinuz-*; do
+        v=${k##*/vmlinuz-}
+        if [ "$v" != "$kver" ] && [ ! -d "/usr/lib/modules/$v" ]; then
+            rm -f "$k"
+            echo "idua-kernel: removed $k (its modules are gone)"
+        fi
+    done
+
+    cp "$conf" "$conf.bak"
+    awk '/^# >>> Idua/ { skip = 1 } !skip { print } /^# <<< Idua/ { skip = 0 }' "$conf" |
+        sed -e ':a' -e '/^\n*$/{$d;N;ba' -e '}' > "$conf.idua-new"
+    { echo; entry "$kver" "$line"; } >> "$conf.idua-new"
+    sync -f "$conf.idua-new"
+    mv "$conf.idua-new" "$conf"
+    echo "idua-kernel: Limine entries for $kver in $conf (root=${line#root=}; the old file is $conf.bak)"
+}
+
+list() {
+    local esp="" v
+    esp=$(find_esp 2>/dev/null) || true
+    for v in /usr/lib/modules/*/; do
+        v=${v%/}; v=${v##*/}
+        [ -f "/usr/lib/modules/$v/vmlinuz" ] || continue
+        if [ -n "$esp" ] && cmp -s "/usr/lib/modules/$v/vmlinuz" "$esp/idua/vmlinuz-$v"; then
+            echo "$v  (on $esp)"
+        else
+            echo "$v  (not on the EFI partition: idua-kernel install $v)"
+        fi
+    done
+}
+
+case ${1:-} in
+    install) install_kernel "${2:-}" ;;
+    list) list ;;
+    *) echo "usage: idua-kernel install <version> | list"; exit 2 ;;
+esac
