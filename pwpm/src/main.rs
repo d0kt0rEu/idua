@@ -1,4 +1,5 @@
 mod payload;
+mod archive;
 
 use serde::Deserialize;
 use std::{env, fs, path::Path, process};
@@ -208,6 +209,20 @@ fn main() {
         }
     }
 
-    println!("ok: {} {}-{} passes all checks ({} entries)",
-             def.package.name, def.package.version, def.package.release, entries.len());
+    // .pwpm/ files in a fixed order: pkg.def, then the declared ones sorted
+    let mut meta = vec![def.meta.files.as_str()];
+    if let Some(t) = &def.meta.triggers {
+        meta.push(t.as_str());
+    }
+    meta.sort();
+    meta.insert(0, "pkg.def");
+
+    let p = &def.package;
+    let out = format!("{}-{}-{}-{}.pkg.tar.zst", p.name, p.version, p.release, p.arch);
+    if let Err(e) = archive::write(root, &meta, &entries, Path::new(&out)) {
+        eprintln!("error: {e}");
+        process::exit(1);
+    }
+    let size = fs::metadata(&out).map(|m| m.len()).unwrap_or(0);
+    println!("packed {out} ({} entries, {size} bytes)", entries.len());
 }
