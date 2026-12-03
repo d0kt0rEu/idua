@@ -14,6 +14,8 @@
 //!   5. remove files the previous version had and this one doesn't
 //!   6. create declared config files in /etc (keeping your edits: .new)
 //!   7. record the package in the database
+//!   8. run its install script, if it has one (users, ldconfig, generated
+//!      files), inside the system it was installed into
 
 use crate::db::Db;
 use crate::payload::{self, Entry};
@@ -24,6 +26,7 @@ use std::fs;
 use std::io;
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::{Component, Path, PathBuf};
+use std::process::Command;
 
 /// Where config files wait in a package, to be copied to /etc on install.
 /// (Packages ship files only under /usr; /etc belongs to the user.)
@@ -116,7 +119,11 @@ pub fn install(pkg: &Path, root: &Path, overwrite: bool, ui: &mut Ui) -> Result<
 
     // 7. The database.
     let pkgdef_text = fs::read_to_string(meta_dir.join("pkg.def")).map_err(|e| e.to_string())?;
-    db.record(&name, &pkgdef_text, &tsv)?;
+    let script = match &def.meta.script {
+        Some(s) => Some(fs::read_to_string(meta_dir.join(s)).map_err(|e| format!(".pwpm/{s}: {e}"))?),
+        None => None,
+    };
+    db.record(&name, &pkgdef_text, &tsv, script.as_deref())?;
 
     let mut extra = ui::size(work.total);
     if removed > 0 {
@@ -131,6 +138,37 @@ pub fn install(pkg: &Path, root: &Path, overwrite: bool, ui: &mut Ui) -> Result<
     ui.done_with_map(&what, &extra, &work);
     for n in notes {
         println!("  {n}");
+    }
+
+    // 8. The install script.
+    if script.is_some() {
+        run_script(root, &name, &new_version, old_version.as_deref())?;
+        ui.done(&format!("ran {name}'s install script"), "");
+    }
+    Ok(())
+}
+
+/// Run a package's install script with bash, inside the system it belongs
+/// to: straight away for /, through chroot for --root (which needs root).
+/// It gets PWPM_VERSION (and PWPM_OLD_VERSION on an upgrade).
+fn run_script(root: &Path, name: &str, new: &str, old: Option<&str>) -> Result<(), String> {
+    let inside = format!("/var/lib/pwpm/local/{name}/{}", crate::db::SCRIPT);
+    let is_slash = root.canonicalize().is_ok_and(|p| p == Path::new("/"));
+    let mut cmd = if is_slash {
+        let mut c = Command::new("/bin/bash");
+        c.arg(&inside);
+        c
+    } else {
+        let mut c = Command::new("chroot");
+        c.arg(root).arg("/bin/bash").arg(&inside);
+        c
+    };
+    cmd.current_dir("/").env("PWPM_VERSION", new).env("PWPM_OLD_VERSION", old.unwrap_or(""));
+    let status = cmd.status().map_err(|e| format!("can't run {name}'s install script: {e}"))?;
+    if !status.success() {
+        let code = status.code().map(|c| format!(" (exit {c})")).unwrap_or_default();
+        let again = if is_slash { format!("bash {inside}") } else { format!("chroot {} /bin/bash {inside}", root.display()) };
+        return Err(format!("{name} is installed, but its install script failed{code}; once fixed, run it again with:  {again}"));
     }
     Ok(())
 }

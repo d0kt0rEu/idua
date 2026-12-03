@@ -66,12 +66,15 @@ if [ -d "$here/../recipes" ]; then
     cp -r "$here/../recipes" "$LFS/sources/idua-recipes"
 fi
 
-# pwpm itself, so it's there for chapter 8. It's your latest build from
-# ~/idua/pwpm (cargo build --release); it only needs the chroot's glibc.
+# pwpm itself. Once it's a package (pack-pwpm.sh), the package owns
+# /usr/bin/pwpm and pack-pwpm.sh or pwpm -Us update it. Before that (a new
+# build of chapter 8), your latest build from ~/idua/pwpm is copied in.
 pwpm="$here/../pwpm/target/release/pwpm"
-if [ -x "$pwpm" ]; then
+if [ -d "$LFS/var/lib/pwpm/local/pwpm" ]; then
+    echo "pwpm is installed as a package (pwpm -l pwpm); pack-pwpm.sh updates it"
+elif [ -x "$pwpm" ]; then
     install -m 755 "$pwpm" "$LFS/usr/bin/pwpm"
-    echo "pwpm copied into the chroot as /usr/bin/pwpm"
+    echo "pwpm copied into the chroot as /usr/bin/pwpm (not a package yet: pack-pwpm.sh makes it one)"
 fi
 
 # 7.4 Entering the chroot. env -i: start with an empty environment, so nothing

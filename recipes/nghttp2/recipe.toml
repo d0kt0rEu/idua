@@ -4,7 +4,8 @@
 [package]
 name    = "nghttp2"
 version = "1.70.0"
-release = 1
+release = 2
+system  = false
 license = "MIT"
 
 [[source]]

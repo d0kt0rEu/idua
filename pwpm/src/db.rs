@@ -2,6 +2,7 @@
 //!
 //!   <root>/var/lib/pwpm/local/<name>/pkg.def     the package's pkg.def
 //!   <root>/var/lib/pwpm/local/<name>/files.tsv   every path it installed
+//!   <root>/var/lib/pwpm/local/<name>/install.sh  its install script, if it has one
 //!
 //! Plain files on purpose: you can read the database with cat and grep, and
 //! fix it with an editor if it ever has to come to that.
@@ -9,6 +10,9 @@
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
+
+/// A package's install script, in its database folder.
+pub const SCRIPT: &str = "install.sh";
 
 pub struct Db {
     dir: PathBuf,
@@ -88,7 +92,7 @@ impl Db {
 
     /// Record a package as installed: write its entry as <name>.new, then swap
     /// it in with renames, so the database never holds a half-written entry.
-    pub fn record(&self, name: &str, pkgdef: &str, files_tsv: &str) -> Result<(), String> {
+    pub fn record(&self, name: &str, pkgdef: &str, files_tsv: &str, script: Option<&str>) -> Result<(), String> {
         let err = |e: std::io::Error| format!("database: {e}");
         let new = self.dir.join(format!("{name}.new"));
         let old = self.dir.join(format!("{name}.old"));
@@ -97,6 +101,9 @@ impl Db {
         fs::create_dir(&new).map_err(err)?;
         fs::write(new.join("pkg.def"), pkgdef).map_err(err)?;
         fs::write(new.join("files.tsv"), files_tsv).map_err(err)?;
+        if let Some(text) = script {
+            fs::write(new.join(SCRIPT), text).map_err(err)?;
+        }
         if cur.exists() {
             let _ = fs::remove_dir_all(&old);
             fs::rename(&cur, &old).map_err(err)?;

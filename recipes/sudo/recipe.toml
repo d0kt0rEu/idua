@@ -5,7 +5,8 @@
 [package]
 name    = "sudo"
 version = "1.9.17p2"
-release = 1
+release = 2
+system  = false
 license = "ISC"
 
 [[source]]

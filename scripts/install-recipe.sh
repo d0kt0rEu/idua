@@ -13,8 +13,10 @@
 #   3. packs and installs $pkgdir with pack() from ch8.sh, the same path every
 #      chapter 8 package took: merged /usr, stripping, /etc files as configs,
 #      setuid declared, owners kept
-#   4. runs post_install() from build.sh, if there is one, on the live system
-#      (users, generated files: what pacman's .install files do)
+#   post_install() from build.sh, if there is one (users, generated files:
+#   what pacman's .install files do), goes into the package's install script,
+#   which pwpm runs after installing it, here and on any Idua that installs it
+#   from the repo. So it must be safe to run again, and can't use $SOURCES.
 set -euo pipefail
 
 name=${1:?usage: install-recipe.sh <recipe name>}
@@ -31,6 +33,9 @@ toml=$src/recipe.toml
 # (recipes keep each on one line).
 key() { awk -v k="$1" -F= '$1 ~ "^"k" *$" { sub(/^[^=]*= */, ""); gsub(/^"|" *(#.*)?$/, ""); print; exit }' "$toml"; }
 pkg=$(key name) ver=$(key version) rel=$(key release) license=$(key license)
+# system = true: part of the system itself (updated with pwpm -Us)
+system=$(key system); system=${system:-false}
+case $system in true|false) ;; *) echo "recipe.toml: system must be true or false"; exit 1 ;; esac
 depends=$(awk -F= '/^\[depends\]/ { d = 1; next } /^\[/ { d = 0 } d && $1 ~ /^runtime *$/ { sub(/^[^=]*= *\[/, ""); sub(/\].*$/, ""); print }' "$toml")
 strip=$(awk -F= '/^\[options\]/ { o = 1; next } /^\[/ { o = 0 } o && $1 ~ /^strip *$/ { gsub(/[ "]/, "", $2); print $2 }' "$toml")
 
@@ -77,16 +82,19 @@ for step in build package; do
     )
 done
 
+# post_install(), written out for the package's install script
+(
+    # shellcheck disable=SC1091
+    source "$srcdir/build.sh"
+    if declare -F post_install >/dev/null; then
+        declare -f post_install
+        echo post_install
+    fi
+) > "$stage/post_install.sh"
+
 # 3. pack() and slim() from ch8.sh: pkg.def, pwpm -b, pwpm -i
 # shellcheck disable=SC1090
 source <(sed -n '/^slim() {/,/^}/p;/^pack() {/,/^}/p' "$CH8")
-PKG=$pkgdir PKGREL=$rel PKGLICENSE=$license PKGDEPENDS=$depends \
+PKG=$pkgdir PKGREL=$rel PKGLICENSE=$license PKGDEPENDS=$depends PKGSYSTEM=$system \
+    PKGSCRIPT=$([ -s "$stage/post_install.sh" ] && echo "$stage/post_install.sh") \
     NOSTRIP=$([ "$strip" = false ] && echo 1) pack "$pkg" "$ver"
-
-# 4. post_install() on the live system
-(
-    set -e
-    # shellcheck disable=SC1091
-    source "$srcdir/build.sh"
-    if declare -F post_install >/dev/null; then post_install; fi
-)

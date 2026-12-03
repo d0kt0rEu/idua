@@ -1,6 +1,6 @@
 [package]
 name = "pwpm"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 
 [dependencies]
@@ -13,3 +13,6 @@ terminal_size = "0.4.4"
 libc = "0.2.191"
 ureq = { version = "3.5.2", default-features = false, features = ["rustls"] }
 ed25519-dalek = "3.0.0"
+
+[profile.release]
+strip = true   # no debug symbols in the binary pwpm ships as (about half the size)

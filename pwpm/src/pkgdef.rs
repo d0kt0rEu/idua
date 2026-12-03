@@ -46,6 +46,10 @@ pub struct Depends {
 pub struct Meta {
     pub files: String,
     pub triggers: Option<String>,
+    /// A bash script pwpm runs after installing or upgrading the package
+    /// (users, generated files, ldconfig): what pacman's .install files do.
+    /// It must be safe to run again.
+    pub script: Option<String>,
 }
 
 #[allow(dead_code)] // some fields are only read by pwpm -i, which comes next
@@ -91,6 +95,9 @@ impl PkgDef {
         if let Some(t) = &self.meta.triggers {
             names.push(t.as_str());
         }
+        if let Some(t) = &self.meta.script {
+            names.push(t.as_str());
+        }
         names.sort();
         names.insert(0, "pkg.def");
         names
@@ -133,6 +140,9 @@ pub fn check_meta_dir(meta_dir: &Path, def: &PkgDef) -> Result<(), String> {
     // 1. Collect the names pkg.def declares, checking each one.
     let mut declared = vec![def.meta.files.as_str()];
     if let Some(t) = &def.meta.triggers {
+        declared.push(t.as_str());
+    }
+    if let Some(t) = &def.meta.script {
         declared.push(t.as_str());
     }
     for name in &declared {

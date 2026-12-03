@@ -22,7 +22,9 @@ use ui::{Style, Ui, Work};
 const USAGE: &str = "usage:
   pwpm -i <name>...                        install packages from the repo, with what they need
   pwpm -i <file>.pkg.tar.zst [--overwrite] install a package file
-  pwpm -U [<name>...]                      update these packages (none named: all of them)
+  pwpm -U [<name>...]                      update these packages; none named: all but the system's
+  pwpm -Us                                 update the system: base, kernel, firmware, pwpm
+  pwpm -Uas                                update everything
   pwpm -y                                  refresh the repo index (-i and -U do it themselves)
   pwpm -f <text>                           find packages in the repo
   pwpm -q <name>                           a package's versions, license, dependencies
@@ -48,7 +50,7 @@ const LEVEL_REPO: i32 = 19; // the highest level that doesn't need more memory t
 enum Action<'a> {
     Build(&'a str),
     Install(Vec<&'a str>),
-    Update(Vec<&'a str>),
+    Update(Vec<&'a str>, Scope),
     Refresh,
     Find(&'a str),
     Query(&'a str),
@@ -56,6 +58,13 @@ enum Action<'a> {
     Owner(&'a str),
     Keygen(&'a str),
     Index(&'a str),
+}
+
+/// Which installed packages -U looks at when none are named.
+#[derive(Clone, Copy)]
+struct Scope {
+    others: bool, // packages added on top of the system (curl, git): -U, -Ua
+    system: bool, // the system itself (base, kernel, firmware, pwpm): -Us
 }
 
 struct Options<'a> {
@@ -120,7 +129,7 @@ fn main() {
     let root = Path::new(opts.root);
     // Installing, updating and refreshing change the system: say so up front,
     // instead of failing halfway on a permission error.
-    if matches!(opts.action, Action::Install(_) | Action::Update(_) | Action::Refresh) && !writable(root) {
+    if matches!(opts.action, Action::Install(_) | Action::Update(..) | Action::Refresh) && !writable(root) {
         ui.fail(&format!("this changes the system, so it needs root: sudo pwpm {}", args.join(" ")));
         process::exit(1);
     }
@@ -128,7 +137,7 @@ fn main() {
     let result = match opts.action {
         Action::Build(path) => build(Path::new(path), opts.level, &mut ui),
         Action::Install(args) => install_args(&args, root, opts.overwrite, &mut ui),
-        Action::Update(names) => update(&names, root, &mut ui),
+        Action::Update(names, scope) => update(&names, scope, root, &mut ui),
         Action::Refresh => repo::refresh(root, &mut ui).map(|_| ()),
         Action::Find(text) => find(root, text, &mut ui),
         Action::Query(name) => query(root, name, &mut ui),
@@ -186,11 +195,20 @@ fn parse_args(args: &[String]) -> Option<Options<'_>> {
                 i += w.len();
                 action = Some(Action::Install(w));
             }
-            "-U" | "--update" => {
+            "-U" | "--update" | "-Ua" | "-Us" | "-Uas" | "-Usa" => {
+                let flag = args[i].as_str();
+                let scope = match flag {
+                    "-Us" => Scope { others: false, system: true },
+                    "-Uas" | "-Usa" => Scope { others: true, system: true },
+                    _ => Scope { others: true, system: false },
+                };
                 let w = words(i);
+                if !w.is_empty() && flag != "-U" && flag != "--update" {
+                    return None; // -Ua/-Us pick the packages themselves
+                }
                 takes_value = false;
                 i += w.len();
-                action = Some(Action::Update(w));
+                action = Some(Action::Update(w, scope));
             }
             "-y" | "--refresh" => {
                 action = Some(Action::Refresh);
@@ -267,17 +285,34 @@ fn install_args(args: &[&str], root: &Path, overwrite: bool, ui: &mut Ui) -> Res
     run_plan(&index, root, &names, overwrite, ui)
 }
 
-/// pwpm -U [names]: newer versions from the repo.
-fn update(names: &[&str], root: &Path, ui: &mut Ui) -> Result<(), String> {
+/// pwpm -U [names]: newer versions from the repo. With no names, the
+/// packages in scope; system packages (the repo marks them) only with -Us,
+/// because they're the ones that need care: a kernel, the C library.
+fn update(names: &[&str], scope: Scope, root: &Path, ui: &mut Ui) -> Result<(), String> {
     let index = repo::refresh_or_stored(root, ui)?;
     let db = db::Db::open(root)?;
     let names: Vec<String> = if names.is_empty() {
         let all = repo::upgradable(&index, &db)?;
-        if all.is_empty() {
-            ui.done("everything is up to date", "");
+        let is_system = |n: &String| index.get(n).is_some_and(|e| e.system);
+        let (system, others): (Vec<String>, Vec<String>) = all.into_iter().partition(is_system);
+        let mut todo = Vec::new();
+        if scope.others {
+            todo.extend(others);
+        }
+        if scope.system {
+            todo.extend(system.iter().cloned());
+        } else if !system.is_empty() {
+            ui.done(
+                &format!("{} system update{} waiting: {}", system.len(), if system.len() == 1 { "" } else { "s" }, system.join(" ")),
+                "sudo pwpm -Us installs them",
+            );
+        }
+        if todo.is_empty() {
+            let waiting = !scope.system && !system.is_empty();
+            ui.done(if waiting { "nothing else to update" } else { "everything is up to date" }, "");
             return Ok(());
         }
-        all
+        todo
     } else {
         for n in names {
             if !db.is_installed(n) {

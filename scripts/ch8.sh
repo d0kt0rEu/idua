@@ -198,6 +198,47 @@ pack() {
     done < <(find "$PKG/usr" -type f -perm /6000 | sort)
 
     mkdir -p "$PKG/.pwpm"
+    # The steps that finish an install on the live system go into the
+    # package as .pwpm/install.sh, which pwpm runs after every install and
+    # upgrade: here in the chroot, and on any Idua installing it from the
+    # repo. Each step is safe to run again.
+    local e path rest script=$PKG/.pwpm/install.sh
+    rm -f "$script"
+    {
+        for e in "${etcdirs[@]}"; do
+            path=${e%%$'\t'*}
+            printf '[ -d %q ] || install -d -m %s %q\n' "$path" "${e#*$'\t'}" "$path"
+        done
+        for e in "${etclinks[@]}"; do
+            path=${e%%$'\t'*}
+            printf 'mkdir -p %q\n' "$(dirname "$path")"
+            printf '[ -e %q ] || [ -L %q ] || ln -s %q %q\n' "$path" "$path" "${e#*$'\t'}" "$path"
+        done
+        for e in "${owners[@]}"; do
+            # owner \t mode \t path; chown clears setuid bits, so chmod after it
+            path=${e##*$'\t'}
+            rest=${e%$'\t'*}
+            printf 'chown %q %q\n' "${rest%%$'\t'*}" "$path"
+            printf 'chmod %s %q\n' "${rest#*$'\t'}" "$path"
+        done
+        if [ -n "$(find "$PKG/usr/lib" -name '*.so*' -print -quit 2>/dev/null)" ]; then
+            echo "ldconfig"
+        fi
+        for f in "${infos[@]}"; do
+            printf 'install-info %q /usr/share/info/dir || true\n' "$f"
+        done
+        # A recipe's post_install() (install-recipe.sh hands it over)
+        if [ -n "${PKGSCRIPT:-}" ]; then cat "$PKGSCRIPT"; fi
+    } > "$script.body"
+    if [ -s "$script.body" ]; then
+        {
+            echo "# $name: what finishes installing it (pwpm runs this after every"
+            echo "# install and upgrade, inside the system it installs into)."
+            echo "set -e"
+            cat "$script.body"
+        } > "$script"
+    fi
+    rm -f "$script.body"
     {
         echo "format = 1"
         echo
@@ -206,7 +247,7 @@ pack() {
         echo "version = \"$ver\""
         echo "release = ${PKGREL:-1}"
         echo "arch    = \"x86_64\""
-        echo "system  = true"
+        echo "system  = ${PKGSYSTEM:-true}"
         echo "license = \"${PKGLICENSE:-unknown}\""
         echo
         if [ -n "${PKGDEPENDS:-}" ]; then
@@ -216,6 +257,7 @@ pack() {
         fi
         echo "[meta]"
         echo "files = \"files.tsv\""
+        if [ -f "$script" ]; then echo "script = \"install.sh\""; fi
         if [ ${#configs[@]} -gt 0 ] || [ ${#setuids[@]} -gt 0 ]; then
             echo
             echo "[install]"
@@ -225,28 +267,8 @@ pack() {
     } > "$PKG/.pwpm/pkg.def"
 
     (cd "$PKGS" && pwpm -b "$PKG/.pwpm/pkg.def")
+    # pwpm runs .pwpm/install.sh itself, right after installing
     pwpm -i "$PKGS/$name-$ver-${PKGREL:-1}-x86_64.pkg.tar.zst" --overwrite
-    local e path rest
-    for e in "${etcdirs[@]}"; do
-        path=${e%%$'\t'*}
-        [ -d "$path" ] || install -v -d -m "${e#*$'\t'}" "$path"
-    done
-    for e in "${etclinks[@]}"; do
-        path=${e%%$'\t'*}
-        mkdir -p "$(dirname "$path")"
-        [ -e "$path" ] || [ -L "$path" ] || ln -sv "${e#*$'\t'}" "$path"
-    done
-    for e in "${owners[@]}"; do
-        # owner \t mode \t path; chown clears setuid bits, so chmod after it
-        path=${e##*$'\t'}
-        rest=${e%$'\t'*}
-        chown -v "${rest%%$'\t'*}" "$path"
-        chmod -v "${rest#*$'\t'}" "$path"
-    done
-    ldconfig
-    for f in "${infos[@]}"; do
-        install-info "$f" /usr/share/info/dir || true
-    done
     rm -rf "${PKG:?}"
 }
 

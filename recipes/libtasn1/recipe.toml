@@ -4,7 +4,8 @@
 [package]
 name    = "libtasn1"
 version = "4.21.0"
-release = 1
+release = 2
+system  = false
 license = "LGPL-2.1-or-later"
 
 [[source]]

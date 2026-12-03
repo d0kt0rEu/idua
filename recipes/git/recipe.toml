@@ -4,7 +4,8 @@
 [package]
 name    = "git"
 version = "2.55.0"
-release = 1
+release = 2
+system  = false
 license = "GPL-2.0-only"
 
 [depends]

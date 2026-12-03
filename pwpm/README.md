@@ -1,17 +1,19 @@
 # pwpm — the Idua package manager
 
-"pacman wannabe package manager". Rust, built as a static binary.
+"pacman wannabe package manager". Rust; the package Idua installs is a static binary
+(`scripts/pack-pwpm.sh`), so it keeps working whatever happens to the C library.
 Binary `.pkg.tar.zst` packages built from PKGBUILD-style recipes; plain-file database;
 runtime dependencies first.
 
-Status: **`-b`, `-i` (files and the online repo), `-U`, `-y`, `-f`, `-q`, `-l` and `-o` work.**
+Status: **`-b`, `-i` (files and the online repo), `-U`/`-Ua`/`-Us`/`-Uas`, `-y`, `-f`, `-q`, `-l` and `-o` work.**
 Everything else is design. The online repo is [ppr](https://github.com/d0kt0rEu/ppr): see
 [Installing from the repo](#installing-from-the-repo) and [docs/ppr.md](../docs/ppr.md).
 
 ## Commands (draft)
 
-Flags are pacman-style and short flags combine: `-Uas` = `-U -a -s`.
-Every recipe has a `system` field; the LFS base is `system = true`, which is what `-Us` updates.
+Flags are pacman-style: `-Ua`, `-Us`, `-Uas`.
+Every package has a `system` field: the LFS base, idua-base, the kernel, firmware and pwpm are
+`system = true`, and only `-Us` (or `-Uas`) updates those; plain `-U` says how many are waiting.
 
 | Short | Long | What it does |
 |-------|------|--------------|
@@ -19,10 +21,10 @@ Every recipe has a `system` field; the LFS base is `system = true`, which is wha
 | `-i`  | `--install FILE` | Install a package file (`--overwrite`: replace files no package owns) |
 | `-r`  | `--remove PKG…` | Uninstall, keep it in the cache. `--purge` also deletes the cached copy |
 | `-c`  | `--change-version PKG VER` | Switch a package to a version (needs it in the cache or repo) |
-| `-U`  | `--update [PKG…]` | Update the given packages; none given: everything the repo has newer |
-| `-Ua` | `--update --all` | Update all non-system packages |
-| `-Us` | `--update --system` | Update system packages |
-| `-Uas`| `--update --all --system` | Update everything |
+| `-U`  | `--update [PKG…]` | Update the given packages; none given: same as `-Ua` |
+| `-Ua` |  | Update all non-system packages the repo has newer |
+| `-Us` |  | Update system packages |
+| `-Uas`|  | Update everything |
 | `-b`  | `--build DIR/.pwpm/pkg.def` | Pack a laid-out folder into a package (`--repo`: pack small for the repo) |
 | `-f`  | `--find TEXT` | Search the repo by name |
 | `-q`  | `--query PKG` | Installed and repo version, license, dependencies |
@@ -46,7 +48,8 @@ bat-0.25.0-1-x86_64.pkg.tar.zst
 ├── .pwpm/
 │   ├── pkg.def        fixed name, the only one
 │   ├── files.tsv      any name, declared in pkg.def
-│   └── triggers.toml  any name, declared in pkg.def
+│   ├── install.sh     any name, declared in pkg.def as [meta] script
+│   └── triggers.toml  any name, declared in pkg.def (not used yet)
 └── usr/               payload, mirrors the real system
 ```
 
@@ -98,6 +101,11 @@ Then each file is moved into place with `rename()`, which swaps it in one step: 
 program, even the C library, keeps its old copy. Files the old version had and the new one
 doesn't are removed. The package is recorded in `/var/lib/pwpm/local/<name>/` (`pkg.def` and
 `files.tsv`, plain text).
+
+`[meta] script = "install.sh"`: a bash script pwpm runs after every install and upgrade (users, ldconfig,
+info manuals, `/etc` links: what pacman's `.install` files do). It runs inside the system the package went
+into (through `chroot` with `--root`), gets `PWPM_VERSION` and, on upgrades, `PWPM_OLD_VERSION`, and must
+be safe to run again. pwpm keeps a copy next to the package's database entry.
 
 `[install]` in pkg.def:
 

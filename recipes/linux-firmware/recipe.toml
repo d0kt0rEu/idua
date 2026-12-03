@@ -4,7 +4,8 @@
 [package]
 name    = "linux-firmware"
 version = "20261124"
-release = 1
+release = 2
+system  = true
 license = "LicenseRef-linux-firmware"   # redistributable, per file: see WHENCE
 
 # kernel.org signs the tarball (.tar.sign) rather than publishing checksums

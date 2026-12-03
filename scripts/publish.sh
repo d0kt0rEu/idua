@@ -34,10 +34,9 @@ need gh github-cli
 need zstd zstd
 [ "$(id -u)" -ne 0 ] || { echo "Run me as yourself, not with sudo (gh needs your login)."; exit 1; }
 gh auth status >/dev/null 2>&1 || { echo "gh isn't logged in: gh auth login"; exit 1; }
-if [ ! -x "$PWPM" ]; then
-    echo "=== building pwpm ==="
-    (cd "$here/../pwpm" && cargo build --release)
-fi
+# The pwpm that signs the index must read the packages' pkg.def, so it's
+# always the current source (cargo does nothing when it's up to date).
+(cd "$here/../pwpm" && cargo build --release -q)
 
 setup() {
     if [ -f "$KEY" ]; then

@@ -4,7 +4,8 @@
 [package]
 name    = "curl"
 version = "8.21.0"
-release = 1
+release = 2
+system  = false
 license = "curl"
 
 [depends]

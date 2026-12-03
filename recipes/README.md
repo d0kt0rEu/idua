@@ -22,10 +22,14 @@ pwpm doesn't build recipes yet; two scripts do its job:
 - `scripts/install-recipe.sh <name>` (as root, in the chroot or on Idua) checks the sources again, runs
   `build()` and `package()` from `build.sh` (each in the same empty work folder, with `$srcdir`,
   `$pkgdir`, `$SOURCES`, `$pkgname`, `$pkgver`), packs `$pkgdir` with `pack()` from `ch8.sh` (merged
-  /usr, stripping, `/etc` files as configs, setuid declared), installs it, and runs `post_install()` if
-  `build.sh` has one.
+  /usr, stripping, `/etc` files as configs, setuid declared) and installs it.
+- `post_install()` in `build.sh` (users, generated files) goes into the package as `.pwpm/install.sh`,
+  together with what `pack()` used to do by hand after installing (ldconfig, info manuals, empty `/etc`
+  folders and links, file owners). pwpm runs it after every install and upgrade, here and on any Idua
+  installing the package from the repo, so it must be safe to run again and can't rely on `$SOURCES`.
 
-`recipe.toml` today: `[package]` name, version, release, license; `[depends] runtime = [...]` (must be
+`recipe.toml` today: `[package]` name, version, release, license, and `system = true` for the system
+itself (base, kernel, firmware: updated only with `pwpm -Us`; default false); `[depends] runtime = [...]` (must be
 installed first); `[[source]]` url + sha256/md5; `[options] strip = false` where stripping would break
 files (firmware). Keep each key on one line.
 
