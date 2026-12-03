@@ -3,6 +3,7 @@
 #   ./bench.sh          100 MB test package
 #   ./bench.sh 300      300 MB
 #   PWPM_JOBS=8 ./bench.sh   force pwpm to use 8 threads
+#   PWPM_FRAME_MS=1000 ./bench.sh   draw the map at most once a second
 #
 # Makes a throwaway package (half random data, half text, like a real mix of
 # binaries and docs) and packs it five times:
@@ -51,7 +52,12 @@ for i in $(seq 1 40); do
     seq 1 $((half * 1024 * 1024 / 40 / 7)) > "$pkg/usr/share/doc/bench/page$i.txt"
 done
 du -sh "$pkg/usr" | cut -f1 | sed 's/^/size: /'
-echo "cpu threads: $(nproc), pwpm threads: ${PWPM_JOBS:-auto (all but 1 piped, all but 2 with the map)}"
+echo "cpu threads: $(nproc), pwpm threads: ${PWPM_JOBS:-auto (all but 1)}"
+if [ -n "${PWPM_FRAME_MS:-}" ]; then
+    echo "time between frames: $PWPM_FRAME_MS ms"
+else
+    echo "time between frames: 250 ms (1000 ms while packing)"
+fi
 echo
 
 # run <label> <command...>: time one pwpm run, add the seconds to results.<label>

@@ -7,8 +7,8 @@
 //!
 //! Rules:
 //! - Animation never adds time. Like apt, it draws a frame only when something
-//!   visible changed (at most every 250 ms, and once a second regardless), and
-//!   a step that finishes early jumps straight to ✓.
+//!   visible changed, at most every 250 ms (every second while packing, see
+//!   PACK_FRAME), and a step that finishes early jumps straight to ✓.
 //! - Lines never wrap: they're cut to the terminal width. Too narrow for the
 //!   map (under 44 columns)? Bars instead.
 //! - Truecolor when the terminal says it supports it, 256 colours otherwise.
@@ -19,12 +19,13 @@ use std::io::{self, IsTerminal, Write};
 use std::time::{Duration, Instant};
 
 const SPIN: [char; 10] = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
-/// Time between frames. Every frame makes the terminal and the desktop redraw,
-/// and they run at normal priority while pwpm runs low, so each frame takes a
-/// little CPU from the work: measured on a 16-thread laptop, 12 frames a
-/// second cost 7%, 6 cost 3%. 4 frames a second keeps it lost in the noise,
-/// and the map still moves smoothly.
+/// Time between frames. Every frame wakes the terminal and the desktop, which
+/// briefly take a core from the work. Measured with bench.sh (500 MB, 15
+/// threads): a frame every 250 ms while packing cost 2.8%, one a second cost
+/// 0.0%. So packing, the long step, draws once a second; the short steps
+/// (scanning, hashing) can afford 4 a second.
 const FRAME: Duration = Duration::from_millis(250);
+const PACK_FRAME: Duration = Duration::from_millis(1000);
 /// With nothing changing, still one frame a second, so the spinner moves.
 const HEARTBEAT: Duration = Duration::from_secs(1);
 /// Stands in for the spinner while a frame is built (a character no text has).
@@ -159,7 +160,9 @@ pub struct Ui {
     width: usize,    // terminal columns
     style: Style,
     halves: bool, // two squares per text cell with ▀, as in the mockup
-    tick: usize, // frames drawn so far, to step the spinner
+    tick: usize,         // frames drawn so far, to step the spinner
+    frame_gap: Option<Duration>, // PWPM_FRAME_MS, for testing: overrides both
+    gap: Duration,               // time between frames for the current step
     last_draw: Option<Instant>,
     drawn: usize,       // how many lines the live block takes right now
     shown: Vec<String>, // what those lines say, to redraw only what changed
@@ -175,8 +178,13 @@ impl Ui {
         let style = if style == Style::Map && width < MAP_W + 4 { Style::Bars } else { style };
         // JetBrains' terminal draws ▀ from the font, with gaps around it.
         // There, each square gets a whole cell instead.
+        // PWPM_FRAME_MS=N sets the time between frames, for measuring what drawing costs.
+        let frame_gap = std::env::var("PWPM_FRAME_MS")
+            .ok()
+            .and_then(|v| v.parse().ok())
+            .map(Duration::from_millis);
         let halves = !std::env::var("TERMINAL_EMULATOR").is_ok_and(|t| t.contains("JetBrains"));
-        Ui { live, truecolor, width, style, halves, tick: 0, last_draw: None, drawn: 0, shown: Vec::new(), last_content: Vec::new() }
+        Ui { live, truecolor, width, style, halves, tick: 0, frame_gap, gap: FRAME, last_draw: None, drawn: 0, shown: Vec::new(), last_content: Vec::new() }
     }
 
     // ---------- colour ----------
@@ -217,6 +225,7 @@ impl Ui {
 
     /// A step with no known total: "⠹ label · detail".
     pub fn spin(&mut self, label: &str, detail: &str) {
+        self.gap = self.frame_gap.unwrap_or(FRAME);
         if !self.may_draw() {
             return;
         }
@@ -227,6 +236,8 @@ impl Ui {
 
     /// A step with a known total, drawn in the chosen style.
     pub fn work(&mut self, phase: Phase, item: &str, w: &Work) {
+        let gap = if phase == Phase::Packing { PACK_FRAME } else { FRAME };
+        self.gap = self.frame_gap.unwrap_or(gap);
         if !self.may_draw() {
             return;
         }
@@ -381,15 +392,9 @@ impl Ui {
 
     // ---------- drawing ----------
 
-    /// Is pwpm drawing on the screen (a live terminal, any progress style)?
-    /// Then it leaves one more thread free, see `workers`.
-    pub fn drawing(&self) -> bool {
-        self.live
-    }
-
     /// Too soon after the last frame? Then don't even build the next one.
     fn may_draw(&self) -> bool {
-        self.live && self.last_draw.is_none_or(|t| t.elapsed() >= FRAME)
+        self.live && self.last_draw.is_none_or(|t| t.elapsed() >= self.gap)
     }
 
     /// Draw `lines` (built with SPIN_MARK where the spinner goes), but only if

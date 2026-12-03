@@ -38,7 +38,7 @@ pub fn scan(root: &Path, ui: &mut Ui) -> Result<Vec<Entry>, String> {
         let name = item.map_err(|e| e.to_string())?.file_name();
         if name != ".pwpm" && name != "usr" {
             return Err(format!("{} is not allowed at the top of a package (only .pwpm/ and usr/)",
-                               name.to_string_lossy()));
+                name.to_string_lossy()));
         }
     }
     let usr = root.join("usr");
@@ -145,7 +145,7 @@ fn check_link(link: &Path, target: &Path) -> Result<(), String> {
 pub fn hash_all(root: &Path, entries: &mut [Entry], ui: &mut Ui, work: &mut Work) -> Result<(), String> {
     // Which entries need hashing (files only), in files.tsv order.
     let jobs: Vec<usize> = (0..entries.len()).filter(|&i| entries[i].kind == 'f').collect();
-    let threads = crate::workers(ui.drawing()).min(jobs.len().max(1));
+    let threads = crate::workers().min(jobs.len().max(1));
     work.jobs = threads;
 
     // Shared between threads. Atomics can be updated from many threads at

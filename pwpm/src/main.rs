@@ -18,21 +18,21 @@ const USAGE: &str = "usage: pwpm -b <dir>/.pwpm/pkg.def [--progress map|bars|cla
 const MB_PER_THREAD: u64 = 80;
 
 /// How many threads to work with. Fits any machine:
-/// - all CPU threads but one, so the system always has one to itself; but
-///   all but two while the map is on screen, so drawing it never takes time
-///   from the work (measured on a 16-thread laptop: 15 threads packed 30%
-///   faster than 7, and the 15th thread adds very little)
+/// - all CPU threads but one, so the system always has one to itself
+///   (measured on a 16-thread laptop: 15 threads packed 30% faster than 7)
 /// - no more than a quarter of the free memory, at 80 MB per thread
 /// - at least 1, at most 16
 ///
+/// The map doesn't need a thread of its own: drawn once a second while
+/// packing, it measured 0.0% slower than no output at all (bench.sh, 500 MB).
+///
 /// PWPM_JOBS=N overrides all of this, for testing.
-pub fn workers(drawing: bool) -> usize {
+pub fn workers() -> usize {
     if let Some(n) = env::var("PWPM_JOBS").ok().and_then(|v| v.parse::<usize>().ok()) {
         return n.max(1);
     }
     let threads = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1);
-    let spare = if drawing { 2 } else { 1 };
-    let by_threads = threads.saturating_sub(spare);
+    let by_threads = threads.saturating_sub(1);
     let by_memory = match free_memory_mb() {
         Some(mb) => (mb / 4 / MB_PER_THREAD) as usize,
         None => by_threads, // couldn't tell: go by threads alone

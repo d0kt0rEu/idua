@@ -46,7 +46,7 @@ pub fn write(root: &Path, meta: &[&str], entries: &[Entry], out: &Path, ui: &mut
     let packed = AtomicU64::new(0);
     let current = std::sync::Mutex::new(String::new());
 
-    let threads = crate::workers(ui.drawing());
+    let threads = crate::workers();
     let result = thread::scope(|s| {
         let packer = s.spawn(|| write_inner(root, meta, entries, &part, &packed, &current, threads));
         while !packer.is_finished() {
