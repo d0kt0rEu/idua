@@ -50,7 +50,7 @@ else
 fi
 
 # The scripts that run inside the chroot.
-for s in "$here"/ch7.sh "$here"/ch8.sh "$here"/ch9.sh "$here"/ch10.sh "$here"/ch11.sh "$here"/install-recipe.sh; do
+for s in "$here"/ch7.sh "$here"/ch8.sh "$here"/ch9.sh "$here"/ch10.sh "$here"/ch11.sh "$here"/install-recipe.sh "$here"/repack-scripts.sh; do
     if [ -e "$s" ]; then
         install -m 755 "$s" "$LFS/sources/"
     fi
