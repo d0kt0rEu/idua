@@ -31,6 +31,7 @@ Newest session at the bottom.
 - Ch. 5.4: Linux 7.1.8 API headers into $LFS/usr/include.
 - Ch. 5.5: glibc 2.44 (fhs + upstream_fixes patches): real 41.6 s = 2.0 SBU (book 1.3). Toolchain sanity checks all as expected.
 - Ch. 5.6: libstdc++ from GCC 16.2.0: real 16.6 s = 0.8 SBU (book 0.3). Backup: ~/lfs-backups/idua-ch5-20261203-1610.tar.zst (591 MB).
+- Ch. 6: scripts/ch6.sh, all 17 packages (M4 … GCC pass 2) in ~6.5 min; GCC pass 2 212 s = 10.1 SBU (book 5.2). Times in $LFS/sources/ch6-logs/times.txt. Backup: idua-ch6-20261203-1622.tar.zst (1.2 GB).
 
 ```
 # command
