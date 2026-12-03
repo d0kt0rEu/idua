@@ -26,7 +26,7 @@ SWAP_UUID=6e6a69f5-b139-4b37-95df-e599bbd653a5     # nvme0n1p2, Arch's swap, sha
 
 KVER_BASE=7.1.8
 KVER=$KVER_BASE-idua           # CONFIG_LOCALVERSION="-idua" in base.config
-KREL=3                         # the package release: 3 = debug options off, quiet console
+KREL=4                         # the package release: 4 = kernel crypto for iwd (Wi-Fi)
 SBU=21.1
 LOGS=/sources/ch10-logs
 # shellcheck disable=SC2034  # PKGS and STAGE are used by pack() from ch8.sh
