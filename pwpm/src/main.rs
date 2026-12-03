@@ -118,6 +118,12 @@ fn main() {
     };
     let mut ui = Ui::new(opts.style);
     let root = Path::new(opts.root);
+    // Installing, updating and refreshing change the system: say so up front,
+    // instead of failing halfway on a permission error.
+    if matches!(opts.action, Action::Install(_) | Action::Update(_) | Action::Refresh) && !writable(root) {
+        ui.fail(&format!("this changes the system, so it needs root: sudo pwpm {}", args.join(" ")));
+        process::exit(1);
+    }
     // Every step returns Result, so one place handles every error.
     let result = match opts.action {
         Action::Build(path) => build(Path::new(path), opts.level, &mut ui),
@@ -125,7 +131,7 @@ fn main() {
         Action::Update(names) => update(&names, root, &mut ui),
         Action::Refresh => repo::refresh(root, &mut ui).map(|_| ()),
         Action::Find(text) => find(root, text, &mut ui),
-        Action::Query(name) => query(root, name),
+        Action::Query(name) => query(root, name, &mut ui),
         Action::List(None) => list(root),
         Action::List(Some(name)) => list_files(root, name),
         Action::Owner(path) => owner(root, path),
@@ -139,6 +145,17 @@ fn main() {
         ui.fail(&e);
         process::exit(1);
     }
+}
+
+/// Can we change the system under `root`? (pwpm's database folder, or the
+/// root itself on a system pwpm hasn't touched yet)
+fn writable(root: &Path) -> bool {
+    use std::os::unix::ffi::OsStrExt;
+    let dir = root.join("var/lib/pwpm");
+    let dir = if dir.is_dir() { dir } else { root.to_path_buf() };
+    let Ok(c) = std::ffi::CString::new(dir.as_os_str().as_bytes()) else { return false };
+    // access() asks the kernel, so it's right for root, groups and read-only mounts alike.
+    unsafe { libc::access(c.as_ptr(), libc::W_OK) == 0 }
 }
 
 /// Read the command line. Options can come in any order.
@@ -306,8 +323,13 @@ fn find(root: &Path, text: &str, ui: &mut Ui) -> Result<(), String> {
     Ok(())
 }
 
-fn query(root: &Path, name: &str) -> Result<(), String> {
-    let index = repo::Index::stored(root).ok().flatten();
+/// pwpm -q: the index from the last refresh, or a fresh one; without either
+/// (offline, say), what's installed.
+fn query(root: &Path, name: &str, ui: &mut Ui) -> Result<(), String> {
+    let index = match repo::Index::stored(root)? {
+        Some(i) => Some(i),
+        None => repo::refresh(root, ui).ok(),
+    };
     repo::query(index.as_ref(), &db::Db::open(root)?, name)
 }
 

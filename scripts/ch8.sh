@@ -664,7 +664,14 @@ b_binutils() {
 
 b_gmp() {
     sed -i '/long long t1;/,+1s/()/(...)/' configure
+    # Idua runs on any x86-64 CPU, so not the book's default (tuned to the
+    # build machine's CPU, which can crash on an older one). As Arch does it:
+    # --build with a plain CPU name stops configure picking this CPU's code,
+    # and --enable-fat builds the code for every CPU into the library, which
+    # picks the right one when it loads. Generic, and still as fast.
     ./configure --prefix=/usr    \
+                --build=x86_64-pc-linux-gnu \
+                --enable-fat     \
                 --enable-cxx     \
                 --disable-static \
                 --docdir=/usr/share/doc/gmp-6.3.0
@@ -678,7 +685,7 @@ b_gmp() {
     [ "$passed" -ge 199 ]
     make DESTDIR=$PKG install
     make DESTDIR=$PKG install-html
-    pack gmp 6.3.0
+    PKGREL=2 pack gmp 6.3.0     # 2: rebuilt generic (1 was tuned to the build CPU)
 }
 
 b_mpfr() {
@@ -1051,14 +1058,15 @@ b_libelf() {
 }
 
 b_libffi() {
-    # --with-gcc-arch=native, as in the book (like GMP, tuned to this CPU).
-    # Packages for other machines get rebuilt later with a generic target.
+    # The book uses --with-gcc-arch=native (code for this CPU only) and says to
+    # name the least capable CPU instead when the result goes to other
+    # machines. Idua's does: x86-64, the baseline every 64-bit PC runs.
     ./configure --prefix=/usr    \
                 --disable-static \
-                --with-gcc-arch=native
+                --with-gcc-arch=x86-64
     make
     make DESTDIR=$PKG install
-    pack libffi 3.8.0
+    PKGREL=2 pack libffi 3.8.0  # 2: rebuilt generic (1 was tuned to the build CPU)
 }
 
 b_sqlite() {

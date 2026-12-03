@@ -156,11 +156,18 @@ pub fn refresh(root: &Path, ui: &mut Ui) -> Result<Index, String> {
         }
     }
     let path = root.join(SYNC);
-    let dir = path.parent().unwrap();
-    fs::create_dir_all(dir).map_err(|e| format!("can't create {}: {e}", dir.display()))?;
     let tmp = path.with_extension("toml.part");
-    fs::write(&tmp, &signed).and_then(|_| fs::rename(&tmp, &path)).map_err(|e| format!("can't save the index: {e}"))?;
-    ui.done("repo index refreshed", &format!("{} packages", new.packages.len()));
+    let saved = fs::create_dir_all(path.parent().unwrap())
+        .and_then(|_| fs::write(&tmp, &signed))
+        .and_then(|_| fs::rename(&tmp, &path));
+    match saved {
+        Ok(()) => ui.done("repo index refreshed", &format!("{} packages", new.packages.len())),
+        // Not root: the checked index still answers -f and -q, it just isn't kept.
+        Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => {
+            ui.done("repo index downloaded", &format!("{} packages · not saved: sudo pwpm -y saves it", new.packages.len()))
+        }
+        Err(e) => return Err(format!("can't save the index in {}: {e}", path.display())),
+    }
     Ok(new)
 }
 
