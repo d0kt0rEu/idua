@@ -6,8 +6,12 @@
 #                                  systemd presets (system-preset/80-idua.preset)
 # shellcheck shell=bash disable=SC2154
 package() {
-    # modes from git, owner root (a checkout belongs to its user)
-    cp -R --preserve=mode "$srcdir/files/." "$pkgdir/"
+    # Owner root (a checkout belongs to its user). Modes are set here, not
+    # taken from the checkout: a checkout's modes depend on its umask and on
+    # whatever wrote the files, and a 0600 network file is one networkd (not
+    # root) can't read. None of these files is executable.
+    cp -R --no-preserve=mode,ownership "$srcdir/files/." "$pkgdir/"
+    chmod -R u=rwX,go=rX "$pkgdir"
     # skel's dotfiles are kept without their dot in the repo (visible in a
     # file manager, and some tools won't write files named .bashrc)
     local skel=$pkgdir/usr/share/factory/etc/skel

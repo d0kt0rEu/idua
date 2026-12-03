@@ -5,5 +5,5 @@
 [package]
 name    = "idua-base"
 version = "4"
-release = 1
+release = 2
 license = "GPL-3.0-or-later"
