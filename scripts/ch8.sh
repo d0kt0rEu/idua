@@ -91,7 +91,12 @@ pack() {
             configs+=("\"etc/${f#"$PKG"/usr/share/factory/etc/}\"")
         done < <(find "$PKG/usr/share/factory/etc" -type f | sort)
     fi
-    # Anything else at the top (var/, ...) needs a decision in the package's function.
+    # Empty folders outside usr/ (an empty var/ from --localstatedir, say)
+    # carry nothing, so they go. Anything with files in it still needs a
+    # decision in the package's function.
+    for d in "$PKG"/*; do
+        [ -d "$d" ] && [ "$(basename "$d")" != usr ] && find "$d" -depth -type d -empty -delete
+    done
     for d in "$PKG"/*; do
         [ -e "$d" ] || continue
         [ "$(basename "$d")" = usr ] || { echo "unexpected top-level folder in the package: $d"; return 1; }
@@ -717,6 +722,319 @@ b_gcc() {
     rm -v a.out dummy.log
 }
 
+
+# ================= batch 3: 8.33–8.59 =================
+
+b_ncurses() {
+    ./configure --prefix=/usr           \
+                --mandir=/usr/share/man \
+                --with-shared           \
+                --without-debug         \
+                --without-normal        \
+                --with-cxx-shared       \
+                --enable-pc-files       \
+                --with-pkg-config-libdir=/usr/lib/pkgconfig
+    make
+    # The book installs into dest/ and copies with cp --remove-destination,
+    # so the running shell's libncursesw isn't overwritten in place. pwpm -i
+    # already replaces files with rename(), which is safe in the same way.
+    make DESTDIR=$PKG install
+    sed -e 's/^#if.*XOPEN.*$/#if 1/' \
+        -i $PKG/usr/include/curses.h
+    for lib in ncurses form panel menu ; do
+        ln -sfv lib${lib}w.so $PKG/usr/lib/lib${lib}.so
+        ln -sfv ${lib}w.pc    $PKG/usr/lib/pkgconfig/${lib}.pc
+    done
+    ln -sfv libncursesw.so $PKG/usr/lib/libcurses.so
+    mkdir -p $PKG/usr/share/doc
+    cp -v -R doc -T $PKG/usr/share/doc/ncurses-6.6
+    pack ncurses 6.6
+}
+
+b_sed() {
+    ./configure --prefix=/usr
+    make
+    make html
+    make DESTDIR=$PKG install
+    install -vDm644 doc/sed.html -t $PKG/usr/share/doc/sed-4.10
+    pack sed 4.10
+}
+
+b_psmisc() {
+    ./configure --prefix=/usr
+    make
+    make DESTDIR=$PKG install
+    pack psmisc 23.7
+}
+
+b_gettext() {
+    ./configure --prefix=/usr    \
+                --disable-static \
+                --docdir=/usr/share/doc/gettext-1.0
+    make
+    make DESTDIR=$PKG install
+    chmod -v 0755 $PKG/usr/lib/preloadable_libintl.so
+    pack gettext 1.0
+}
+
+b_bison() {
+    ./configure --prefix=/usr --docdir=/usr/share/doc/bison-3.8.2
+    make
+    make DESTDIR=$PKG install
+    pack bison 3.8.2
+}
+
+b_grep() {
+    sed -i "s/echo/#echo/" src/egrep.sh
+    ./configure --prefix=/usr
+    make
+    make DESTDIR=$PKG install
+    pack grep 3.12
+}
+
+b_bash() {
+    ./configure --prefix=/usr             \
+                --without-bash-malloc     \
+                --with-installed-readline \
+                --docdir=/usr/share/doc/bash-5.3
+    make
+    make DESTDIR=$PKG install
+    # Idua, not the book: the sh -> bash link (made by hand in chapter 6)
+    # belongs to the bash package, like on Arch.
+    ln -sv bash $PKG/usr/bin/sh
+    pack bash 5.3
+    # The book now runs exec /usr/bin/bash --login to switch to the new bash.
+    # This script keeps going with the old one (pwpm swapped the file, the
+    # running copy stays in memory); the next chroot-enter uses the new one.
+}
+
+b_libtool() {
+    ./configure --prefix=/usr
+    make
+    make DESTDIR=$PKG install
+    rm -fv $PKG/usr/lib/libltdl.a
+    pack libtool 2.6.2
+}
+
+b_gdbm() {
+    ./configure --prefix=/usr    \
+                --disable-static \
+                --enable-libgdbm-compat
+    make
+    make DESTDIR=$PKG install
+    pack gdbm 1.26
+}
+
+b_gperf() {
+    ./configure --prefix=/usr --docdir=/usr/share/doc/gperf-3.3
+    make
+    make DESTDIR=$PKG install
+    pack gperf 3.3
+}
+
+b_expat() {
+    ./configure --prefix=/usr    \
+                --disable-static \
+                --docdir=/usr/share/doc/expat-2.8.3
+    make
+    make DESTDIR=$PKG install
+    mkdir -p $PKG/usr/share/doc/expat-2.8.3
+    install -v -m644 doc/*.{html,css} $PKG/usr/share/doc/expat-2.8.3
+    pack expat 2.8.3
+}
+
+b_inetutils() {
+    sed -i 's/def HAVE_TERMCAP_TGETENT/ 1/' telnet/telnet.c
+    ./configure --prefix=/usr        \
+                --bindir=/usr/bin    \
+                --localstatedir=/var \
+                --disable-logger     \
+                --disable-whois      \
+                --disable-rcp        \
+                --disable-rexec      \
+                --disable-rlogin     \
+                --disable-rsh        \
+                --disable-servers
+    make
+    make DESTDIR=$PKG install
+    mkdir -p $PKG/usr/sbin
+    mv -v $PKG/usr/{,s}bin/ifconfig
+    pack inetutils 2.8
+}
+
+b_less() {
+    ./configure --prefix=/usr --sysconfdir=/etc
+    make
+    make DESTDIR=$PKG install
+    pack less 704
+}
+
+b_perl() {
+    export BUILD_ZLIB=False
+    export BUILD_BZIP2=0
+    sh Configure -des                                          \
+                 -D prefix=/usr                                \
+                 -D vendorprefix=/usr                          \
+                 -D privlib=/usr/lib/perl5/5.44/core_perl      \
+                 -D archlib=/usr/lib/perl5/5.44/core_perl      \
+                 -D sitelib=/usr/lib/perl5/5.44/site_perl      \
+                 -D sitearch=/usr/lib/perl5/5.44/site_perl     \
+                 -D vendorlib=/usr/lib/perl5/5.44/vendor_perl  \
+                 -D vendorarch=/usr/lib/perl5/5.44/vendor_perl \
+                 -D man1dir=/usr/share/man/man1                \
+                 -D man3dir=/usr/share/man/man3                \
+                 -D pager="/usr/bin/less -isR"                 \
+                 -D useshrplib                                 \
+                 -D usethreads
+    make
+    make DESTDIR=$PKG install
+    unset BUILD_ZLIB BUILD_BZIP2
+    pack perl 5.44.0
+}
+
+b_autoconf() {
+    ./configure --prefix=/usr
+    make
+    make DESTDIR=$PKG install
+    pack autoconf 2.73
+}
+
+b_automake() {
+    ./configure --prefix=/usr --docdir=/usr/share/doc/automake-1.18.1
+    make
+    make DESTDIR=$PKG install
+    pack automake 1.18.1
+}
+
+b_openssl() {
+    ./config --prefix=/usr         \
+             --openssldir=/etc/ssl \
+             --libdir=lib          \
+             shared                \
+             zlib-dynamic
+    make
+    make DESTDIR=$PKG INSTALL_LIBS= MANSUFFIX=ssl install
+    # pwpm ships /etc as plain config files, and OpenSSL puts a symlink in
+    # /etc/ssl/misc (tsget -> tsget.pl). Make each link a copy of its target.
+    local l
+    while IFS= read -r l; do
+        cp -v --remove-destination "$(readlink -f "$l")" "$l"
+    done < <(find $PKG/etc -type l)
+    mv -v $PKG/usr/share/doc/openssl $PKG/usr/share/doc/openssl-4.0.1
+    cp -vfr doc/* $PKG/usr/share/doc/openssl-4.0.1
+    pack openssl 4.0.1
+}
+
+b_libelf() {
+    ./configure --prefix=/usr        \
+                --disable-debuginfod \
+                --enable-libdebuginfod=dummy
+    make -C lib
+    make -C libelf
+    make -C libelf DESTDIR=$PKG install
+    install -vDm644 config/libelf.pc $PKG/usr/lib/pkgconfig/libelf.pc
+    rm $PKG/usr/lib/libelf.a
+    pack libelf 0.195
+}
+
+b_libffi() {
+    # --with-gcc-arch=native, as in the book (like GMP, tuned to this CPU).
+    # Packages for other machines get rebuilt later with a generic target.
+    ./configure --prefix=/usr    \
+                --disable-static \
+                --with-gcc-arch=native
+    make
+    make DESTDIR=$PKG install
+    pack libffi 3.8.0
+}
+
+b_sqlite() {
+    python3 -m zipfile -e ../sqlite-doc-3530400.zip .
+    ./configure --prefix=/usr     \
+                --disable-static  \
+                --enable-fts{4,5} \
+                CPPFLAGS="-D SQLITE_ENABLE_COLUMN_METADATA=1 \
+                          -D SQLITE_ENABLE_UNLOCK_NOTIFY=1   \
+                          -D SQLITE_ENABLE_DBSTAT_VTAB=1     \
+                          -D SQLITE_SECURE_DELETE=1"
+    make LDFLAGS.rpath=""
+    make DESTDIR=$PKG install
+    mkdir -p $PKG/usr/share/doc
+    cp -v -R sqlite-doc-3530400 -T $PKG/usr/share/doc/sqlite-3.53.4
+    pack sqlite 3.53.4
+}
+
+b_mpdecimal() {
+    ./configure --prefix=/usr    \
+                --disable-static \
+                --docdir=/usr/share/doc/mpdecimal-4.0.1
+    make
+    make DESTDIR=$PKG install
+    pack mpdecimal 4.0.1
+}
+
+b_python() {
+    patch -Np1 -i ../Python-3.14.7-openssl_4-1.patch
+    ./configure --prefix=/usr          \
+                --enable-shared        \
+                --with-system-expat    \
+                --enable-optimizations \
+                --without-static-libpython
+    make
+    # Also installs pip (ensurepip) into $PKG, so pip belongs to this package.
+    make DESTDIR=$PKG install
+    mkdir -p $PKG/etc
+    cat > $PKG/etc/pip.conf << EOF
+[global]
+root-user-action = ignore
+disable-pip-version-check = true
+EOF
+    install -v -dm755 $PKG/usr/share/doc/python-3.14.7/html
+    tar --strip-components=1  \
+        --no-same-owner       \
+        --no-same-permissions \
+        -C $PKG/usr/share/doc/python-3.14.7/html \
+        -xvf ../python-3.14.7-docs-html.tar.bz2
+    pack python 3.14.7
+}
+
+# The book's two pip commands for a Python module, with pip installing into
+# $PKG (--root) instead of /. --ignore-installed and --no-deps make pip put
+# every file of this module in $PKG even when it's installed already (a
+# rebuild), and nothing else.
+pip_module() {
+    pip3 wheel -w dist --no-cache-dir --no-build-isolation --no-deps $PWD
+    pip3 install --no-index --find-links dist \
+                 --root=$PKG --ignore-installed --no-deps "$1"
+}
+
+b_flitcore() {
+    pip_module flit_core
+    pack flit-core 4.0.2
+}
+
+b_packaging() {
+    pip_module packaging
+    pack packaging 26.3
+}
+
+b_wheel() {
+    pip_module wheel
+    pack wheel 0.48.0
+}
+
+b_setuptools() {
+    pip_module setuptools
+    pack setuptools 84.0.0
+}
+
+b_meson() {
+    pip_module meson
+    install -vDm644 data/shell-completions/bash/meson $PKG/usr/share/bash-completion/completions/meson
+    install -vDm644 data/shell-completions/zsh/_meson $PKG/usr/share/zsh/site-functions/_meson
+    pack meson 1.12.0
+}
+
 # section, tarball name (without .tar.*), function, book SBU, then options:
 #   flat       the tarball has no top folder
 #   dir=NAME   the tarball unpacks into NAME instead of its own name
@@ -754,6 +1072,33 @@ PACKAGES=(
     "8.30 shadow-4.20.2      b_shadow    0.1"
     "8.31 gawk-5.4.1         b_gawk      0.2"
     "8.32 gcc-16.2.0         b_gcc       53"
+    "8.33 ncurses-6.6        b_ncurses   0.2"
+    "8.34 sed-4.10           b_sed       0.4"
+    "8.35 psmisc-23.7        b_psmisc    0.1"
+    "8.36 gettext-1.0        b_gettext   2.1"
+    "8.37 bison-3.8.2        b_bison     2.1"
+    "8.38 grep-3.12          b_grep      0.5"
+    "8.39 bash-5.3           b_bash      1.4"
+    "8.40 libtool-2.6.2      b_libtool   0.6"
+    "8.41 gdbm-1.26          b_gdbm      0.2"
+    "8.42 gperf-3.3          b_gperf     0.2"
+    "8.43 expat-2.8.3        b_expat     0.1"
+    "8.44 inetutils-2.8      b_inetutils 0.3"
+    "8.45 less-704           b_less      0.1"
+    "8.46 perl-5.44.0        b_perl      1.3"
+    "8.47 autoconf-2.73      b_autoconf  0.1"
+    "8.48 automake-1.18.1    b_automake  0.1"
+    "8.49 openssl-4.0.1      b_openssl   1.9"
+    "8.50 elfutils-0.195     b_libelf    0.3"
+    "8.51 libffi-3.8.0       b_libffi    1.7"
+    "8.52 sqlite-autoconf-3530400 b_sqlite 0.4"
+    "8.53 mpdecimal-4.0.1    b_mpdecimal 0.1"
+    "8.54 Python-3.14.7      b_python    2.7"
+    "8.55 flit_core-4.0.2    b_flitcore  0.1"
+    "8.56 packaging-26.3     b_packaging 0.1"
+    "8.57 wheel-0.48.0       b_wheel     0.1"
+    "8.58 setuptools-84.0.0  b_setuptools 0.1"
+    "8.59 meson-1.12.0       b_meson     0.1"
 )
 
 # ---------- the machinery (as in ch6.sh/ch7.sh, plus $PKG and test logs) ----------
@@ -773,7 +1118,15 @@ build() {
     local log=$LOGS/$id.log done=$LOGS/$id.done
     local name=${dir%-*}
 
-    if [ -n "${ONLY:-}" ] && [ "$ONLY" != "$name" ] && [ "$ONLY" != "$dir" ] && [ "$ONLY" != "$id" ]; then return 0; fi
+    if [ -n "${ONLY:-}" ]; then
+        if [ "$id" != "$dir" ]; then
+            # An entry with its own id= shares its tarball with another entry
+            # (python-temp and Python), so only its id selects it.
+            [ "$ONLY" = "$id" ] || return 0
+        elif [ "$ONLY" != "$name" ] && [ "$ONLY" != "$dir" ]; then
+            return 0
+        fi
+    fi
     if [ -e "$done" ] && [ -z "${ONLY:-}" ]; then
         printf '  %-5s %-19s already built, skipping\n' "$sec" "$id"
         return 0

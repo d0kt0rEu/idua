@@ -313,14 +313,15 @@ fn install_configs(root: &Path, configs: &[(String, String)]) -> Result<Vec<Stri
             fs::create_dir_all(parent).map_err(|e| format!("{target}: {e}"))?;
         }
         match fs::read(&to) {
+            // fs::copy keeps the factory file's mode (a script in /etc stays 0755).
             Err(_) => {
-                fs::write(&to, &new).map_err(|e| format!("{target}: {e}"))?;
+                fs::copy(&from, &to).map_err(|e| format!("{target}: {e}"))?;
                 notes.push(format!("created /{target}"));
             }
             Ok(old) if old == new => {}
             Ok(_) => {
                 let dotnew = format!("{target}.new");
-                fs::write(root.join(&dotnew), &new).map_err(|e| format!("{dotnew}: {e}"))?;
+                fs::copy(&from, root.join(&dotnew)).map_err(|e| format!("{dotnew}: {e}"))?;
                 notes.push(format!("/{target} differs from the package's: new version saved as /{dotnew}"));
             }
         }
