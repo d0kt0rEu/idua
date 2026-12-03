@@ -1,0 +1,12 @@
+# libtasn1: ASN.1 parsing library (p11-kit needs it).
+# BLFS: https://www.linuxfromscratch.org/blfs/view/stable-systemd/general/libtasn1.html
+
+[package]
+name    = "libtasn1"
+version = "4.21.0"
+release = 1
+license = "LGPL-2.1-or-later"
+
+[[source]]
+url = "https://ftpmirror.gnu.org/libtasn1/libtasn1-4.21.0.tar.gz"
+sha256 = "1d8a444a223cc5464240777346e125de51d8e6abf0b8bac742ac84609167dc87"

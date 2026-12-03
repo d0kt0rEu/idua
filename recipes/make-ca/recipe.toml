@@ -1,0 +1,21 @@
+# make-ca: the system's trusted CA certificates, built from Mozilla's list:
+# /etc/ssl/certs, /etc/pki/tls/certs/ca-bundle.crt and more. The stores are
+# generated (post_install, and weekly by update-pki.timer), so no package
+# owns them.
+# BLFS: https://www.linuxfromscratch.org/blfs/view/stable-systemd/postlfs/make-ca.html
+
+[package]
+name    = "make-ca"
+version = "1.16.1"
+release = 1
+license = "MIT"
+
+[depends]
+runtime = ["p11-kit", "openssl"]
+
+[[source]]
+url = "https://github.com/lfs-book/make-ca/archive/v1.16.1/make-ca-1.16.1.tar.gz"
+sha256 = "98c7e6fded1938b972d0177b5d5e925d318be87f84ee9e4cad680656a8c29414"
+
+[[source]]
+url = "https://hg-edge.mozilla.org/projects/nss/raw-file/tip/lib/ckfw/builtins/certdata.txt"

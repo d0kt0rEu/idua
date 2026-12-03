@@ -104,6 +104,8 @@ slim() {
 
 # pack <name> <version>: turn $PKG into a package and install it with pwpm.
 # The release is 1, or $PKGREL (a rebuild of the same version: 7.1.8-2).
+# Recipes (install-recipe.sh) also pass $PKGLICENSE and $PKGDEPENDS (the
+# inside of a TOML list: "openssl", "zlib"), and NOSTRIP=1 where needed.
 pack() {
     local name=$1 ver=$2 d f
     # Merged /usr: /bin, /sbin and /lib are symlinks into /usr on this system,
@@ -205,8 +207,13 @@ pack() {
         echo "release = ${PKGREL:-1}"
         echo "arch    = \"x86_64\""
         echo "system  = true"
-        echo "license = \"unknown\""
+        echo "license = \"${PKGLICENSE:-unknown}\""
         echo
+        if [ -n "${PKGDEPENDS:-}" ]; then
+            echo "[depends]"
+            echo "runtime = [$PKGDEPENDS]"
+            echo
+        fi
         echo "[meta]"
         echo "files = \"files.tsv\""
         if [ ${#configs[@]} -gt 0 ] || [ ${#setuids[@]} -gt 0 ]; then

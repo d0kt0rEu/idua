@@ -1,0 +1,15 @@
+# git: version control.
+# BLFS: https://www.linuxfromscratch.org/blfs/view/stable-systemd/general/git.html
+
+[package]
+name    = "git"
+version = "2.55.0"
+release = 1
+license = "GPL-2.0-only"
+
+[depends]
+runtime = ["curl", "openssl", "zlib", "expat", "pcre2", "perl", "python"]
+
+[[source]]
+url = "https://www.kernel.org/pub/software/scm/git/git-2.55.0.tar.xz"
+sha256 = "457fdb04dc8728e007d4688695e6912e6f680727920f2a40bf11eacc17505357"

@@ -1,0 +1,11 @@
+[Match]
+Name=wl*
+
+[Network]
+DHCP=ipv4
+# iwd connects; systemd-networkd gets the address. Keep it through a short
+# drop while iwd roams between access points.
+IgnoreCarrierLoss=3s
+
+[DHCPv4]
+UseDomains=true

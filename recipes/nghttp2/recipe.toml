@@ -1,0 +1,13 @@
+# nghttp2: HTTP/2 for curl (the library only).
+# BLFS: https://www.linuxfromscratch.org/blfs/view/stable-systemd/basicnet/nghttp2.html
+
+[package]
+name    = "nghttp2"
+version = "1.70.0"
+release = 1
+license = "MIT"
+
+[[source]]
+url = "https://github.com/nghttp2/nghttp2/releases/download/v1.70.0/nghttp2-1.70.0.tar.xz"
+sha256 = "e05cb1388eaca3830aded4ccf20044b6e1ac1a61411dcca11b0437c4285c8bc2"
+md5 = "3df2b4b51caa13b76032bfd2d11d4ab2"

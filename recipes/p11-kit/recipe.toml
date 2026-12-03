@@ -1,0 +1,16 @@
+# p11-kit: PKCS#11 modules and the trust store tools (`trust`).
+# BLFS: https://www.linuxfromscratch.org/blfs/view/stable-systemd/postlfs/p11-kit.html
+
+[package]
+name    = "p11-kit"
+version = "0.26.5"
+release = 1
+license = "BSD-3-Clause"
+
+[depends]
+runtime = ["libtasn1"]
+
+[[source]]
+url = "https://github.com/p11-glue/p11-kit/releases/download/0.26.5/p11-kit-0.26.5.tar.xz"
+sha256 = "f2cc09111e44bf3fea58f023180b33acea90aa82d042d6fbb623fbc5ba033bb7"
+md5 = "308306e889850bff08fae74ae7897a21"

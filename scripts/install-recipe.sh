@@ -1,51 +1,92 @@
 #!/bin/bash
-# Build a recipe, pack it and install it with pwpm.
-#   /sources/install-recipe.sh idua-base           (in the chroot, or on Idua)
-#   RECIPES=~/idua/recipes install-recipe.sh name  (from a checkout elsewhere)
+# Build a recipe and install it with pwpm.
+#   /sources/install-recipe.sh curl                (in the chroot, or on Idua)
+#   RECIPES=~/idua/recipes install-recipe.sh curl  (from a checkout elsewhere)
 #
 # A recipe (~/idua/recipes/<name>, see its README) is recipe.toml plus
-# build.sh with build() and package(). Until pwpm builds recipes itself, this
-# script does its job: it runs build() (if any) and then package(), both in
-# an empty work folder, with
-#   $srcdir    the recipe folder (for files the recipe ships)
-#   $pkgdir    the package folder package() fills
-#   $SOURCES   where downloaded source tarballs are (/sources)
-#   $pkgname, $pkgver   from recipe.toml
-# then uses recipe.toml as the package's pkg.def, and runs pwpm -b and -i.
-# chroot-enter.sh copies the recipes to /sources/idua-recipes.
+# build.sh. Until pwpm builds recipes itself, this script does its job:
+#   1. checks the recipe's sources in $SOURCES (fetch-sources.sh downloads
+#      them on Arch) against their sha256, or md5 where only that is known
+#   2. runs build() and package() from build.sh, each in the same empty work
+#      folder, with $srcdir (the recipe folder), $pkgdir (the package
+#      folder package() fills), $SOURCES, $pkgname and $pkgver
+#   3. packs and installs $pkgdir with pack() from ch8.sh, the same path every
+#      chapter 8 package took: merged /usr, stripping, /etc files as configs,
+#      setuid declared, owners kept
+#   4. runs post_install() from build.sh, if there is one, on the live system
+#      (users, generated files: what pacman's .install files do)
 set -euo pipefail
 
 name=${1:?usage: install-recipe.sh <recipe name>}
 RECIPES=${RECIPES:-/sources/idua-recipes}
+CH8=${CH8:-/sources/ch8.sh}
 export SOURCES=${SOURCES:-/sources}
-PKGS=${PKGS:-/sources/packages}
+export PKGS=${PKGS:-/sources/packages}
 src=$RECIPES/$name
-[ -f "$src/recipe.toml" ] && [ -f "$src/build.sh" ] ||
+toml=$src/recipe.toml
+[ -f "$toml" ] && [ -f "$src/build.sh" ] ||
     { echo "No recipe at $src (it needs recipe.toml and build.sh)."; exit 1; }
 
-field() { sed -n "s/^$1 *= *\"\{0,1\}\([^\"]*\)\"\{0,1\} *$/\1/p" "$src/recipe.toml" | head -n 1; }
-pkg=$(field name) ver=$(field version) rel=$(field release) arch=$(field arch)
+# The [package] keys, [depends] runtime and [options] strip, read line by line
+# (recipes keep each on one line).
+key() { awk -v k="$1" -F= '$1 ~ "^"k" *$" { sub(/^[^=]*= */, ""); gsub(/^"|" *(#.*)?$/, ""); print; exit }' "$toml"; }
+pkg=$(key name) ver=$(key version) rel=$(key release) license=$(key license)
+depends=$(awk -F= '/^\[depends\]/ { d = 1; next } /^\[/ { d = 0 } d && $1 ~ /^runtime *$/ { sub(/^[^=]*= *\[/, ""); sub(/\].*$/, ""); print }' "$toml")
+strip=$(awk -F= '/^\[options\]/ { o = 1; next } /^\[/ { o = 0 } o && $1 ~ /^strip *$/ { gsub(/[ "]/, "", $2); print $2 }' "$toml")
+
+# Dependencies that aren't installed yet: build them first.
+missing=""
+for d in $(echo "$depends" | tr -d '",'); do
+    pwpm -l | grep "^$d " >/dev/null || missing="$missing $d"
+done
+[ -z "$missing" ] || { echo "$pkg needs:$missing (install those recipes first)"; exit 1; }
+
+# 1. Sources: one [[source]] table per file, with url and sha256 and/or md5.
+awk '/^\[\[source\]\]/ { if (u != "") print u "|" s "|" m; u = s = m = ""; t = 1; next }
+     /^\[/ { if (u != "") print u "|" s "|" m; u = s = m = ""; t = 0; next }
+     t && /^url *=/ { u = $0; sub(/^[^"]*"/, "", u); sub(/".*$/, "", u) }
+     t && /^sha256 *=/ { s = $0; sub(/^[^"]*"/, "", s); sub(/".*$/, "", s) }
+     t && /^md5 *=/ { m = $0; sub(/^[^"]*"/, "", m); sub(/".*$/, "", m) }
+     END { if (u != "") print u "|" s "|" m }' "$toml" |
+while IFS='|' read -r url sha md5; do
+    file=$SOURCES/${url##*/}
+    [ -f "$file" ] || { echo "Missing source $file: run fetch-sources.sh $name on Arch."; exit 1; }
+    if [ -n "$sha" ]; then
+        echo "$sha  $file" | sha256sum -c --quiet || exit 1
+    elif [ -n "$md5" ]; then
+        echo "$md5  $file" | md5sum -c --quiet || exit 1
+        echo "note: ${url##*/} matches its md5; record its sha256 in recipe.toml: $(sha256sum "$file" | cut -d' ' -f1)"
+    else
+        echo "note: ${url##*/} has no checksum in recipe.toml (fetched over HTTPS)"
+    fi
+done
 
 stage=$(mktemp -d "${TMPDIR:-/tmp}/recipe-$name.XXXXXX")
 trap 'rm -rf "$stage"' EXIT
 export srcdir=$src pkgdir=$stage/pkg pkgname=$pkg pkgver=$ver
 mkdir "$pkgdir" "$stage/work"
+
+# 2. build() and package(), each starting in the work folder
+for step in build package; do
+    (
+        set -e
+        cd "$stage/work"
+        # shellcheck disable=SC1091
+        source "$srcdir/build.sh"
+        if declare -F $step >/dev/null; then $step; fi
+    )
+done
+
+# 3. pack() and slim() from ch8.sh: pkg.def, pwpm -b, pwpm -i
+# shellcheck disable=SC1090
+source <(sed -n '/^slim() {/,/^}/p;/^pack() {/,/^}/p' "$CH8")
+PKG=$pkgdir PKGREL=$rel PKGLICENSE=$license PKGDEPENDS=$depends \
+    NOSTRIP=$([ "$strip" = false ] && echo 1) pack "$pkg" "$ver"
+
+# 4. post_install() on the live system
 (
     set -e
-    cd "$stage/work"
     # shellcheck disable=SC1091
     source "$srcdir/build.sh"
-    if declare -F build >/dev/null; then build; fi
-    package
+    if declare -F post_install >/dev/null; then post_install; fi
 )
-mkdir "$pkgdir/.pwpm"
-cp "$src/recipe.toml" "$pkgdir/.pwpm/pkg.def"
-# A git checkout carries its owner's umask: make modes predictable.
-# Folders 755; files 755 if git has them executable, else 644.
-find "$pkgdir/usr" -type d -exec chmod 755 {} +
-find "$pkgdir/usr" -type f -perm /111 -exec chmod 755 {} +
-find "$pkgdir/usr" -type f ! -perm /111 -exec chmod 644 {} +
-
-mkdir -p "$PKGS"
-(cd "$PKGS" && pwpm -b "$pkgdir/.pwpm/pkg.def")
-pwpm -i "$PKGS/$pkg-$ver-$rel-$arch.pkg.tar.zst"

@@ -1,0 +1,16 @@
+# iwd: Wi-Fi (iwctl to connect). systemd-networkd gets the address
+# (idua-base's wl* network file). Needs the kernel crypto in kernel/hw.config.
+# Not in BLFS: https://iwd.wiki.kernel.org (release tarballs include ell).
+
+[package]
+name    = "iwd"
+version = "3.12"
+release = 1
+license = "LGPL-2.1-or-later"
+
+[depends]
+runtime = ["dbus", "readline"]
+
+[[source]]
+url = "https://www.kernel.org/pub/linux/network/wireless/iwd-3.12.tar.xz"
+sha256 = "d89a5e45c7180170e19be828f9e944a768c593758094fc57a358d0e7c4cb1a49"

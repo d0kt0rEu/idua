@@ -1,0 +1,19 @@
+# openssh: ssh, scp, sftp, and the sshd server (sshd.service, off
+# until you enable it).
+# BLFS: https://www.linuxfromscratch.org/blfs/view/stable-systemd/postlfs/openssh.html
+
+[package]
+name    = "openssh"
+version = "10.5p1"
+release = 1
+license = "SSH-OpenSSH"
+
+[depends]
+runtime = ["openssl", "zlib"]
+
+[[source]]
+url = "https://cdn.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-10.5p1.tar.gz"
+mirrors = ["https://ftp.icm.edu.pl/pub/OpenBSD/OpenSSH/portable/openssh-10.5p1.tar.gz",
+           "https://ftp.fau.de/pub/OpenBSD/OpenSSH/portable/openssh-10.5p1.tar.gz",
+           "https://ftp.nluug.nl/pub/OpenBSD/OpenSSH/portable/openssh-10.5p1.tar.gz"]
+md5 = "a95119f402dfa0166c9dd1237239085c"

@@ -1,0 +1,13 @@
+# sudo: run commands as root. Members of the wheel group may use it
+# (/etc/sudoers.d/00-sudo, from the book).
+# BLFS: https://www.linuxfromscratch.org/blfs/view/stable-systemd/postlfs/sudo.html
+
+[package]
+name    = "sudo"
+version = "1.9.17p2"
+release = 1
+license = "ISC"
+
+[[source]]
+url = "https://www.sudo.ws/dist/sudo-1.9.17p2.tar.gz"
+sha256 = "4a38a1ab3adb1199257edc2a7c4a2bd714665eb605b04368843b06dada2cfcfb"

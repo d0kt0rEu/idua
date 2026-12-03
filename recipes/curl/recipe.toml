@@ -1,0 +1,15 @@
+# curl: downloads over HTTP(S) and more, as a command and a library.
+# BLFS: https://www.linuxfromscratch.org/blfs/view/stable-systemd/basicnet/curl.html
+
+[package]
+name    = "curl"
+version = "8.21.0"
+release = 1
+license = "curl"
+
+[depends]
+runtime = ["openssl", "zlib", "zstd", "libpsl", "nghttp2", "make-ca"]
+
+[[source]]
+url = "https://curl.se/download/curl-8.21.0.tar.xz"
+sha256 = "aa1b66a70eace83dc624508745646c08ae561de512ab403adffb93ac87fc72e6"
