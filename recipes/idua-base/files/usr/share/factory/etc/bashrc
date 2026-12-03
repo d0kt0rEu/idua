@@ -1,0 +1,29 @@
+# Begin /etc/bashrc (Idua)
+# For interactive bash shells: login shells get it from /etc/profile, others
+# from ~/.bashrc (new users get one from /etc/skel).
+
+[[ $- == *i* ]] || return
+
+# Prompt: user@host dir $   (# for root). root in red, everyone else in
+# Idua's amber; the plain Linux console gets bold yellow, which it can show.
+if [[ $TERM == linux ]]; then
+  _idua_accent='\[\e[1;33m\]'
+else
+  _idua_accent='\[\e[38;2;255;173;0m\]'
+fi
+if (( EUID == 0 )); then
+  _idua_who='\[\e[1;31m\]'
+else
+  _idua_who=$_idua_accent
+fi
+PS1="${_idua_who}\u@\h\[\e[0m\] \w ${_idua_who}\\\$\[\e[0m\] "
+unset _idua_accent _idua_who
+
+HISTSIZE=5000
+HISTCONTROL=ignoredups
+
+alias ls='ls --color=auto'
+alias ll='ls -l'
+alias grep='grep --color=auto'
+
+# End /etc/bashrc

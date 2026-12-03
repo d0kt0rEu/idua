@@ -18,6 +18,12 @@ here=$(dirname "$(readlink -f "$0")")
 
 [ "$(id -u)" -eq 0 ] || { echo "Run me with sudo."; exit 1; }
 mountpoint -q "$LFS" || { echo "$LFS is not mounted. Run: sudo $here/mount-lfs.sh"; exit 1; }
+# Mounted twice (mount run again on top of it)? The top copy hides the
+# chroot's mounts underneath, and the checks below would get them wrong.
+if [ "$(findmnt -rn -o TARGET | grep -cx "$LFS")" -gt 1 ]; then
+    echo "$LFS is mounted more than once. Remove the extra copy with: sudo umount $LFS"
+    exit 1
+fi
 
 # 7.2 Changing ownership. --from lfs only touches files lfs still owns, so
 # running it again later changes nothing.
@@ -44,7 +50,7 @@ else
 fi
 
 # The scripts that run inside the chroot.
-for s in "$here"/ch7.sh "$here"/ch8.sh "$here"/ch9.sh "$here"/ch10.sh; do
+for s in "$here"/ch7.sh "$here"/ch8.sh "$here"/ch9.sh "$here"/ch10.sh "$here"/ch11.sh "$here"/install-recipe.sh; do
     if [ -e "$s" ]; then
         install -m 755 "$s" "$LFS/sources/"
     fi
@@ -53,6 +59,11 @@ done
 if [ -d "$here/../kernel" ]; then
     install -d "$LFS/sources/idua-kernel"
     install -m 644 "$here"/../kernel/*.config "$LFS/sources/idua-kernel/"
+fi
+# The recipes, for install-recipe.sh (a fresh copy each time).
+if [ -d "$here/../recipes" ]; then
+    rm -rf "$LFS/sources/idua-recipes"
+    cp -r "$here/../recipes" "$LFS/sources/idua-recipes"
 fi
 
 # pwpm itself, so it's there for chapter 8. It's your latest build from

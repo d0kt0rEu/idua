@@ -1,0 +1,3 @@
+# ~/.bashrc: read by interactive bash shells that aren't login shells.
+# The system-wide part (prompt, aliases) is in /etc/bashrc.
+[ -r /etc/bashrc ] && . /etc/bashrc

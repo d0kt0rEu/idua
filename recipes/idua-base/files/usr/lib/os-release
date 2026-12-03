@@ -1,0 +1,7 @@
+NAME="Idua Linux"
+PRETTY_NAME="Idua Linux"
+ID=idua
+BUILD_ID=rolling
+ANSI_COLOR="38;2;255;173;0"
+HOME_URL="https://github.com/d0kt0rEu/idua"
+BUG_REPORT_URL="https://github.com/d0kt0rEu/idua/issues"

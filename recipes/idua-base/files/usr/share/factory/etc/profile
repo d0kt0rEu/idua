@@ -1,0 +1,31 @@
+# Begin /etc/profile
+
+for i in $(locale); do
+  unset ${i%=*}
+done
+
+if [[ "$TERM" = linux ]]; then
+  export LANG=C.UTF-8
+else
+  source /etc/locale.conf
+
+  for i in $(locale); do
+    key=${i%=*}
+    if [[ -v $key ]]; then
+      export $key
+    fi
+  done
+fi
+
+# Idua: scripts other packages add to /etc/profile.d
+for script in /etc/profile.d/*.sh; do
+  [ -r "$script" ] && . "$script"
+done
+unset script
+
+# Idua: interactive bash login shells also get /etc/bashrc (prompt, aliases)
+if [ -n "$BASH_VERSION" ] && [[ $- == *i* ]] && [ -r /etc/bashrc ]; then
+  . /etc/bashrc
+fi
+
+# End /etc/profile

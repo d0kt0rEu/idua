@@ -103,6 +103,7 @@ slim() {
 }
 
 # pack <name> <version>: turn $PKG into a package and install it with pwpm.
+# The release is 1, or $PKGREL (a rebuild of the same version: 7.1.8-2).
 pack() {
     local name=$1 ver=$2 d f
     # Merged /usr: /bin, /sbin and /lib are symlinks into /usr on this system,
@@ -201,7 +202,7 @@ pack() {
         echo "[package]"
         echo "name    = \"$name\""
         echo "version = \"$ver\""
-        echo "release = 1"
+        echo "release = ${PKGREL:-1}"
         echo "arch    = \"x86_64\""
         echo "system  = true"
         echo "license = \"unknown\""
@@ -217,7 +218,7 @@ pack() {
     } > "$PKG/.pwpm/pkg.def"
 
     (cd "$PKGS" && pwpm -b "$PKG/.pwpm/pkg.def")
-    pwpm -i "$PKGS/$name-$ver-1-x86_64.pkg.tar.zst" --overwrite
+    pwpm -i "$PKGS/$name-$ver-${PKGREL:-1}-x86_64.pkg.tar.zst" --overwrite
     local e path rest
     for e in "${etcdirs[@]}"; do
         path=${e%%$'\t'*}

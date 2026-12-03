@@ -7,9 +7,10 @@
 #
 # The book writes every file straight into /etc. Idua splits them in two:
 #
-#   idua-base, a pwpm package: what every Idua install has. /etc/profile,
-#     /etc/inputrc, /etc/shells and /etc/hosts as config files, a wired DHCP
-#     setup for systemd-networkd, and boot messages kept on tty1.
+#   idua-base, a pwpm package (recipe: ~/idua/recipes/idua-base): what every
+#     Idua install has. /etc/profile, /etc/inputrc, /etc/shells and /etc/hosts
+#     as config files, a wired DHCP setup for systemd-networkd, and boot
+#     messages kept on tty1.
 #   this machine's own settings, written live and owned by no package (like
 #     Arch's installer writes them): /etc/hostname, /etc/locale.conf,
 #     /etc/vconsole.conf.
@@ -25,9 +26,6 @@ FONT=Lat2-Terminus16            # the book's console font, covers C.UTF-8's glyp
 # The hardware clock is in UTC, like Arch's: then the book needs no
 # /etc/adjtime (systemd-timedated assumes UTC without one).
 
-PKGS=/sources/packages
-STAGE=/sources/pkg
-BASE_VER=1
 
 # ---------- are we really inside the chroot? (see ch7.sh) ----------
 inside=no
@@ -43,146 +41,11 @@ fi
 [ "$(id -u)" -eq 0 ] || { echo "Run me as root inside the chroot."; exit 1; }
 
 # ---------- idua-base ----------
-PKG=$STAGE/idua-base
-F=$PKG/usr/share/factory/etc
-rm -rf "$PKG"
-mkdir -p "$F" "$PKG/.pwpm" \
-         "$PKG/usr/lib/systemd/network" \
-         "$PKG/usr/lib/systemd/system/getty@tty1.service.d"
-
-# 9.2.4: localhost and the machine's own name come from the myhostname
-# module (nsswitch.conf has it), so only the book's IPv6 entries are here.
-cat > "$F/hosts" << "EOF"
-# Begin /etc/hosts
-
-::1       ip6-localhost ip6-loopback
-ff02::1   ip6-allnodes
-ff02::2   ip6-allrouters
-
-# End /etc/hosts
-EOF
-
-# 9.7, the book's /etc/profile
-cat > "$F/profile" << "EOF"
-# Begin /etc/profile
-
-for i in $(locale); do
-  unset ${i%=*}
-done
-
-if [[ "$TERM" = linux ]]; then
-  export LANG=C.UTF-8
-else
-  source /etc/locale.conf
-
-  for i in $(locale); do
-    key=${i%=*}
-    if [[ -v $key ]]; then
-      export $key
-    fi
-  done
-fi
-
-# End /etc/profile
-EOF
-
-# 9.8, the book's /etc/inputrc
-cat > "$F/inputrc" << "EOF"
-# Begin /etc/inputrc
-# Modified by Chris Lynn <roryo@roryo.dynup.net>
-
-# Allow the command prompt to wrap to the next line
-set horizontal-scroll-mode Off
-
-# Enable 8-bit input
-set meta-flag On
-set input-meta On
-
-# Turns off 8th bit stripping
-set convert-meta Off
-
-# Keep the 8th bit for display
-set output-meta On
-
-# none, visible or audible
-set bell-style none
-
-# All of the following map the escape sequence of the value
-# contained in the 1st argument to the readline specific functions
-"\eOd": backward-word
-"\eOc": forward-word
-
-# for linux console
-"\e[1~": beginning-of-line
-"\e[4~": end-of-line
-"\e[5~": beginning-of-history
-"\e[6~": end-of-history
-"\e[3~": delete-char
-"\e[2~": quoted-insert
-
-# for xterm
-"\eOH": beginning-of-line
-"\eOF": end-of-line
-
-# for Konsole
-"\e[H": beginning-of-line
-"\e[F": end-of-line
-
-# uncomment for history search mode with up/down
-# "\e[A": history-search-backward
-# "\e[B": history-search-forward
-
-# End /etc/inputrc
-EOF
-
-# 9.9, the book's /etc/shells
-cat > "$F/shells" << "EOF"
-# Begin /etc/shells
-
-/bin/sh
-/bin/bash
-
-# End /etc/shells
-EOF
-
-# 9.2.1.3, the book's DHCP setup, for every wired card. The interface name
-# (enp5s0, say) is only known after the first boot, so this matches all
-# wired names (en*). It lives in /usr/lib: a file of the same name, or with
-# a lower number, in /etc/systemd/network overrides it.
-cat > "$PKG/usr/lib/systemd/network/90-idua-wired.network" << "EOF"
-[Match]
-Name=en*
-
-[Network]
-DHCP=ipv4
-
-[DHCPv4]
-UseDomains=true
-EOF
-
-# 9.10.2: keep the boot messages on tty1 instead of clearing the screen.
-cat > "$PKG/usr/lib/systemd/system/getty@tty1.service.d/noclear.conf" << "EOF"
-[Service]
-TTYVTDisallocate=no
-EOF
-
-cat > "$PKG/.pwpm/pkg.def" << EOF
-format = 1
-
-[package]
-name    = "idua-base"
-version = "$BASE_VER"
-release = 1
-arch    = "x86_64"
-system  = true
-license = "GPL-3.0-or-later"
-
-[meta]
-files = "files.tsv"
-
-[install]
-config = ["etc/hosts", "etc/inputrc", "etc/profile", "etc/shells"]
-EOF
+# What every Idua install has: /etc/profile, /etc/inputrc, /etc/shells and
+# /etc/hosts (9.2.4, 9.7-9.9) as config files, DHCP on every wired card
+# (9.2.1.3, matched as en* since the card's name is only known after boot),
+# boot messages kept on tty1 (9.10.2), and from version 2 the prompt and
+# chapter 11's release files. The files are in ~/idua/recipes/idua-base.
 
 # First install only: chapter 7 wrote its own /etc/hosts, and pwpm keeps an
 # existing file and saves its version as .new. Move such files aside so
@@ -194,10 +57,7 @@ if ! pwpm -l | grep '^idua-base ' >/dev/null; then
         fi
     done
 fi
-
-(cd "$PKGS" && pwpm -b "$PKG/.pwpm/pkg.def")
-pwpm -i "$PKGS/idua-base-$BASE_VER-1-x86_64.pkg.tar.zst"
-rm -rf "$PKG"
+/sources/install-recipe.sh idua-base
 
 # ---------- this machine's settings (9.2.3, 9.6, 9.7) ----------
 # 9.7: the locale must exist (glibc made it in chapter 8)

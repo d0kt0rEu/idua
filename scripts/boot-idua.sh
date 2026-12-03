@@ -16,10 +16,10 @@ LIMINE_CONF=$ESP/EFI/BOOT/limine.conf
 ROOT_PARTUUID=e07a03cb-24af-4bf8-9d8b-0582148eeac8  # nvme1n1p6, Idua's root
 # Without an initramfs the kernel finds its root by PARTUUID (not UUID), and
 # rootwait lets it wait for the NVMe drive to show up.
-# Until a linux-firmware package is installed, the GPU drivers can't start
-# the cards, and loading them would take the screen away from the EFI
-# framebuffer console. So they stay off for now.
-CMDLINE="root=PARTUUID=$ROOT_PARTUUID ro rootwait modprobe.blacklist=nouveau,amdgpu"
+CMDLINE="root=PARTUUID=$ROOT_PARTUUID ro rootwait"
+# The fallback entry: GPU drivers off, the EFI framebuffer console only. For
+# when a graphics driver leaves the screen black.
+SAFE_GRAPHICS="modprobe.blacklist=nouveau,amdgpu,i915,xe"
 
 # The Idua block for limine.conf, for kernel $1
 idua_entry() {
@@ -30,6 +30,12 @@ idua_entry() {
     protocol: linux
     path: boot():/idua/vmlinuz-$1
     cmdline: $CMDLINE
+
+/Idua Linux (safe graphics)
+    comment: Idua • kernel $1, GPU drivers off
+    protocol: linux
+    path: boot():/idua/vmlinuz-$1
+    cmdline: $CMDLINE $SAFE_GRAPHICS
 # <<< Idua
 EOF
 }
@@ -69,7 +75,7 @@ put_entry "$LIMINE_CONF" "$kver"
 sync
 
 echo
-echo "Limine's menu now has this Idua entry (Arch's and Windows' are untouched):"
+echo "Limine's menu now has these Idua entries (Arch's and Windows' are untouched):"
 sed -n '/^# >>> Idua/,/^# <<< Idua/p' "$LIMINE_CONF"
 echo
 echo "EFI partition: $(df -h --output=avail "$ESP" | tail -n 1 | tr -d ' ') free"

@@ -1,0 +1,2 @@
+# ~/.bash_profile: read by login shells, after /etc/profile.
+[ -r ~/.bashrc ] && . ~/.bashrc

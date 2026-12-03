@@ -231,7 +231,7 @@ pub fn hash_all(root: &Path, entries: &mut [Entry], ui: &mut Ui, work: &mut Work
 
 /// sha256 of a file, as 64 hex characters. Reads it in chunks, so big files are
 /// fine, and calls `progress` with the size of each chunk.
-fn sha256_file(path: &Path, mut progress: impl FnMut(u64)) -> io::Result<String> {
+pub fn sha256_file(path: &Path, mut progress: impl FnMut(u64)) -> io::Result<String> {
     let mut file = fs::File::open(path)?;
     let mut hasher = Sha256::new();
     let mut buf = [0u8; 64 * 1024];

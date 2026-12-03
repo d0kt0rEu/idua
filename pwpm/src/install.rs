@@ -19,7 +19,7 @@ use crate::db::Db;
 use crate::payload::{self, Entry};
 use crate::pkgdef::{self, PkgDef};
 use crate::ui::{self, Mode, Phase, Ui, Work};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::io;
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
@@ -78,6 +78,15 @@ pub fn install(pkg: &Path, root: &Path, overwrite: bool, ui: &mut Ui) -> Result<
         None
     };
 
+    // The old version's config files, as it shipped them: an /etc file that
+    // still matches its old version was never edited, so an upgrade may
+    // replace it (pacman's rule).
+    let old_sums: HashMap<String, String> = if upgrading {
+        db.files(&name)?.into_iter().filter(|f| f.kind == 'f').map(|f| (f.path, f.sum)).collect()
+    } else {
+        HashMap::new()
+    };
+
     // 3. Conflicts, all found before anything moves.
     check_conflicts(&db, root, &name, &entries, overwrite)?;
 
@@ -103,7 +112,7 @@ pub fn install(pkg: &Path, root: &Path, overwrite: bool, ui: &mut Ui) -> Result<
     }
 
     // 6. Config files in /etc.
-    let notes = install_configs(root, &configs)?;
+    let notes = install_configs(root, &configs, &old_sums)?;
 
     // 7. The database.
     let pkgdef_text = fs::read_to_string(meta_dir.join("pkg.def")).map_err(|e| e.to_string())?;
@@ -303,7 +312,11 @@ fn place(stage: &Path, root: &Path, e: &Entry) -> Result<(), String> {
 /// Copy declared config files from usr/share/factory to /etc. A file that's
 /// already there and different (you edited it) is left alone; the new one is
 /// saved next to it as .new.
-fn install_configs(root: &Path, configs: &[(String, String)]) -> Result<Vec<String>, String> {
+fn install_configs(
+    root: &Path,
+    configs: &[(String, String)],
+    old_sums: &HashMap<String, String>,
+) -> Result<Vec<String>, String> {
     let mut notes = Vec::new();
     for (src, target) in configs {
         let from = root.join(src);
@@ -320,9 +333,23 @@ fn install_configs(root: &Path, configs: &[(String, String)]) -> Result<Vec<Stri
             }
             Ok(old) if old == new => {}
             Ok(_) => {
-                let dotnew = format!("{target}.new");
-                fs::copy(&from, root.join(&dotnew)).map_err(|e| format!("{dotnew}: {e}"))?;
-                notes.push(format!("/{target} differs from the package's: new version saved as /{dotnew}"));
+                let live = payload::sha256_file(&to, |_| {}).map_err(|e| format!("{target}: {e}"))?;
+                let shipped = payload::sha256_file(&from, |_| {}).map_err(|e| format!("{src}: {e}"))?;
+                let old = old_sums.get(src);
+                if old.is_some_and(|s| *s == shipped) {
+                    // The package didn't change this file, you did: keep yours.
+                } else if old.is_some_and(|s| *s == live) {
+                    // Unchanged since the old version put it there: replace it,
+                    // through a temporary file so it's never half-written.
+                    let tmp = root.join(format!("{target}.pwpm-new"));
+                    fs::copy(&from, &tmp).map_err(|e| format!("{target}: {e}"))?;
+                    fs::rename(&tmp, &to).map_err(|e| format!("{target}: {e}"))?;
+                    notes.push(format!("updated /{target}"));
+                } else {
+                    let dotnew = format!("{target}.new");
+                    fs::copy(&from, root.join(&dotnew)).map_err(|e| format!("{dotnew}: {e}"))?;
+                    notes.push(format!("/{target} has your changes: the package's new version is saved as /{dotnew}"));
+                }
             }
         }
     }

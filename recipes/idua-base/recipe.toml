@@ -1,0 +1,29 @@
+# idua-base: what every Idua install has. Files only, nothing to compile.
+# For now this holds just the keys pkg.def has; sources, checksums and
+# dependencies come when pwpm builds recipes itself (see ../README.md).
+
+format = 1
+
+[package]
+name    = "idua-base"
+version = "2"
+release = 1
+arch    = "x86_64"
+system  = true
+license = "GPL-3.0-or-later"
+
+[meta]
+files = "files.tsv"
+
+[install]
+config = [
+    "etc/bashrc",
+    "etc/hosts",
+    "etc/inputrc",
+    "etc/lfs-release",
+    "etc/lsb-release",
+    "etc/profile",
+    "etc/shells",
+    "etc/skel/.bash_profile",
+    "etc/skel/.bashrc",
+]

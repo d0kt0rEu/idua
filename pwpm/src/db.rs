@@ -18,6 +18,7 @@ pub struct Db {
 pub struct Owned {
     pub path: String,
     pub kind: char, // 'f' file, 'd' directory, 'l' symlink
+    pub sum: String, // a file's sha256 (a symlink's target; empty for folders)
 }
 
 impl Db {
@@ -59,11 +60,15 @@ impl Db {
         let text = fs::read_to_string(&p).map_err(|e| format!("can't read {}: {e}", p.display()))?;
         let mut out = Vec::new();
         for line in text.lines() {
-            let mut cols = line.split('\t');
-            let (Some(path), Some(kind)) = (cols.next(), cols.next()) else {
+            let cols: Vec<&str> = line.split('\t').collect();
+            let (Some(path), Some(kind)) = (cols.first(), cols.get(1)) else {
                 return Err(format!("{}: bad line {line:?}", p.display()));
             };
-            out.push(Owned { path: path.to_string(), kind: kind.chars().next().unwrap_or('?') });
+            out.push(Owned {
+                path: path.to_string(),
+                kind: kind.chars().next().unwrap_or('?'),
+                sum: cols.get(4).unwrap_or(&"").to_string(),
+            });
         }
         Ok(out)
     }

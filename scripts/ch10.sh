@@ -14,8 +14,8 @@
 #      boot-idua.sh copies the kernel to the EFI partition.
 # 10.4 GRUB: not used. Idua boots with Limine (boot-idua.sh, on Arch).
 #
-# Safe to run again: the kernel is rebuilt only if it isn't installed yet
-# (or with REBUILD=1).
+# Safe to run again: the kernel is rebuilt only if this release (KREL) isn't
+# installed yet, or with REBUILD=1.
 set -euo pipefail
 
 # ---------- this machine (from lsblk -f on Arch) ----------
@@ -26,6 +26,7 @@ SWAP_UUID=6e6a69f5-b139-4b37-95df-e599bbd653a5     # nvme0n1p2, Arch's swap, sha
 
 KVER_BASE=7.1.8
 KVER=$KVER_BASE-idua           # CONFIG_LOCALVERSION="-idua" in base.config
+KREL=2                         # the package release: 2 = compressed firmware support
 SBU=21.1
 LOGS=/sources/ch10-logs
 # shellcheck disable=SC2034  # PKGS and STAGE are used by pack() from ch8.sh
@@ -69,8 +70,8 @@ mkdir -p /boot
 echo "wrote /etc/fstab"
 
 # ---------- 10.3 the kernel ----------
-if pwpm -l | grep "^linux $KVER_BASE-" >/dev/null && [ -z "${REBUILD:-}" ]; then
-    echo "linux $KVER_BASE is installed already (REBUILD=1 to build it again)"
+if pwpm -l | grep -x "linux $KVER_BASE-$KREL" >/dev/null && [ -z "${REBUILD:-}" ]; then
+    echo "linux $KVER_BASE-$KREL is installed already (REBUILD=1 to build it again)"
 else
     log=$LOGS/linux-$KVER_BASE.log
     printf '▸ 10.3  linux-%s        building... (log: %s)\n' "$KVER_BASE" "$log"
@@ -134,7 +135,7 @@ PYEOF
         install -m644 System.map            "$PKG/usr/lib/modules/$KVER/System.map"
         install -m644 .config               "$PKG/usr/lib/modules/$KVER/config"
         [ "$(make -s kernelrelease)" = "$KVER" ] || { echo "kernel version is $(make -s kernelrelease), expected $KVER"; exit 1; }
-        export PKG
+        export PKG PKGREL=$KREL
         # pack() from ch8.sh: pkg.def, pwpm -b, pwpm -i
         # shellcheck disable=SC1090
         source <(sed -n '/^slim() {/,/^}/p;/^pack() {/,/^}/p' /sources/ch8.sh)

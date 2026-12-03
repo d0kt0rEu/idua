@@ -1,0 +1,18 @@
+# linux-firmware: the firmware files drivers load from /usr/lib/firmware
+# (GPUs, Wi-Fi, Bluetooth, network cards, sound DSPs...).
+# Source: https://cdn.kernel.org/pub/linux/kernel/firmware/linux-firmware-20261124.tar.xz
+# (download it to /sources first; pwpm fetches sources itself later).
+# For now this holds just the keys pkg.def has (see ../README.md).
+
+format = 1
+
+[package]
+name    = "linux-firmware"
+version = "20261124"
+release = 1
+arch    = "x86_64"
+system  = true
+license = "LicenseRef-linux-firmware"   # redistributable, per file: see WHENCE
+
+[meta]
+files = "files.tsv"
