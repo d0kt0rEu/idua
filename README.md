@@ -22,6 +22,14 @@ with its own Rust package manager, **pwpm**, and COSMIC (Idua Dark theme) as the
 - **v0.4** graphics on NVIDIA
 - **v1.0** a COSMIC live ISO with an installer
 
+## Installing
+
+Packages come from [ppr](https://github.com/d0kt0rEu/ppr) through pwpm (`pwpm -i neovim`, `pwpm -Uas`).
+A new system goes in with [`scripts/idua-install.sh`](scripts/idua-install.sh), from any running Linux:
+partition, mount the new root at `/mnt` and the EFI partition at `/mnt/boot`, then
+`sudo ./idua-install.sh /mnt --user you`. UEFI only. It needs the whole base in ppr, which is the
+next step (`docs/next.md`).
+
 ## License
 
 GPL-3.0-or-later. See [LICENSE](LICENSE).
