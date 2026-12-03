@@ -1,7 +1,9 @@
 //! pwpm, the Idua package manager.
-//! For now: pwpm -b <dir>/.pwpm/pkg.def [--repo] [--progress map|bars|classic]
+//! For now: -b (pack), -i (install), -l (list), -o (owner of a file).
 
 mod archive;
+mod db;
+mod install;
 mod map;
 mod payload;
 mod pkgdef;
@@ -12,7 +14,14 @@ use std::path::Path;
 use std::{env, fs, process};
 use ui::{Style, Ui, Work};
 
-const USAGE: &str = "usage: pwpm -b <dir>/.pwpm/pkg.def [--repo] [--progress map|bars|classic]";
+const USAGE: &str = "usage:
+  pwpm -b <dir>/.pwpm/pkg.def [--repo]     pack a package folder
+  pwpm -i <file>.pkg.tar.zst [--overwrite] install a package
+  pwpm -l                                  list installed packages
+  pwpm -o <path>                           which package owns a file
+options:
+  --root <dir>       work on the system in <dir> instead of / (for -i, -l, -o)
+  --progress map|bars|classic";
 
 /// zstd levels, as Arch does it. Packages you build for yourself (the LFS
 /// system, a kernel) rarely leave your machine, so they pack fast. Packages for
@@ -22,10 +31,19 @@ const LEVEL_LOCAL: i32 = 3; // zstd's own default; what makepkg uses for local b
 const LEVEL_REPO: i32 = 19; // the highest level that doesn't need more memory to unpack
 
 /// What the command line asked for.
+enum Action<'a> {
+    Build(&'a str),
+    Install(&'a str),
+    List,
+    Owner(&'a str),
+}
+
 struct Options<'a> {
-    path: &'a str,
+    action: Action<'a>,
     style: Style,
     level: i32,
+    root: &'a str,
+    overwrite: bool,
 }
 
 /// zstd level 19 needs roughly this much memory per thread.
@@ -77,35 +95,77 @@ fn main() {
         process::exit(2);
     };
     let mut ui = Ui::new(opts.style);
+    let root = Path::new(opts.root);
     // Every step returns Result, so one place handles every error.
-    if let Err(e) = build(Path::new(opts.path), opts.level, &mut ui) {
+    let result = match opts.action {
+        Action::Build(path) => build(Path::new(path), opts.level, &mut ui),
+        Action::Install(file) => install::install(Path::new(file), root, opts.overwrite, &mut ui),
+        Action::List => list(root),
+        Action::Owner(path) => owner(root, path),
+    };
+    if let Err(e) = result {
         ui.fail(&e);
         process::exit(1);
     }
 }
 
-/// -b <path>, and optionally --repo and --progress <style>, in any order.
+/// Read the command line. Options can come in any order.
 fn parse_args(args: &[String]) -> Option<Options<'_>> {
-    let mut path = None;
+    let mut action = None;
     let mut style = Style::Map; // the default, as designed
     let mut level = LEVEL_LOCAL;
+    let mut root = "/";
+    let mut overwrite = false;
     let mut i = 0;
     while i < args.len() {
+        let next = args.get(i + 1).map(|s| s.as_str());
+        let mut takes_value = true;
         match args[i].as_str() {
-            "-b" | "--build" => {
-                path = Some(args.get(i + 1)?.as_str());
-                i += 1;
+            "-b" | "--build" => action = Some(Action::Build(next?)),
+            "-i" | "--install" => action = Some(Action::Install(next?)),
+            "-o" | "--owns" => action = Some(Action::Owner(next?)),
+            "-l" | "--list" => {
+                action = Some(Action::List);
+                takes_value = false;
             }
-            "--progress" => {
-                style = Style::parse(args.get(i + 1)?)?;
-                i += 1;
+            "--progress" => style = Style::parse(next?)?,
+            "--root" => root = next?,
+            "--repo" => {
+                level = LEVEL_REPO;
+                takes_value = false;
             }
-            "--repo" => level = LEVEL_REPO,
+            "--overwrite" => {
+                overwrite = true;
+                takes_value = false;
+            }
             _ => return None,
         }
-        i += 1;
+        i += if takes_value { 2 } else { 1 };
     }
-    Some(Options { path: path?, style, level })
+    Some(Options { action: action?, style, level, root, overwrite })
+}
+
+/// pwpm -l: every installed package, with its version.
+fn list(root: &Path) -> Result<(), String> {
+    let db = db::Db::open(root)?;
+    for name in db.installed()? {
+        let def: PkgDef = toml::from_str(&db.pkgdef(&name)?).map_err(|e| format!("{name}: {e}"))?;
+        println!("{} {}-{}", name, def.package.version, def.package.release);
+    }
+    Ok(())
+}
+
+/// pwpm -o <path>: which package owns it. Takes /usr/bin/x or usr/bin/x.
+fn owner(root: &Path, path: &str) -> Result<(), String> {
+    let db = db::Db::open(root)?;
+    let rel = path.trim_start_matches('/');
+    match db.owners()?.get(rel) {
+        Some(name) => {
+            println!("/{rel} is owned by {name}");
+            Ok(())
+        }
+        None => Err(format!("/{rel} is not owned by any package")),
+    }
 }
 
 /// pwpm -b: check the package folder, hash it, write or verify the file list, pack it.
@@ -129,11 +189,12 @@ fn build(path: &Path, level: i32, ui: &mut Ui) -> Result<(), String> {
     // 2. Walk the payload: names, types, sizes. Quick, so a spinner is enough.
     ui.begin();
     let mut entries = payload::scan(root, ui)?;
+    payload::check_setuid(&entries, &def.install.setuid)?;
     let total: u64 = entries.iter().map(|e| e.size).sum();
     ui.done(&format!("found {} entries", entries.len()), &ui::size(total));
 
     // 3. Hash every file. From here on the map shows the package's bytes.
-    let mut work = Work::new(entries.iter().map(|e| e.size).collect(), &def.package.name);
+    let mut work = Work::new(entries.iter().map(|e| e.size).collect(), &def.package.name, ui::Mode::Build);
     ui.begin();
     payload::hash_all(root, &mut entries, ui, &mut work)?;
 

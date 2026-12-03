@@ -52,8 +52,12 @@ pub struct Meta {
 #[derive(Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Install {
+    /// Config files to create in /etc, shipped under usr/share/factory/etc/.
     #[serde(default)]
     pub config: Vec<String>,
+    /// Programs allowed to be setuid/setgid, like "usr/bin/passwd".
+    #[serde(default)]
+    pub setuid: Vec<String>,
 }
 
 /// The only pkg.def format this pwpm understands.

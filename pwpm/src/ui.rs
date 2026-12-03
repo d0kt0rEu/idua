@@ -98,8 +98,16 @@ impl Style {
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Phase {
-    Hashing,
-    Packing,
+    Hashing, // reading every file's sha256 ("verifying" when installing)
+    Packing, // writing the archive ("installing": moving files into place)
+}
+
+/// What the work is: packing a package (-b) or installing one (-i). The map
+/// looks the same; only the words change.
+#[derive(Clone, Copy, PartialEq)]
+pub enum Mode {
+    Build,
+    Install,
 }
 
 /// How far the work has got, per entry, in bytes. The map is drawn from this.
@@ -113,11 +121,12 @@ pub struct Work {
     pub packed: u64,      // bytes packed so far, all entries together
     pub jobs: usize,      // how many hashing threads are running
     pub layout: Layout,   // the map's picture, fixed for this package
+    pub mode: Mode,
 }
 
 impl Work {
     /// `name` picks the map's picture, so each package always looks the same.
-    pub fn new(sizes: Vec<u64>, name: &str) -> Work {
+    pub fn new(sizes: Vec<u64>, name: &str, mode: Mode) -> Work {
         let mut starts = Vec::with_capacity(sizes.len());
         let mut total = 0;
         for s in &sizes {
@@ -126,7 +135,7 @@ impl Work {
         }
         let hashed = vec![0; sizes.len()];
         let layout = Layout::new(total, map::seed(name));
-        Work { total, starts, sizes, hashed, packed: 0, jobs: 1, layout }
+        Work { total, starts, sizes, hashed, packed: 0, jobs: 1, layout, mode }
     }
 
     pub fn hashed_total(&self) -> u64 {
@@ -241,9 +250,11 @@ impl Ui {
         if !self.may_draw() {
             return;
         }
-        let verb = match phase {
-            Phase::Hashing => "hashing",
-            Phase::Packing => "packing",
+        let verb = match (w.mode, phase) {
+            (Mode::Build, Phase::Hashing) => "hashing",
+            (Mode::Build, Phase::Packing) => "packing",
+            (Mode::Install, Phase::Hashing) => "verifying",
+            (Mode::Install, Phase::Packing) => "installing",
         };
         let done = match phase {
             Phase::Hashing => w.hashed_total(),
@@ -289,7 +300,7 @@ impl Ui {
     fn map_block(&self, verb: &str, item: &str, done: u64, w: &Work) -> Vec<String> {
         // Header: the item is cut so "verb · item" fits in 33 columns, then
         // padded to 34, then the percentage in 4: 40 wide, like the grid.
-        let jobs = if verb == "hashing" && w.jobs > 1 { format!("  {} jobs", w.jobs) } else { String::new() };
+        let jobs = if (verb == "hashing" || verb == "verifying") && w.jobs > 1 { format!("  {} jobs", w.jobs) } else { String::new() };
         let item = fit(&format!("{item}{jobs}"), 33 - verb.chars().count() - 3);
         let left = verb.chars().count() + 3 + item.chars().count();
         let mut lines = vec![format!(
@@ -305,8 +316,8 @@ impl Ui {
         lines.push(format!(
             "{}{}{}{}",
             key(Color::System, "system"),
-            key(Color::Hashed, "hashed"),
-            key(Color::Accent, "packed"),
+            key(Color::Hashed, if w.mode == Mode::Build { "hashed" } else { "verified" }),
+            key(Color::Accent, if w.mode == Mode::Build { "packed" } else { "installed" }),
             key(Color::Free, "free")
         ));
         let l = &w.layout;

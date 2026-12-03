@@ -88,10 +88,7 @@ fn entry_for(root: &Path, path: &Path) -> Result<Entry, String> {
     let mode = meta.permissions().mode() & 0o7777;
     let kind = meta.file_type();
 
-    if mode & 0o6000 != 0 {
-        // setuid/setgid: pkg.def has no way to declare these yet, so always refuse
-        return Err(format!("{rel_str} is setuid/setgid, which pkg.def doesn't declare"));
-    }
+    // setuid/setgid are allowed only where pkg.def declares them: check_setuid().
 
     if kind.is_dir() {
         Ok(Entry { path: rel_str.to_string(), kind: 'd', mode, size: 0, sum: String::new() })
@@ -138,6 +135,23 @@ fn check_link(link: &Path, target: &Path) -> Result<(), String> {
     } else {
         Err(format!("{} points outside /usr: {}", link.display(), target.display()))
     }
+}
+
+/// setuid/setgid programs run with their owner's rights (root), so a package
+/// may only have them where pkg.def says so: [install] setuid = ["usr/bin/su"].
+/// Only plain files can be listed, and every listed path must be in the package.
+pub fn check_setuid(entries: &[Entry], declared: &[String]) -> Result<(), String> {
+    for e in entries {
+        if e.mode & 0o6000 != 0 && !(e.kind == 'f' && declared.contains(&e.path)) {
+            return Err(format!("{} is setuid/setgid, but pkg.def [install] setuid doesn't list it", e.path));
+        }
+    }
+    for d in declared {
+        if !entries.iter().any(|e| e.kind == 'f' && &e.path == d) {
+            return Err(format!("[install] setuid lists {d}, which isn't a file in the package"));
+        }
+    }
+    Ok(())
 }
 
 /// Fill in the sha256 of every file, several files at once (see `workers`). The threads only count bytes; this thread draws the map from

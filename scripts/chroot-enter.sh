@@ -48,6 +48,14 @@ if [ -e "$here/ch7.sh" ]; then
     install -m 755 "$here/ch7.sh" "$LFS/sources/ch7.sh"
 fi
 
+# pwpm itself, so it's there for chapter 8. It's your latest build from
+# ~/idua/pwpm (cargo build --release); it only needs the chroot's glibc.
+pwpm="$here/../pwpm/target/release/pwpm"
+if [ -x "$pwpm" ]; then
+    install -m 755 "$pwpm" "$LFS/usr/bin/pwpm"
+    echo "pwpm copied into the chroot as /usr/bin/pwpm"
+fi
+
 # 7.4 Entering the chroot. env -i: start with an empty environment, so nothing
 # from Arch leaks in. PATH no longer has /tools/bin: the cross-tools are done.
 echo "=== entering the chroot (leave with: exit) ==="

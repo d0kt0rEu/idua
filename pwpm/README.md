@@ -4,7 +4,7 @@
 Binary `.pkg.tar.zst` packages built from PKGBUILD-style recipes; plain-file database;
 runtime dependencies first.
 
-Status: **`pwpm -b` works** (checks, file list, reproducible packing, map view). Everything else is design.
+Status: **`-b`, `-i`, `-l` and `-o` work.** Everything else is design.
 
 ## Commands (draft)
 
@@ -13,7 +13,7 @@ Every recipe has a `system` field; the LFS base is `system = true`, which is wha
 
 | Short | Long | What it does |
 |-------|------|--------------|
-| `-i`  | `--install PKG…` | Install packages |
+| `-i`  | `--install FILE` | Install a package file (`--overwrite`: replace files no package owns) |
 | `-r`  | `--remove PKG…` | Uninstall, keep it in the cache. `--purge` also deletes the cached copy |
 | `-c`  | `--change-version PKG VER` | Switch a package to a version (needs it in the cache or repo) |
 | `-U`  | `--update PKG…` | Update the given packages |
@@ -24,6 +24,7 @@ Every recipe has a `system` field; the LFS base is `system = true`, which is wha
 | `-f`  | `--find` | Search |
 | `-q`  | `--query` | Package info |
 | `-l`  | `--list` | List installed |
+|       | `--root DIR` | Work on the system in DIR instead of `/` |
 | `-o`  | `--owns` | Which package owns a file |
 | `-y`  | `--refresh` | Refresh the repo index |
 | `-C`  | `--clean` | Clean the cache |
@@ -78,3 +79,23 @@ Unpacking is fast either way, and each level gives byte-identical packages on an
 4 frames a second, 1 while packing: measured with `bench.sh`, it adds no time.
 
 `./bench.sh [MB] [--repo]` packs a throwaway package with and without the map and prints both times.
+
+## Installing: `pwpm -i bat-0.25.0-1-x86_64.pkg.tar.zst`
+
+Nothing on the system changes until every check has passed:
+
+1. Unpack into `/var/lib/pwpm/staging/`, never following a symlink or leaving that folder.
+2. The same checks as `-b`, and every file's sha256 against `files.tsv`.
+3. Conflicts: a file may not belong to another package; files no package owns
+   (like LFS's temporary tools) are replaced only with `--overwrite`.
+
+Then each file is moved into place with `rename()`, which swaps it in one step: a running
+program, even the C library, keeps its old copy. Files the old version had and the new one
+doesn't are removed. The package is recorded in `/var/lib/pwpm/local/<name>/` (`pkg.def` and
+`files.tsv`, plain text).
+
+`[install]` in pkg.def:
+
+- `config = ["etc/foo.conf"]`: shipped as `usr/share/factory/etc/foo.conf`, copied to `/etc`
+  on install. If you've edited `/etc/foo.conf`, it's kept and the package's version is saved as `.new`.
+- `setuid = ["usr/bin/passwd"]`: the only files allowed to be setuid/setgid.
