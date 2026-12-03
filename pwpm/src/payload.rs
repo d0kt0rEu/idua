@@ -1,11 +1,16 @@
 //! The payload: everything under usr/ in the package folder.
 //! Walks it, checks every entry, and builds the file list (files.tsv).
 
+use crate::ui::{self, Phase, Ui, Work};
 use sha2::{Digest, Sha256};
 use std::fs;
 use std::io::{self, Read};
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Component, Path, PathBuf};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
+use std::sync::Mutex;
+use std::thread;
+use std::time::Duration;
 
 /// One line of files.tsv.
 pub struct Entry {
@@ -27,7 +32,7 @@ impl Entry {
 }
 
 /// Walk root/usr and return every entry, sorted by path.
-pub fn scan(root: &Path) -> Result<Vec<Entry>, String> {
+pub fn scan(root: &Path, ui: &mut Ui) -> Result<Vec<Entry>, String> {
     // Only .pwpm/ and usr/ may sit at the top of a package.
     for item in fs::read_dir(root).map_err(|e| e.to_string())? {
         let name = item.map_err(|e| e.to_string())?.file_name();
@@ -42,21 +47,27 @@ pub fn scan(root: &Path) -> Result<Vec<Entry>, String> {
     }
 
     let mut entries = Vec::new();
-    walk(root, &usr, &mut entries)?;
+    let mut bytes = 0;
+    walk(root, &usr, &mut entries, &mut bytes, ui)?;
     entries.sort_by(|a, b| a.path.cmp(&b.path));
     Ok(entries)
 }
 
 /// Visit `dir` and everything below it. Calls itself for each subfolder.
-fn walk(root: &Path, dir: &Path, out: &mut Vec<Entry>) -> Result<(), String> {
+/// `bytes` keeps a running total of file sizes, for the progress line.
+/// This only looks at metadata, so it's quick even for big packages.
+fn walk(root: &Path, dir: &Path, out: &mut Vec<Entry>, bytes: &mut u64, ui: &mut Ui) -> Result<(), String> {
     out.push(entry_for(root, dir)?);
     for item in fs::read_dir(dir).map_err(|e| e.to_string())? {
         let path = item.map_err(|e| e.to_string())?.path();
         let meta = path.symlink_metadata().map_err(|e| e.to_string())?;
         if meta.is_dir() {
-            walk(root, &path, out)?;
+            walk(root, &path, out, bytes, ui)?;
         } else {
-            out.push(entry_for(root, &path)?);
+            let entry = entry_for(root, &path)?;
+            *bytes += entry.size;
+            out.push(entry);
+            ui.spin("scanning payload", &format!("{} entries · {}", out.len(), ui::size(*bytes)));
         }
     }
     Ok(())
@@ -85,8 +96,8 @@ fn entry_for(root: &Path, path: &Path) -> Result<Entry, String> {
     if kind.is_dir() {
         Ok(Entry { path: rel_str.to_string(), kind: 'd', mode, size: 0, sum: String::new() })
     } else if kind.is_file() {
-        let sum = sha256_file(path).map_err(|e| format!("can't read {rel_str}: {e}"))?;
-        Ok(Entry { path: rel_str.to_string(), kind: 'f', mode, size: meta.len(), sum })
+        // The sha256 is filled in later by hash_all, so the map knows the total first.
+        Ok(Entry { path: rel_str.to_string(), kind: 'f', mode, size: meta.len(), sum: String::new() })
     } else if kind.is_symlink() {
         let target = fs::read_link(path).map_err(|e| e.to_string())?;
         check_link(rel, &target)?;
@@ -129,8 +140,79 @@ fn check_link(link: &Path, target: &Path) -> Result<(), String> {
     }
 }
 
-/// sha256 of a file, as 64 hex characters. Reads it in chunks, so big files are fine.
-fn sha256_file(path: &Path) -> io::Result<String> {
+/// Fill in the sha256 of every file, several files at once (one thread per
+/// CPU core). The threads only count bytes; this thread draws the map from
+/// those counts every 20 ms until every file is done.
+pub fn hash_all(root: &Path, entries: &mut [Entry], ui: &mut Ui, work: &mut Work) -> Result<(), String> {
+    // Which entries need hashing (files only), in files.tsv order.
+    let jobs: Vec<usize> = (0..entries.len()).filter(|&i| entries[i].kind == 'f').collect();
+    let threads = thread::available_parallelism().map(|n| n.get()).unwrap_or(1).min(jobs.len().max(1));
+    work.jobs = threads;
+
+    // Shared between threads. Atomics can be updated from many threads at
+    // once without a lock; the Mutexes hold the results and the error.
+    let next = AtomicUsize::new(0); // the next job to hand out
+    let finished = AtomicUsize::new(0);
+    let progress: Vec<AtomicU64> = entries.iter().map(|_| AtomicU64::new(0)).collect();
+    let sums: Mutex<Vec<(usize, String)>> = Mutex::new(Vec::new());
+    let failed: Mutex<Option<String>> = Mutex::new(None);
+    let latest: Mutex<String> = Mutex::new(String::new()); // newest file started, for the header
+    let stop = AtomicBool::new(false);
+    let entries_ro: &[Entry] = entries;
+
+    thread::scope(|s| {
+        for _ in 0..threads {
+            s.spawn(|| loop {
+                let k = next.fetch_add(1, Ordering::Relaxed);
+                if k >= jobs.len() || stop.load(Ordering::Relaxed) {
+                    break;
+                }
+                let e = &entries_ro[jobs[k]];
+                *latest.lock().unwrap() = e.path.clone();
+                let mut read = 0;
+                let result = sha256_file(&root.join(&e.path), |n| {
+                    read += n;
+                    progress[jobs[k]].store(read, Ordering::Relaxed);
+                });
+                match result {
+                    Ok(_) if read != e.size => {
+                        *failed.lock().unwrap() = Some(format!("{} changed size while pwpm was reading it", e.path));
+                        stop.store(true, Ordering::Relaxed);
+                    }
+                    Ok(sum) => sums.lock().unwrap().push((jobs[k], sum)),
+                    Err(err) => {
+                        *failed.lock().unwrap() = Some(format!("can't read {}: {err}", e.path));
+                        stop.store(true, Ordering::Relaxed);
+                    }
+                }
+                finished.fetch_add(1, Ordering::Relaxed);
+            });
+        }
+
+        // This thread: draw while the others work.
+        while finished.load(Ordering::Relaxed) < jobs.len() && !stop.load(Ordering::Relaxed) {
+            for (i, p) in progress.iter().enumerate() {
+                work.hashed[i] = p.load(Ordering::Relaxed);
+            }
+            let item = latest.lock().unwrap().clone();
+            ui.work(Phase::Hashing, &item, work);
+            thread::sleep(Duration::from_millis(20));
+        }
+    });
+
+    if let Some(err) = failed.into_inner().unwrap() {
+        return Err(err);
+    }
+    for (i, sum) in sums.into_inner().unwrap() {
+        entries[i].sum = sum;
+        work.hashed[i] = entries[i].size;
+    }
+    Ok(())
+}
+
+/// sha256 of a file, as 64 hex characters. Reads it in chunks, so big files are
+/// fine, and calls `progress` with the size of each chunk.
+fn sha256_file(path: &Path, mut progress: impl FnMut(u64)) -> io::Result<String> {
     let mut file = fs::File::open(path)?;
     let mut hasher = Sha256::new();
     let mut buf = [0u8; 64 * 1024];
@@ -140,6 +222,7 @@ fn sha256_file(path: &Path) -> io::Result<String> {
             break;
         }
         hasher.update(&buf[..n]);
+        progress(n as u64);
     }
     let digest = hasher.finalize();
     Ok(digest.iter().map(|b| format!("{b:02x}")).collect())

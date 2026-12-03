@@ -3,6 +3,10 @@
 //! owned by root, every timestamp the same. No fakeroot needed.
 
 use crate::payload::Entry;
+use crate::ui::{Phase, Ui, Work};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::thread;
+use std::time::Duration;
 use std::fs;
 use std::io::{self, Read, Write};
 use std::path::Path;
@@ -26,12 +30,34 @@ fn header(kind: EntryType, mode: u32, size: u64) -> Header {
     h
 }
 
+/// zstd compresses in jobs of this size, one job per thread. A fixed size keeps
+/// the output identical on every machine, and small jobs keep the map moving:
+/// with big ones zstd swallows tens of MB, then goes quiet for seconds.
+const JOB_SIZE: u32 = 4 << 20; // 4 MiB
+
 /// Pack .pwpm/ (pkg.def first, then the declared files) and the payload into
 /// `out`. Writes to `out.part` first and renames at the end, so a crash never
 /// leaves a half-written package with the real name.
-pub fn write(root: &Path, meta: &[&str], entries: &[Entry], out: &Path) -> Result<(), String> {
+///
+/// The packing runs on a second thread; this one redraws the map every 20 ms,
+/// so the spinner keeps going even while zstd is busy.
+pub fn write(root: &Path, meta: &[&str], entries: &[Entry], out: &Path, ui: &mut Ui, work: &mut Work) -> Result<(), String> {
     let part = out.with_extension("zst.part");
-    let result = write_inner(root, meta, entries, &part);
+    let packed = AtomicU64::new(0);
+    let current = std::sync::Mutex::new(String::new());
+
+    let result = thread::scope(|s| {
+        let packer = s.spawn(|| write_inner(root, meta, entries, &part, &packed, &current));
+        while !packer.is_finished() {
+            work.packed = packed.load(Ordering::Relaxed);
+            let item = current.lock().unwrap().clone();
+            ui.work(Phase::Packing, &item, work);
+            thread::sleep(Duration::from_millis(20));
+        }
+        packer.join().unwrap_or_else(|_| Err("the packing thread crashed".to_string()))
+    });
+    work.packed = work.total;
+
     if let Err(e) = result {
         let _ = fs::remove_file(&part); // clean up; ignore if it's not there
         return Err(e);
@@ -39,10 +65,37 @@ pub fn write(root: &Path, meta: &[&str], entries: &[Entry], out: &Path) -> Resul
     fs::rename(&part, out).map_err(|e| format!("can't rename to {}: {e}", out.display()))
 }
 
-fn write_inner(root: &Path, meta: &[&str], entries: &[Entry], part: &Path) -> Result<(), String> {
+/// A reader that counts the bytes passing through it. tar reads each file
+/// through one of these; the drawing thread reads the count.
+struct Counting<'a, R> {
+    inner: R,
+    packed: &'a AtomicU64,
+}
+
+impl<R: Read> Read for Counting<'_, R> {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        let n = self.inner.read(buf)?;
+        self.packed.fetch_add(n as u64, Ordering::Relaxed);
+        Ok(n)
+    }
+}
+
+fn write_inner(
+    root: &Path,
+    meta: &[&str],
+    entries: &[Entry],
+    part: &Path,
+    packed: &AtomicU64,
+    current: &std::sync::Mutex<String>,
+) -> Result<(), String> {
     let file = fs::File::create(part).map_err(|e| format!("can't create {}: {e}", part.display()))?;
     // zstd level 19: slow to pack, small to download, still fast to unpack
-    let zst = zstd::Encoder::new(file, 19).map_err(|e| e.to_string())?;
+    let mut zst = zstd::Encoder::new(file, 19).map_err(|e| e.to_string())?;
+    // Compress on every core. zstd's multithreaded output doesn't depend on
+    // how many threads there are, so packages stay byte-identical across machines.
+    let threads = std::thread::available_parallelism().map(|n| n.get() as u32).unwrap_or(1);
+    zst.multithread(threads).map_err(|e| e.to_string())?;
+    zst.set_parameter(zstd::stream::raw::CParameter::JobSize(JOB_SIZE)).map_err(|e| e.to_string())?;
     let mut tar = tar::Builder::new(zst);
     let err = |e: io::Error| e.to_string();
 
@@ -55,7 +108,7 @@ fn write_inner(root: &Path, meta: &[&str], entries: &[Entry], part: &Path) -> Re
         tar.append_data(&mut h, format!(".pwpm/{name}"), &data[..]).map_err(err)?;
     }
 
-    // 2. The payload, in files.tsv order
+    // 2. The payload, in files.tsv order. `work.packed` counts file bytes.
     for e in entries {
         match e.kind {
             'd' => {
@@ -65,8 +118,10 @@ fn write_inner(root: &Path, meta: &[&str], entries: &[Entry], part: &Path) -> Re
             'f' => {
                 let f = fs::File::open(root.join(&e.path)).map_err(err)?;
                 let mut h = header(EntryType::Regular, e.mode, e.size);
+                *current.lock().unwrap() = e.path.clone();
                 // take(): never read more than the size we wrote in the header
-                tar.append_data(&mut h, &e.path, f.take(e.size)).map_err(err)?;
+                let reader = Counting { inner: f.take(e.size), packed };
+                tar.append_data(&mut h, &e.path, reader).map_err(err)?;
             }
             'l' => {
                 let mut h = header(EntryType::Symlink, 0o777, 0);
