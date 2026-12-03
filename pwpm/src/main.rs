@@ -1,3 +1,5 @@
+mod payload;
+
 use serde::Deserialize;
 use std::{env, fs, path::Path, process};
 #[derive(Debug, Deserialize)]
@@ -107,6 +109,34 @@ fn check_meta_dir(meta_dir: &Path, def: &PkgDef) -> Result<(), String> {
     Ok(())
 }
 
+/// Write the file list, or, if it's already there, check it still matches.
+fn write_or_verify(list_path: &Path, tsv: &str) -> Result<String, String> {
+    if !list_path.exists() {
+        fs::write(list_path, tsv).map_err(|e| format!("can't write {}: {e}", list_path.display()))?;
+        return Ok(format!("wrote {}", list_path.display()));
+    }
+    let old = fs::read_to_string(list_path).map_err(|e| e.to_string())?;
+    if old == tsv {
+        return Ok(format!("{} matches the payload", list_path.display()));
+    }
+    // Show the first line that differs, so it's clear what changed.
+    let mut old_lines = old.lines();
+    let mut new_lines = tsv.lines();
+    loop {
+        match (old_lines.next(), new_lines.next()) {
+            (Some(a), Some(b)) if a == b => continue,
+            (a, b) => {
+                return Err(format!(
+                    "{} doesn't match the payload\n  list says: {}\n  folder has: {}\n(delete it to regenerate)",
+                    list_path.display(),
+                    a.unwrap_or("(nothing)"),
+                    b.unwrap_or("(nothing)")
+                ))
+            }
+        }
+    }
+}
+
 fn main() {
     // pwpm -b <dir>/.pwpm/pkg.def
     let args: Vec<String> = env::args().collect();
@@ -156,5 +186,28 @@ fn main() {
         process::exit(1);
     }
 
-    println!("ok: {} {}-{} passes all checks", def.package.name, def.package.version, def.package.release);
+    // The package root is the folder that holds .pwpm/
+    let root = match meta_dir.parent() {
+        Some(p) if !p.as_os_str().is_empty() => p,
+        _ => Path::new("."),
+    };
+    let entries = match payload::scan(root) {
+        Ok(e) => e,
+        Err(e) => {
+            eprintln!("error: {e}");
+            process::exit(1);
+        }
+    };
+    let tsv: String = entries.iter().map(|e| e.to_tsv() + "\n").collect();
+
+    match write_or_verify(&meta_dir.join(&def.meta.files), &tsv) {
+        Ok(msg) => println!("{msg}"),
+        Err(e) => {
+            eprintln!("error: {e}");
+            process::exit(1);
+        }
+    }
+
+    println!("ok: {} {}-{} passes all checks ({} entries)",
+             def.package.name, def.package.version, def.package.release, entries.len());
 }
