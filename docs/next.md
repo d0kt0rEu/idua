@@ -66,10 +66,13 @@ sudo idua-kernel install 7.1.8-idua   # rewrites Idua's Limine entries itself; r
 sudo pwpm -i neovim && nvim
 ```
 
-**6. The installer, in a VM** (never `/dev/nvme*` for this). On Arch: `sudo pacman -S --needed edk2-ovmf`,
-then a 20 GB virtual disk with an EFI and an ext4 partition, `idua-install.sh /mnt --user you --no-nvram`
-(**--no-nvram**: it must not touch this PC's firmware menu), and boot the disk in QEMU with OVMF.
-I'll write the exact commands (and a `qemu-idua.sh --disk` mode) when we get there.
+**6. The installer, for real, in a VM**: a 20 GB virtual disk (EFI + ext4), `idua-install.sh` onto it
+with `--no-nvram` (this PC's firmware menu stays untouched), then the disk boots in QEMU with UEFI (OVMF):
+```bash
+sudo pacman -S --needed qemu-desktop edk2-ovmf dosfstools
+sudo ~/idua/scripts/vm-install-test.sh          # install, then boot it in a window
+sudo ~/idua/scripts/vm-install-test.sh --boot   # boot it again later
+```
 
 Then commit:
 ```bash
