@@ -44,11 +44,16 @@ else
 fi
 
 # The scripts that run inside the chroot.
-for s in "$here"/ch7.sh "$here"/ch8.sh "$here"/ch9.sh; do
+for s in "$here"/ch7.sh "$here"/ch8.sh "$here"/ch9.sh "$here"/ch10.sh; do
     if [ -e "$s" ]; then
         install -m 755 "$s" "$LFS/sources/"
     fi
 done
+# The kernel config fragments, for ch10.sh.
+if [ -d "$here/../kernel" ]; then
+    install -d "$LFS/sources/idua-kernel"
+    install -m 644 "$here"/../kernel/*.config "$LFS/sources/idua-kernel/"
+fi
 
 # pwpm itself, so it's there for chapter 8. It's your latest build from
 # ~/idua/pwpm (cargo build --release); it only needs the chroot's glibc.
