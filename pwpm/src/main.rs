@@ -2,6 +2,7 @@
 //! For now: pwpm -b <dir>/.pwpm/pkg.def [--progress map|bars|classic]
 
 mod archive;
+mod map;
 mod payload;
 mod pkgdef;
 mod ui;
@@ -13,7 +14,23 @@ use ui::{Style, Ui, Work};
 
 const USAGE: &str = "usage: pwpm -b <dir>/.pwpm/pkg.def [--progress map|bars|classic]";
 
+/// How many threads to work with: all cores but one, at most 8. The spare core
+/// keeps the desktop responsive, and the cap keeps zstd's memory use in check
+/// (level 19 needs roughly 80 MB per thread).
+pub fn workers() -> usize {
+    let cores = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1);
+    cores.saturating_sub(1).clamp(1, 8)
+}
+
 fn main() {
+    // Run at low priority (nice 10), like a background job. Threads started
+    // later, including zstd's, inherit it, so the rest of the system stays
+    // smooth while pwpm uses the CPU. `unsafe` because it calls the C library
+    // directly; this call can't break memory, and if it fails we just carry on.
+    unsafe {
+        libc::setpriority(libc::PRIO_PROCESS, 0, 10);
+    }
+
     let args: Vec<String> = env::args().skip(1).collect();
     let (path, style) = match parse_args(&args) {
         Some(x) => x,
@@ -71,7 +88,7 @@ fn build(path: &Path, ui: &mut Ui) -> Result<(), String> {
     ui.done(&format!("found {} entries", entries.len()), &ui::size(total));
 
     // 3. Hash every file. From here on the map shows the package's bytes.
-    let mut work = Work::new(entries.iter().map(|e| e.size).collect());
+    let mut work = Work::new(entries.iter().map(|e| e.size).collect(), &def.package.name);
     ui.begin();
     payload::hash_all(root, &mut entries, ui, &mut work)?;
 

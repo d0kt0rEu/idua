@@ -39,7 +39,7 @@ const JOB_SIZE: u32 = 4 << 20; // 4 MiB
 /// `out`. Writes to `out.part` first and renames at the end, so a crash never
 /// leaves a half-written package with the real name.
 ///
-/// The packing runs on a second thread; this one redraws the map every 20 ms,
+/// The packing runs on a second thread; this one redraws the map every 40 ms,
 /// so the spinner keeps going even while zstd is busy.
 pub fn write(root: &Path, meta: &[&str], entries: &[Entry], out: &Path, ui: &mut Ui, work: &mut Work) -> Result<(), String> {
     let part = out.with_extension("zst.part");
@@ -52,7 +52,7 @@ pub fn write(root: &Path, meta: &[&str], entries: &[Entry], out: &Path, ui: &mut
             work.packed = packed.load(Ordering::Relaxed);
             let item = current.lock().unwrap().clone();
             ui.work(Phase::Packing, &item, work);
-            thread::sleep(Duration::from_millis(20));
+            thread::sleep(Duration::from_millis(40));
         }
         packer.join().unwrap_or_else(|_| Err("the packing thread crashed".to_string()))
     });
@@ -91,9 +91,9 @@ fn write_inner(
     let file = fs::File::create(part).map_err(|e| format!("can't create {}: {e}", part.display()))?;
     // zstd level 19: slow to pack, small to download, still fast to unpack
     let mut zst = zstd::Encoder::new(file, 19).map_err(|e| e.to_string())?;
-    // Compress on every core. zstd's multithreaded output doesn't depend on
+    // Compress on several cores. zstd's multithreaded output doesn't depend on
     // how many threads there are, so packages stay byte-identical across machines.
-    let threads = std::thread::available_parallelism().map(|n| n.get() as u32).unwrap_or(1);
+    let threads = crate::workers() as u32;
     zst.multithread(threads).map_err(|e| e.to_string())?;
     zst.set_parameter(zstd::stream::raw::CParameter::JobSize(JOB_SIZE)).map_err(|e| e.to_string())?;
     let mut tar = tar::Builder::new(zst);

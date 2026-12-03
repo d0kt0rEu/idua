@@ -140,13 +140,12 @@ fn check_link(link: &Path, target: &Path) -> Result<(), String> {
     }
 }
 
-/// Fill in the sha256 of every file, several files at once (one thread per
-/// CPU core). The threads only count bytes; this thread draws the map from
-/// those counts every 20 ms until every file is done.
+/// Fill in the sha256 of every file, several files at once (see `workers`). The threads only count bytes; this thread draws the map from
+/// those counts every 40 ms until every file is done.
 pub fn hash_all(root: &Path, entries: &mut [Entry], ui: &mut Ui, work: &mut Work) -> Result<(), String> {
     // Which entries need hashing (files only), in files.tsv order.
     let jobs: Vec<usize> = (0..entries.len()).filter(|&i| entries[i].kind == 'f').collect();
-    let threads = thread::available_parallelism().map(|n| n.get()).unwrap_or(1).min(jobs.len().max(1));
+    let threads = crate::workers().min(jobs.len().max(1));
     work.jobs = threads;
 
     // Shared between threads. Atomics can be updated from many threads at
@@ -196,7 +195,7 @@ pub fn hash_all(root: &Path, entries: &mut [Entry], ui: &mut Ui, work: &mut Work
             }
             let item = latest.lock().unwrap().clone();
             ui.work(Phase::Hashing, &item, work);
-            thread::sleep(Duration::from_millis(20));
+            thread::sleep(Duration::from_millis(40));
         }
     });
 

@@ -13,16 +13,13 @@
 //! - Truecolor when the terminal says it supports it, 256 colours otherwise.
 //! - Not a terminal (piped, CI log)? No animation and no colour: just ✓ lines.
 
+use crate::map::{self, Cell, Layout, MAP_W};
 use std::io::{self, IsTerminal, Write};
 use std::time::{Duration, Instant};
 
 const SPIN: [char; 10] = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
 const FRAME: Duration = Duration::from_millis(80);
 const BAR: usize = 24;
-const MAP_W: usize = 40; // squares per row
-const MAP_MAX: u64 = 160; // at most this many squares (4 rows = 2 terminal lines)
-/// Square sizes to pick from, in MiB: the smallest that keeps the map under MAP_MAX.
-const UNITS: [f64; 14] = [0.05, 0.1, 0.25, 0.5, 1.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0];
 
 /// The palette from the pwpm mockup: (truecolor RGB, nearest 256-colour index).
 #[derive(Clone, Copy, PartialEq)]
@@ -32,10 +29,12 @@ pub enum Color {
     Err,     // red          #FDA1A0  ✗
     Dim,     // grey         #ABA6B3  details
     Track,   // violet       #3A3348  empty part of a bar
-    Free,    // violet-black #221B2E  square not reached yet
-    Reading, // white        #E7E7E7  square being hashed
-    Hashed,  // blue         #7C93C9  square hashed
-    Writing, // light amber  #FFD27A  square being packed
+    Free,    // violet-black #221B2E  free square
+    System,  // grey-violet  #3E3650  square in use by something else
+    Reading, // white        #E7E7E7  slice being hashed
+    Hashed,  // blue         #7C93C9  slice hashed
+    Moving,  // yellow       #F7E062  slice leaving its spot
+    Writing, // light amber  #FFD27A  slice landing in the run
 }
 
 impl Color {
@@ -47,9 +46,23 @@ impl Color {
             Color::Dim => (0xAB, 0xA6, 0xB3, 248),
             Color::Track => (0x3A, 0x33, 0x48, 237),
             Color::Free => (0x22, 0x1B, 0x2E, 235),
+            Color::System => (0x3E, 0x36, 0x50, 238),
             Color::Reading => (0xE7, 0xE7, 0xE7, 254),
             Color::Hashed => (0x7C, 0x93, 0xC9, 110),
+            Color::Moving => (0xF7, 0xE0, 0x62, 221),
             Color::Writing => (0xFF, 0xD2, 0x7A, 222),
+        }
+    }
+
+    fn of(cell: Cell) -> Color {
+        match cell {
+            Cell::Free => Color::Free,
+            Cell::System => Color::System,
+            Cell::Reading => Color::Reading,
+            Cell::Hashed => Color::Hashed,
+            Cell::Moving => Color::Moving,
+            Cell::Writing => Color::Writing,
+            Cell::New => Color::Accent,
         }
     }
 }
@@ -88,10 +101,12 @@ pub struct Work {
     pub hashed: Vec<u64>, // bytes hashed so far, per entry
     pub packed: u64,      // bytes packed so far, all entries together
     pub jobs: usize,      // how many hashing threads are running
+    pub layout: Layout,   // the map's picture, fixed for this package
 }
 
 impl Work {
-    pub fn new(sizes: Vec<u64>) -> Work {
+    /// `name` picks the map's picture, so each package always looks the same.
+    pub fn new(sizes: Vec<u64>, name: &str) -> Work {
         let mut starts = Vec::with_capacity(sizes.len());
         let mut total = 0;
         for s in &sizes {
@@ -99,7 +114,8 @@ impl Work {
             total += s;
         }
         let hashed = vec![0; sizes.len()];
-        Work { total, starts, sizes, hashed, packed: 0, jobs: 1 }
+        let layout = Layout::new(total, map::seed(name));
+        Work { total, starts, sizes, hashed, packed: 0, jobs: 1, layout }
     }
 
     pub fn hashed_total(&self) -> u64 {
@@ -108,7 +124,7 @@ impl Work {
 
     /// How many bytes between a and b are hashed. A file is hashed from its
     /// start, so file i's hashed bytes are starts[i] .. starts[i] + hashed[i].
-    fn hashed_in(&self, a: u64, b: u64) -> u64 {
+    pub fn hashed_in(&self, a: u64, b: u64) -> u64 {
         // partition_point: binary search for the first entry that ends after a
         let first = self.starts.partition_point(|&s| s < a).saturating_sub(1);
         let mut sum = 0;
@@ -132,9 +148,11 @@ pub struct Ui {
     truecolor: bool, // 24-bit colour, or fall back to 256
     width: usize,    // terminal columns
     style: Style,
+    halves: bool, // two squares per text cell with ▀, as in the mockup
     started: Instant,
     last_draw: Option<Instant>,
-    drawn: usize, // how many lines the live block takes right now
+    drawn: usize,       // how many lines the live block takes right now
+    shown: Vec<String>, // what those lines say, to redraw only what changed
 }
 
 impl Ui {
@@ -144,7 +162,10 @@ impl Ui {
         let width = terminal_size::terminal_size().map(|(w, _)| w.0 as usize).unwrap_or(80);
         // The map needs about 44 columns; narrower terminals get bars.
         let style = if style == Style::Map && width < MAP_W + 4 { Style::Bars } else { style };
-        Ui { live, truecolor, width, style, started: Instant::now(), last_draw: None, drawn: 0 }
+        // JetBrains' terminal draws ▀ from the font, with gaps around it.
+        // There, each square gets a whole cell instead.
+        let halves = !std::env::var("TERMINAL_EMULATOR").is_ok_and(|t| t.contains("JetBrains"));
+        Ui { live, truecolor, width, style, halves, started: Instant::now(), last_draw: None, drawn: 0, shown: Vec::new() }
     }
 
     // ---------- colour ----------
@@ -155,6 +176,14 @@ impl Ui {
             return text.to_string();
         }
         format!("{}{text}\x1b[0m", self.fg(color))
+    }
+
+    /// Like paint, but bold.
+    fn bold(&self, color: Color, text: &str) -> String {
+        if !self.live {
+            return text.to_string();
+        }
+        format!("\x1b[1m{}{text}\x1b[0m", self.fg(color))
     }
 
     fn fg(&self, c: Color) -> String {
@@ -230,58 +259,82 @@ impl Ui {
 
     // ---------- the map ----------
 
-    /// Header, grid, legend and scale, as in the mockup:
-    ///   ⠹ hashing · usr/lib/libfoo.so        47%
-    ///   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
-    ///   █ hashing  █ hashed  █ waiting
+    /// Header, grid, legend and scale, laid out as in the mockup:
+    ///   ⠹ hashing · usr/lib/libfoo.so  8 jobs   47%
+    ///   (the grid)
+    ///   █ system  █ hashed  █ packed  █ free
     ///   1 square = 5 MiB · 38 squares
     fn map_block(&self, verb: &str, item: &str, done: u64, w: &Work) -> Vec<String> {
-        let pct = pct(done, w.total);
-        let left = fit(&format!("{verb} · {item}"), MAP_W - 7);
-        let pad = " ".repeat(MAP_W - 6 - left.chars().count());
-        let (verb_part, item_part) = left.split_at(left.find(" · ").unwrap_or(left.len()));
+        // Header: the item is cut so "verb · item" fits in 33 columns, then
+        // padded to 34, then the percentage in 4: 40 wide, like the grid.
+        let jobs = if verb == "hashing" && w.jobs > 1 { format!("  {} jobs", w.jobs) } else { String::new() };
+        let item = fit(&format!("{item}{jobs}"), 33 - verb.chars().count() - 3);
+        let left = verb.chars().count() + 3 + item.chars().count();
         let mut lines = vec![format!(
-            "{} {}{item_part}{pad}{}",
+            "{} {}{}{}{}",
             self.spinner(),
-            self.paint(Color::Accent, verb_part),
-            self.paint(Color::Dim, &format!("{pct:>4}"))
+            self.bold(Color::Accent, verb),
+            format_args!(" · {item}"),
+            " ".repeat(34usize.saturating_sub(left).max(1)),
+            self.paint(Color::Dim, &format!("{:>4}", pct(done, w.total)))
         )];
         lines.extend(self.grid(w));
-        // The legend lists only the colours this step can show, like the mockup.
         let key = |c: Color, t: &str| format!("{} {t}  ", self.paint(c, "█"));
-        lines.push(if verb == "hashing" {
-            format!("{}{}{}", key(Color::Reading, "hashing"), key(Color::Hashed, "hashed"), key(Color::Free, "waiting"))
-        } else {
-            format!("{}{}{}", key(Color::Hashed, "hashed"), key(Color::Writing, "packing"), key(Color::Accent, "packed"))
-        });
-        let (unit, n) = map_scale(w.total);
-        let jobs = if w.jobs > 1 && verb == "hashing" { format!(" · {} jobs", w.jobs) } else { String::new() };
-        lines.push(self.paint(Color::Dim, &format!("1 square = {} MiB · {n} squares{jobs}", unit_str(unit))));
+        lines.push(format!(
+            "{}{}{}{}",
+            key(Color::System, "system"),
+            key(Color::Hashed, "hashed"),
+            key(Color::Accent, "packed"),
+            key(Color::Free, "free")
+        ));
+        let l = &w.layout;
+        lines.push(self.paint(
+            Color::Dim,
+            &format!("1 square = {} MiB · {} squares", unit_str(l.unit), l.squares),
+        ));
         lines
     }
 
-    /// The squares. Each terminal cell holds two squares, one above the other:
-    /// '▀' painted with the top square as text colour and the bottom one as background.
+    /// The grid. Normally two rows of squares share one line of text: '▀' with
+    /// the top square as its colour and the bottom one as the background, as
+    /// in the mockup. In JetBrains' terminal each square is a whole cell.
+    /// Colour codes are only sent when a colour changes, to keep frames small.
     fn grid(&self, w: &Work) -> Vec<String> {
-        let (unit, n) = map_scale(w.total);
-        let unit_bytes = (unit * 1024.0 * 1024.0) as u64;
-        let states: Vec<Color> = (0..n).map(|i| square(i * unit_bytes, (i + 1) * unit_bytes, w)).collect();
-        let cols = (n as usize).min(MAP_W);
-        let rows: Vec<&[Color]> = states.chunks(cols).collect();
+        let cells = w.layout.cells(w);
+        let rows: Vec<&[Cell]> = cells.chunks(MAP_W).collect();
         let mut out = Vec::new();
-        for pair in rows.chunks(2) {
-            let mut line = String::new();
-            for c in 0..cols {
-                let top = pair[0].get(c);
-                let bottom = pair.get(1).and_then(|r| r.get(c));
-                match (top, bottom) {
-                    (Some(t), Some(b)) => line.push_str(&format!("{}{}▀", self.fg(*t), self.bg(*b))),
-                    (Some(t), None) => line.push_str(&format!("\x1b[0m{}▀", self.fg(*t))),
-                    _ => line.push(' '),
+        if self.halves {
+            for pair in rows.chunks(2) {
+                let mut line = String::new();
+                let mut last = None;
+                // zip walks the top row and the bottom row side by side
+                for (&t, &b) in pair[0].iter().zip(pair[1]) {
+                    let (top, bottom) = (Color::of(t), Color::of(b));
+                    if last != Some((top, bottom)) {
+                        line.push_str(&self.fg(top));
+                        line.push_str(&self.bg(bottom));
+                        last = Some((top, bottom));
+                    }
+                    line.push('▀');
                 }
+                line.push_str("\x1b[0m");
+                out.push(line);
             }
-            line.push_str("\x1b[0m");
-            out.push(line);
+        } else {
+            for row in rows {
+                let mut line = String::new();
+                let mut last = None;
+                for &cell in row {
+                    let c = Color::of(cell);
+                    if last != Some(c) {
+                        line.push_str(&self.bg(c));
+                        last = Some(c);
+                    }
+                    line.push(' ');
+                }
+                line.push_str("\x1b[0m");
+                out.push(line);
+            }
         }
         out
     }
@@ -336,60 +389,46 @@ impl Ui {
         self.paint(Color::Accent, &SPIN[frame].to_string())
     }
 
-    /// Draw the live block over the previous one: go up to its first line,
-    /// clear to the end of the screen, print the new lines.
+    /// Draw the live block over the previous one. If it has the same number
+    /// of lines, only the lines that changed are rewritten: usually just the
+    /// spinner and a row or two of squares, so a frame stays small.
     fn frame(&mut self, lines: &[String]) {
-        let mut out = io::stdout();
         let mut s = String::new();
         if self.drawn > 1 {
-            s.push_str(&format!("\x1b[{}A", self.drawn - 1));
+            s.push_str(&format!("\x1b[{}A", self.drawn - 1)); // up to the block's first line
         }
-        s.push_str("\r\x1b[J");
-        s.push_str(&lines.join("\n"));
+        if lines.len() == self.shown.len() {
+            for (i, line) in lines.iter().enumerate() {
+                if i > 0 {
+                    s.push('\n');
+                }
+                if *line != self.shown[i] {
+                    s.push_str("\r\x1b[2K"); // clear this line, then draw it
+                    s.push_str(line);
+                }
+            }
+            // The cursor has to end at the end of the last line, as after a full draw.
+            s.push_str(&format!("\r\x1b[{}C", visible_len(&lines[lines.len() - 1]).max(1)));
+        } else {
+            s.push_str("\r\x1b[J"); // clear everything below, then draw it all
+            s.push_str(&lines.join("\n"));
+        }
+        let mut out = io::stdout();
         let _ = out.write_all(s.as_bytes());
         let _ = out.flush();
         self.drawn = lines.len();
+        self.shown = lines.to_vec();
     }
 
     fn clear(&mut self) {
         if self.live && self.drawn > 0 {
+            self.shown.clear(); // force a full redraw: clears the whole block
             self.frame(&[String::new()]);
             let _ = io::stdout().write_all(b"\r");
             self.drawn = 0;
+            self.shown.clear();
         }
     }
-}
-
-/// What colour a square is, from the bytes it covers (start..end).
-fn square(start: u64, end: u64, w: &Work) -> Color {
-    let end = end.min(w.total);
-    if end <= w.packed {
-        Color::Accent // fully packed
-    } else if start < w.packed || (w.packed > 0 && start == w.packed) {
-        Color::Writing // the packer is inside this square
-    } else {
-        let h = w.hashed_in(start, end);
-        if h >= end - start {
-            Color::Hashed
-        } else if h > 0 {
-            Color::Reading // a hashing thread is inside this square
-        } else {
-            Color::Free
-        }
-    }
-}
-
-/// The smallest square size that keeps the map at or under MAP_MAX squares.
-fn map_scale(total: u64) -> (f64, u64) {
-    let mib = total as f64 / (1024.0 * 1024.0);
-    for unit in UNITS {
-        let n = (mib / unit).ceil().max(1.0) as u64;
-        if n <= MAP_MAX {
-            return (unit, n);
-        }
-    }
-    let unit = UNITS[UNITS.len() - 1];
-    (unit, (mib / unit).ceil() as u64)
 }
 
 fn unit_str(u: f64) -> String {
@@ -400,6 +439,21 @@ fn pct(done: u64, total: u64) -> String {
     // checked_div gives None when total is 0 (nothing to do counts as 100%)
     let p = (done * 100).checked_div(total).unwrap_or(100).min(100);
     format!("{p}%")
+}
+
+/// How many columns a line takes on screen: its characters minus colour codes.
+fn visible_len(line: &str) -> usize {
+    let mut n = 0;
+    let mut in_code = false;
+    for c in line.chars() {
+        match (in_code, c) {
+            (false, '\x1b') => in_code = true,
+            (true, 'm') => in_code = false,
+            (false, _) => n += 1,
+            _ => {}
+        }
+    }
+    n
 }
 
 /// Cut text to `n` characters, ending in … if it was longer.
