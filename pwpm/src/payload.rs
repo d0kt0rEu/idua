@@ -108,17 +108,20 @@ fn entry_for(root: &Path, path: &Path) -> Result<Entry, String> {
     }
 }
 
-/// A symlink must land inside /usr once installed.
-/// Absolute targets must start with /usr/. Relative ones are followed from the
-/// link's folder, step by step, and may never climb out of the package root.
+/// Where a symlink may point once installed: /usr, or the places the system
+/// keeps its config and state (systemd links /usr/lib/environment.d/ to
+/// /etc/environment, and masks units with /dev/null). Never /home, /tmp, /mnt...
+/// The target gives no way to write there: pwpm never follows links.
+const LINK_ROOTS: [&str; 5] = ["usr", "etc", "var", "run", "dev"];
+
+/// Targets are resolved step by step: relative ones from the link's folder,
+/// absolute ones from /. Climbing above / is refused either way.
 fn check_link(link: &Path, target: &Path) -> Result<(), String> {
-    if target.is_absolute() {
-        if target.starts_with("/usr") {
-            return Ok(());
-        }
-        return Err(format!("{} points outside /usr: {}", link.display(), target.display()));
-    }
-    let mut at: PathBuf = link.parent().unwrap_or(Path::new("")).to_path_buf();
+    let mut at = if target.is_absolute() {
+        PathBuf::new()
+    } else {
+        link.parent().unwrap_or(Path::new("")).to_path_buf()
+    };
     for part in target.components() {
         match part {
             Component::ParentDir => {
@@ -130,10 +133,13 @@ fn check_link(link: &Path, target: &Path) -> Result<(), String> {
             _ => {}
         }
     }
-    if at.starts_with("usr") {
-        Ok(())
-    } else {
-        Err(format!("{} points outside /usr: {}", link.display(), target.display()))
+    match at.components().next() {
+        Some(Component::Normal(top)) if LINK_ROOTS.iter().any(|r| top == *r) => Ok(()),
+        _ => Err(format!(
+            "{} points outside /usr, /etc, /var, /run and /dev: {}",
+            link.display(),
+            target.display()
+        )),
     }
 }
 
@@ -239,4 +245,23 @@ fn sha256_file(path: &Path, mut progress: impl FnMut(u64)) -> io::Result<String>
     }
     let digest = hasher.finalize();
     Ok(digest.iter().map(|b| format!("{b:02x}")).collect())
+}
+
+#[cfg(test)]
+mod link_tests {
+    use super::check_link;
+    use std::path::Path;
+    fn ok(l: &str, t: &str) -> bool { check_link(Path::new(l), Path::new(t)).is_ok() }
+    #[test]
+    fn links() {
+        assert!(ok("usr/lib/environment.d/99-environment.conf", "../../../etc/environment"));
+        assert!(ok("usr/lib/systemd/system/x.service", "/dev/null"));
+        assert!(ok("usr/bin/sh", "bash"));
+        assert!(ok("usr/lib/libz.so", "/usr/lib/libz.so.1"));
+        assert!(!ok("usr/bin/x", "/home/me/x"));
+        assert!(!ok("usr/bin/x", "/usr/../home/x"));
+        assert!(!ok("usr/bin/x", "../../../../etc/passwd"));
+        assert!(!ok("usr/bin/x", "../../tmp/x"));
+        assert!(!ok("usr/bin/x", "/"));
+    }
 }

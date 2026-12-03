@@ -78,15 +78,46 @@ pack() {
         echo "dropping lib64/ (the system's own loader links): $(ls "$PKG/lib64")"
         rm -rf "${PKG:?}/lib64"
     fi
+    # Some packages (systemd) ship their own usr/share/factory/etc. A file
+    # there that another package already ships (glibc's nsswitch.conf) stays
+    # with that package and is dropped from this one.
+    local owner
+    while IFS= read -r f; do
+        owner=$(pwpm -o "/${f#"$PKG"/}" 2>/dev/null | sed -n 's/.* is owned by //p') || true
+        if [ -n "$owner" ] && [ "$owner" != "$name" ]; then
+            echo "dropping /${f#"$PKG"/}: $owner already ships it"
+            rm -f "$f"
+        fi
+    done < <(find "$PKG/usr/share/factory" -type f 2>/dev/null)
     # /etc -> usr/share/factory/etc, each file declared as config.
-    local configs=() setuids=()
+    # pwpm ships only plain files there, so symlinks and empty folders in
+    # /etc are noted here and made on the live system after install
+    # (untracked, like the links systemctl makes).
+    local configs=() setuids=() etclinks=() etcdirs=() owners=()
     if [ -d "$PKG/etc" ]; then
+        while IFS= read -r f; do
+            etclinks+=("${f#"$PKG"}"$'\t'"$(readlink "$f")")
+            rm -f "$f"
+        done < <(find "$PKG/etc" -type l | sort)
+        while IFS= read -r f; do
+            etcdirs+=("${f#"$PKG"}"$'\t'"$(stat -c %a "$f")")
+        done < <(find "$PKG/etc" -type d -empty | sort)
+        find "$PKG/etc" -mindepth 1 -depth -type d -empty -delete
         if [ -n "$(find "$PKG/etc" ! -type f ! -type d)" ]; then
             echo "$PKG/etc has something other than files and folders:"; find "$PKG/etc" ! -type f ! -type d
             return 1
         fi
-        mkdir -p "$PKG/usr/share/factory"
-        mv "$PKG/etc" "$PKG/usr/share/factory/etc"
+        mkdir -p "$PKG/usr/share/factory/etc"
+        while IFS= read -r f; do
+            if [ -e "$PKG/usr/share/factory/etc/$f" ]; then
+                echo "both etc/ and usr/share/factory/etc/ have $f"
+                return 1
+            fi
+        done < <(cd "$PKG/etc" && find . -type f | sed 's|^\./||')
+        cp -a "$PKG/etc/." "$PKG/usr/share/factory/etc/"
+        rm -rf "${PKG:?}/etc"
+    fi
+    if [ -d "$PKG/usr/share/factory/etc" ]; then
         while IFS= read -r f; do
             configs+=("\"etc/${f#"$PKG"/usr/share/factory/etc/}\"")
         done < <(find "$PKG/usr/share/factory/etc" -type f | sort)
@@ -101,6 +132,12 @@ pack() {
         [ -e "$d" ] || continue
         [ "$(basename "$d")" = usr ] || { echo "unexpected top-level folder in the package: $d"; return 1; }
     done
+    # pwpm records every file as root:root (for now). Note the files the
+    # build gave another owner or group (dbus's launch helper, util-linux's
+    # wall), and set them again on the live system after install.
+    while IFS= read -r f; do
+        owners+=("$f")
+    done < <(find "$PKG/usr" ! -type l \( ! -uid 0 -o ! -gid 0 \) -printf '%U:%G\t%m\t/%P\n' | sed 's|\t/|\t/usr/|' | sort -t$'\t' -k3)
     # setuid/setgid files the book's build made: declare them.
     while IFS= read -r f; do
         setuids+=("\"${f#"$PKG"/}\"")
@@ -130,6 +167,23 @@ pack() {
 
     (cd "$PKGS" && pwpm -b "$PKG/.pwpm/pkg.def")
     pwpm -i "$PKGS/$name-$ver-1-x86_64.pkg.tar.zst" --overwrite
+    local e path rest
+    for e in "${etcdirs[@]}"; do
+        path=${e%%$'\t'*}
+        [ -d "$path" ] || install -v -d -m "${e#*$'\t'}" "$path"
+    done
+    for e in "${etclinks[@]}"; do
+        path=${e%%$'\t'*}
+        mkdir -p "$(dirname "$path")"
+        [ -e "$path" ] || [ -L "$path" ] || ln -sv "${e#*$'\t'}" "$path"
+    done
+    for e in "${owners[@]}"; do
+        # owner \t mode \t path; chown clears setuid bits, so chmod after it
+        path=${e##*$'\t'}
+        rest=${e%$'\t'*}
+        chown -v "${rest%%$'\t'*}" "$path"
+        chmod -v "${rest#*$'\t'}" "$path"
+    done
     ldconfig
     for f in "${infos[@]}"; do
         install-info "$f" /usr/share/info/dir || true
@@ -1035,6 +1089,290 @@ b_meson() {
     pack meson 1.12.0
 }
 
+
+# ================= batch 4: 8.60–8.82 (no GRUB: Idua boots with Limine) =================
+
+b_kmod() {
+    mkdir -p build
+    cd       build
+    meson setup --prefix=/usr ..    \
+                --buildtype=release \
+                -D manpages=false
+    ninja
+    DESTDIR=$PKG ninja install
+    pack kmod 34.2
+}
+
+b_coreutils() {
+    patch -Np1 -i ../coreutils-9.11-i18n-1.patch
+    autoreconf -fv
+    automake -af
+    FORCE_UNSAFE_CONFIGURE=1 ./configure \
+                --prefix=/usr
+    make
+    make DESTDIR=$PKG install
+    mkdir -p $PKG/usr/sbin $PKG/usr/share/man/man8
+    mv -v $PKG/usr/bin/chroot $PKG/usr/sbin
+    mv -v $PKG/usr/share/man/man1/chroot.1 $PKG/usr/share/man/man8/chroot.8
+    sed -i 's/"1"/"8"/' $PKG/usr/share/man/man8/chroot.8
+    pack coreutils 9.11
+}
+
+b_diffutils() {
+    ./configure --prefix=/usr
+    make
+    make DESTDIR=$PKG install
+    pack diffutils 3.12
+}
+
+b_findutils() {
+    ./configure --prefix=/usr --localstatedir=/var/lib/locate
+    make
+    make DESTDIR=$PKG install
+    pack findutils 4.11.0
+}
+
+b_groff() {
+    # Paper size: A4 (the book: letter in the US, A4 elsewhere).
+    PAGE=A4 ./configure --prefix=/usr
+    make -j1
+    make DESTDIR=$PKG install
+    pack groff 1.24.1
+}
+
+b_gzip() {
+    ./configure --prefix=/usr
+    make
+    make DESTDIR=$PKG install
+    pack gzip 1.14
+}
+
+b_iproute2() {
+    sed -i /ARPD/d Makefile
+    rm -fv man/man8/arpd.8
+    make NETNS_RUN_DIR=/run/netns
+    make DESTDIR=$PKG SBINDIR=/usr/sbin install
+    install -vDm644 COPYING README* -t $PKG/usr/share/doc/iproute2-7.1.0
+    pack iproute2 7.1.0
+}
+
+b_kbd() {
+    patch -Np1 -i ../kbd-2.10.0-backspace-1.patch
+    sed -i '/RESIZECONS_PROGS=/s/yes/no/' configure
+    sed -i 's/resizecons.8 //' docs/man/man8/Makefile.in
+    ./configure --prefix=/usr --disable-vlock
+    make
+    make DESTDIR=$PKG install
+    mkdir -p $PKG/usr/share/doc
+    cp -R -v docs/doc -T $PKG/usr/share/doc/kbd-2.10.0
+    pack kbd 2.10.0
+}
+
+b_libpipeline() {
+    ./configure --prefix=/usr
+    make
+    make DESTDIR=$PKG install
+    pack libpipeline 1.5.8
+}
+
+b_make() {
+    ./configure --prefix=/usr
+    make
+    make DESTDIR=$PKG install
+    pack make 4.4.1
+}
+
+b_patch() {
+    ./configure --prefix=/usr
+    make
+    make DESTDIR=$PKG install
+    pack patch 2.8
+}
+
+b_tar() {
+    patch -Np1 -i ../tar-1.35-acl_fix-1.patch
+    FORCE_UNSAFE_CONFIGURE=1  \
+    ./configure --prefix=/usr
+    make
+    make DESTDIR=$PKG install
+    make DESTDIR=$PKG -C doc install-html docdir=/usr/share/doc/tar-1.35
+    pack tar 1.35
+}
+
+b_texinfo() {
+    ./configure --prefix=/usr
+    make
+    make DESTDIR=$PKG install
+    make DESTDIR=$PKG TEXMF=/usr/share/texmf install-tex
+    pack texinfo 7.3
+    # The book's optional rebuild of the info index, now with the new
+    # install-info. The index belongs to no package, so this is safe.
+    pushd /usr/share/info
+      rm -v dir
+      for f in *
+        do install-info $f dir 2>/dev/null || true   # (|| true: set -e)
+      done
+    popd
+}
+
+b_vim() {
+    echo '#define SYS_VIMRC_FILE "/etc/vimrc"' >> src/feature.h
+    ./configure --prefix=/usr
+    make
+    make DESTDIR=$PKG install
+    ln -sv vim $PKG/usr/bin/vi
+    for L in  $PKG/usr/share/man/{,*/}man1/vim.1; do
+        ln -sv vim.1 $(dirname $L)/vi.1
+    done
+    mkdir -p $PKG/usr/share/doc
+    ln -sv ../vim/vim92/doc $PKG/usr/share/doc/vim-9.2.1025
+    mkdir -p $PKG/etc
+    cat > $PKG/etc/vimrc << "EOF"
+" Begin /etc/vimrc
+
+" Ensure defaults are set before customizing settings, not after
+source $VIMRUNTIME/defaults.vim
+let skip_defaults_vim=1
+
+set nocompatible
+set backspace=2
+set mouse=
+syntax on
+if (&term == "xterm") || (&term == "putty")
+  set background=dark
+endif
+
+" End /etc/vimrc
+EOF
+    pack vim 9.2.1025
+}
+
+b_markupsafe() {
+    pip_module Markupsafe
+    pack markupsafe 3.0.3
+}
+
+b_jinja2() {
+    pip_module Jinja2
+    pack jinja2 3.1.6
+}
+
+b_systemd() {
+    sed -e 's/GROUP="render"/GROUP="video"/' \
+        -e 's/GROUP="sgx", //'               \
+        -i rules.d/50-udev-default.rules.in
+    mkdir -p build
+    cd       build
+    meson setup ..                \
+          --prefix=/usr           \
+          --buildtype=release     \
+          -D default-dnssec=no    \
+          -D firstboot=false      \
+          -D install-tests=false  \
+          -D ldconfig=false       \
+          -D sysusers=false       \
+          -D rpmmacrosdir=no      \
+          -D homed=disabled       \
+          -D man=disabled         \
+          -D mode=release         \
+          -D pamconfdir=no        \
+          -D dev-kvm-mode=0660    \
+          -D nobody-group=nogroup \
+          -D sysupdate=disabled   \
+          -D ukify=disabled       \
+          -D docdir=/usr/share/doc/systemd-261.2
+    ninja
+    DESTDIR=$PKG ninja install
+    mkdir -p $PKG/usr/share/man
+    tar -xf ../../systemd-man-pages-261.2.tar.xz \
+        --no-same-owner --strip-components=1     \
+        -C $PKG/usr/share/man
+    pack systemd 261.2
+    # On the live system: the machine ID (journald needs it) and the
+    # default enabled units. Both are generated, so no package owns them.
+    systemd-machine-id-setup
+    systemctl preset-all
+}
+
+b_dbus() {
+    mkdir build
+    cd    build
+    meson setup --prefix=/usr --buildtype=release --wrap-mode=nofallback ..
+    ninja
+    DESTDIR=$PKG ninja install
+    pack dbus 1.16.2
+    mkdir -p /var/lib/dbus
+    ln -sfv /etc/machine-id /var/lib/dbus
+}
+
+b_mandb() {
+    ./configure --prefix=/usr                         \
+                --docdir=/usr/share/doc/man-db-2.13.1 \
+                --sysconfdir=/etc                     \
+                --disable-setuid                      \
+                --enable-cache-owner=bin              \
+                --with-browser=/usr/bin/lynx          \
+                --with-vgrind=/usr/bin/vgrind         \
+                --with-grap=/usr/bin/grap
+    make
+    make DESTDIR=$PKG install
+    pack man-db 2.13.1
+}
+
+b_procps() {
+    ./configure --prefix=/usr                           \
+                --docdir=/usr/share/doc/procps-ng-4.0.7 \
+                --disable-static                        \
+                --disable-kill                          \
+                --enable-watch8bit                      \
+                --with-systemd
+    make
+    make DESTDIR=$PKG install
+    pack procps-ng 4.0.7
+}
+
+b_utillinux() {
+    ./configure --bindir=/usr/bin     \
+                --libdir=/usr/lib     \
+                --runstatedir=/run    \
+                --sbindir=/usr/sbin   \
+                --disable-chfn-chsh   \
+                --disable-login       \
+                --disable-nologin     \
+                --disable-su          \
+                --disable-setpriv     \
+                --disable-runuser     \
+                --disable-pylibmount  \
+                --disable-liblastlog2 \
+                --disable-static      \
+                --without-python      \
+                ADJTIME_PATH=/var/lib/hwclock/adjtime \
+                --docdir=/usr/share/doc/util-linux-2.42.2
+    make
+    make DESTDIR=$PKG install
+    pack util-linux 2.42.2
+}
+
+b_e2fsprogs() {
+    mkdir -v build
+    cd       build
+    ../configure --prefix=/usr       \
+                 --sysconfdir=/etc   \
+                 --enable-elf-shlibs \
+                 --disable-libblkid  \
+                 --disable-libuuid   \
+                 --disable-uuidd     \
+                 --disable-fsck
+    make
+    make DESTDIR=$PKG install
+    rm -fv $PKG/usr/lib/{libcom_err,libe2p,libext2fs,libss}.a
+    # The book's install-info lines are done by pack, for every manual.
+    gunzip -v $PKG/usr/share/info/libext2fs.info.gz
+    makeinfo -o      doc/com_err.info ../lib/et/com_err.texinfo
+    install -v -m644 doc/com_err.info $PKG/usr/share/info
+    pack e2fsprogs 1.47.4
+}
+
 # section, tarball name (without .tar.*), function, book SBU, then options:
 #   flat       the tarball has no top folder
 #   dir=NAME   the tarball unpacks into NAME instead of its own name
@@ -1099,6 +1437,28 @@ PACKAGES=(
     "8.57 wheel-0.48.0       b_wheel     0.1"
     "8.58 setuptools-84.0.0  b_setuptools 0.1"
     "8.59 meson-1.12.0       b_meson     0.1"
+    "8.60 kmod-34.2          b_kmod      0.1"
+    "8.61 coreutils-9.11     b_coreutils 1.2"
+    "8.62 diffutils-3.12     b_diffutils 0.4"
+    "8.63 findutils-4.11.0   b_findutils 0.9"
+    "8.64 groff-1.24.1       b_groff     0.6"
+    "8.66 gzip-1.14          b_gzip      0.1"
+    "8.67 iproute2-7.1.0     b_iproute2  0.1"
+    "8.68 kbd-2.10.0         b_kbd       0.1"
+    "8.69 libpipeline-1.5.8  b_libpipeline 0.1"
+    "8.70 make-4.4.1         b_make      0.6"
+    "8.71 patch-2.8          b_patch     0.2"
+    "8.72 tar-1.35           b_tar       0.5"
+    "8.73 texinfo-7.3        b_texinfo   0.4"
+    "8.74 vim-9.2.1025       b_vim       3.3"
+    "8.75 markupsafe-3.0.3   b_markupsafe 0.1"
+    "8.76 jinja2-3.1.6       b_jinja2    0.1"
+    "8.77 systemd-261.2      b_systemd   1.2"
+    "8.78 dbus-1.16.2        b_dbus      0.1"
+    "8.79 man-db-2.13.1      b_mandb     0.3"
+    "8.80 procps-ng-4.0.7    b_procps    0.1"
+    "8.81 util-linux-2.42.2  b_utillinux 0.5"
+    "8.82 e2fsprogs-1.47.4   b_e2fsprogs 0.4"
 )
 
 # ---------- the machinery (as in ch6.sh/ch7.sh, plus $PKG and test logs) ----------
