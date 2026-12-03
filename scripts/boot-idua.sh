@@ -17,8 +17,9 @@ ROOT_PARTUUID=e07a03cb-24af-4bf8-9d8b-0582148eeac8  # nvme1n1p6, Idua's root
 # Without an initramfs the kernel finds its root by PARTUUID (not UUID), and
 # rootwait lets it wait for the NVMe drive to show up.
 CMDLINE="root=PARTUUID=$ROOT_PARTUUID ro rootwait"
-# The fallback entry: GPU drivers off, the EFI framebuffer console only. For
-# when a graphics driver leaves the screen black.
+# The main entry boots quiet (only errors on screen); the fallback shows
+# everything, with GPU drivers off and the EFI framebuffer console only, for
+# when a graphics driver leaves the screen black or a boot needs debugging.
 SAFE_GRAPHICS="modprobe.blacklist=nouveau,amdgpu,i915,xe"
 
 # The Idua block for limine.conf, for kernel $1
@@ -29,7 +30,7 @@ idua_entry() {
     comment: Idua • kernel $1
     protocol: linux
     path: boot():/idua/vmlinuz-$1
-    cmdline: $CMDLINE
+    cmdline: $CMDLINE quiet
 
 /Idua Linux (safe graphics)
     comment: Idua • kernel $1, GPU drivers off

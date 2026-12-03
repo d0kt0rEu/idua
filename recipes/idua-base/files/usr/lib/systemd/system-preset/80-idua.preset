@@ -1,0 +1,14 @@
+# Idua's defaults, on top of systemd's own (90-systemd.preset): the first
+# matching line wins, and 80 comes before 90. `systemctl preset-all` applies
+# them; `systemctl enable/disable` still changes any of them on one machine.
+
+# binfmt_misc (Wine, QEMU user emulation) is mounted at boot. systemd's
+# default mounts it on first access instead, through an automount that
+# sandboxed services touch while starting: that made half a dozen of them
+# wait about a second at every boot. (Idua's systemd package leaves the
+# automount out.)
+enable proc-sys-fs-binfmt_misc.mount
+
+# Containers through systemd-machined are opt-in. Enabling machines.target
+# also mounts /var/lib/machines.raw at boot, if that image exists.
+disable machines.target

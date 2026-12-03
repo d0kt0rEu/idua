@@ -1339,7 +1339,18 @@ b_systemd() {
     tar -xf ../../systemd-man-pages-261.2.tar.xz \
         --no-same-owner --strip-components=1     \
         -C $PKG/usr/share/man
-    pack systemd 261.2
+    # Idua: two links that cost about a second at every boot (measured in
+    # QEMU: 1.85 s -> 0.74 s). Their units stay; idua-base's preset file
+    # (80-idua.preset) says what's on instead.
+    #  - the binfmt_misc automount: sandboxed services touch it while
+    #    starting and wait until it's mounted; Idua mounts it at boot
+    #  - the old container-image mount in remote-fs.target: machines.target
+    #    (off by default on Idua) still pulls it in where it's wanted
+    rm -v $PKG/usr/lib/systemd/system/sysinit.target.wants/proc-sys-fs-binfmt_misc.automount \
+          $PKG/usr/lib/systemd/system/remote-fs.target.wants/var-lib-machines.mount
+    rmdir $PKG/usr/lib/systemd/system/remote-fs.target.wants 2>/dev/null || true
+    # Release 2: the two links above. ONLY=systemd /sources/ch8.sh rebuilds it.
+    PKGREL=2 pack systemd 261.2
     # On the live system: the machine ID (journald needs it) and the
     # default enabled units. Both are generated, so no package owns them.
     systemd-machine-id-setup
