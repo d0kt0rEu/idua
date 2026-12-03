@@ -1,5 +1,5 @@
 //! pwpm, the Idua package manager.
-//! For now: pwpm -b <dir>/.pwpm/pkg.def [--progress map|bars|classic]
+//! For now: pwpm -b <dir>/.pwpm/pkg.def [--repo] [--progress map|bars|classic]
 
 mod archive;
 mod map;
@@ -12,7 +12,21 @@ use std::path::Path;
 use std::{env, fs, process};
 use ui::{Style, Ui, Work};
 
-const USAGE: &str = "usage: pwpm -b <dir>/.pwpm/pkg.def [--progress map|bars|classic]";
+const USAGE: &str = "usage: pwpm -b <dir>/.pwpm/pkg.def [--repo] [--progress map|bars|classic]";
+
+/// zstd levels, as Arch does it. Packages you build for yourself (the LFS
+/// system, a kernel) rarely leave your machine, so they pack fast. Packages for
+/// the repo are downloaded many times, so CI packs those small with --repo.
+/// Both are reproducible: same level, same bytes, on any machine.
+const LEVEL_LOCAL: i32 = 3; // zstd's own default; what makepkg uses for local builds
+const LEVEL_REPO: i32 = 19; // the highest level that doesn't need more memory to unpack
+
+/// What the command line asked for.
+struct Options<'a> {
+    path: &'a str,
+    style: Style,
+    level: i32,
+}
 
 /// zstd level 19 needs roughly this much memory per thread.
 const MB_PER_THREAD: u64 = 80;
@@ -58,39 +72,44 @@ fn main() {
     }
 
     let args: Vec<String> = env::args().skip(1).collect();
-    let (path, style) = match parse_args(&args) {
-        Some(x) => x,
-        None => {
-            eprintln!("{USAGE}");
-            process::exit(2);
-        }
+    let Some(opts) = parse_args(&args) else {
+        eprintln!("{USAGE}");
+        process::exit(2);
     };
-    let mut ui = Ui::new(style);
+    let mut ui = Ui::new(opts.style);
     // Every step returns Result, so one place handles every error.
-    if let Err(e) = build(Path::new(path), &mut ui) {
+    if let Err(e) = build(Path::new(opts.path), opts.level, &mut ui) {
         ui.fail(&e);
         process::exit(1);
     }
 }
 
-/// -b <path>, and optionally --progress <style>, in either order.
-fn parse_args(args: &[String]) -> Option<(&str, Style)> {
+/// -b <path>, and optionally --repo and --progress <style>, in any order.
+fn parse_args(args: &[String]) -> Option<Options<'_>> {
     let mut path = None;
     let mut style = Style::Map; // the default, as designed
+    let mut level = LEVEL_LOCAL;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
-            "-b" | "--build" => path = Some(args.get(i + 1)?.as_str()),
-            "--progress" => style = Style::parse(args.get(i + 1)?)?,
+            "-b" | "--build" => {
+                path = Some(args.get(i + 1)?.as_str());
+                i += 1;
+            }
+            "--progress" => {
+                style = Style::parse(args.get(i + 1)?)?;
+                i += 1;
+            }
+            "--repo" => level = LEVEL_REPO,
             _ => return None,
         }
-        i += 2;
+        i += 1;
     }
-    Some((path?, style))
+    Some(Options { path: path?, style, level })
 }
 
 /// pwpm -b: check the package folder, hash it, write or verify the file list, pack it.
-fn build(path: &Path, ui: &mut Ui) -> Result<(), String> {
+fn build(path: &Path, level: i32, ui: &mut Ui) -> Result<(), String> {
     // pkg.def must sit in a folder called .pwpm
     let meta_dir = match path.parent() {
         Some(d) if d.file_name().is_some_and(|n| n == ".pwpm") => d,
@@ -128,7 +147,7 @@ fn build(path: &Path, ui: &mut Ui) -> Result<(), String> {
 
     // 5. The archive
     let out = def.archive_name();
-    archive::write(root, &def.meta_files(), &entries, Path::new(&out), ui, &mut work)?;
+    archive::write(root, &def.meta_files(), &entries, Path::new(&out), level, ui, &mut work)?;
     let size = fs::metadata(&out).map(|m| m.len()).unwrap_or(0);
     ui.done("hashed every file", &list_msg);
     ui.done_with_map(&format!("packed {out}"), &ui::size(size), &work);

@@ -2,6 +2,7 @@
 # Quick speed test for pwpm -b.
 #   ./bench.sh          100 MB test package
 #   ./bench.sh 300      300 MB
+#   ./bench.sh 300 --repo   same, packed at the repo level (zstd 19)
 #   PWPM_JOBS=8 ./bench.sh   force pwpm to use 8 threads
 #   PWPM_FRAME_MS=1000 ./bench.sh   draw the map at most once a second
 #
@@ -17,6 +18,8 @@
 set -euo pipefail
 
 MB=${1:-100}
+shift || true   # anything after the size goes to pwpm, e.g. --repo
+EXTRA=("$@")
 cd "$(dirname "$0")"
 cargo build --release -q
 PWPM=$PWD/target/release/pwpm
@@ -53,6 +56,7 @@ for i in $(seq 1 40); do
 done
 du -sh "$pkg/usr" | cut -f1 | sed 's/^/size: /'
 echo "cpu threads: $(nproc), pwpm threads: ${PWPM_JOBS:-auto (all but 1)}"
+echo "zstd level: $([[ " ${EXTRA[*]} " == *" --repo "* ]] && echo "19 (--repo)" || echo "3 (local)")"
 if [ -n "${PWPM_FRAME_MS:-}" ]; then
     echo "time between frames: $PWPM_FRAME_MS ms"
 else
@@ -71,9 +75,9 @@ run() {
     awk -v s="$start" -v e="$end" 'BEGIN { print e - s }' >> "$work/times.$label"
 }
 
-piped() { run piped bash -c "'$PWPM' -b '$pkg/.pwpm/pkg.def' > /dev/null"; }
-map() { run map "$PWPM" -b "$pkg/.pwpm/pkg.def"; }
-run warmup bash -c "'$PWPM' -b '$pkg/.pwpm/pkg.def' > /dev/null"
+piped() { run piped bash -c '"$0" "$@" > /dev/null' "$PWPM" -b "$pkg/.pwpm/pkg.def" "${EXTRA[@]}"; }
+map() { run map "$PWPM" -b "$pkg/.pwpm/pkg.def" "${EXTRA[@]}"; }
+run warmup bash -c '"$0" "$@" > /dev/null' "$PWPM" -b "$pkg/.pwpm/pkg.def" "${EXTRA[@]}"
 piped; map; map; piped
 
 echo

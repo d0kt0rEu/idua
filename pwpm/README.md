@@ -2,9 +2,9 @@
 
 "pacman wannabe package manager". Rust, built as a static binary.
 Binary `.pkg.tar.zst` packages built from PKGBUILD-style recipes; plain-file database;
-runtime dependencies first. Status: **design draft, no code yet.**
+runtime dependencies first.
 
-First piece to write: **`pwpm -b`** (packing), because it's what tracks LFS chapter 8.
+Status: **`pwpm -b` works** (checks, file list, reproducible packing, map view). Everything else is design.
 
 ## Commands (draft)
 
@@ -20,7 +20,7 @@ Every recipe has a `system` field; the LFS base is `system = true`, which is wha
 | `-Ua` | `--update --all` | Update all non-system packages |
 | `-Us` | `--update --system` | Update system packages |
 | `-Uas`| `--update --all --system` | Update everything |
-| `-b`  | `--build DIR/pkg.def` | Pack a laid-out folder into a package |
+| `-b`  | `--build DIR/.pwpm/pkg.def` | Pack a laid-out folder into a package (`--repo`: pack small for the repo) |
 | `-f`  | `--find` | Search |
 | `-q`  | `--query` | Package info |
 | `-l`  | `--list` | List installed |
@@ -28,7 +28,7 @@ Every recipe has a `system` field; the LFS base is `system = true`, which is wha
 | `-y`  | `--refresh` | Refresh the repo index |
 | `-C`  | `--clean` | Clean the cache |
 
-**Output:** Map is the default progress view, Bars and Classic are options
+**Output:** Map is the default progress view, Bars and Classic are options (`--progress bars|classic`)
 ([motion mockup](https://claude.ai/artifact/QG9DvCtzxdV7Zu1jyGuLFx)). Animation never adds time:
 it draws real progress, and jumps to done when work finishes early. Lines fit the terminal width,
 light and dark palettes, 256-colour fallback without truecolor.
@@ -59,12 +59,22 @@ A package is **rejected before anything touches the disk** if:
 - a path would be owned by two packages (checked for the whole transaction before any write)
 - `format` is a version pwpm doesn't know
 
-## Packing: `pwpm -b ./bat/pkg.def`
+## Packing: `pwpm -b ./bat/.pwpm/pkg.def`
 
-Packs the folder pkg.def sits in (already laid out: pkg.def, its declared files, payload under `usr/`)
+Packs the folder that holds `.pwpm/` (already laid out: pkg.def, its declared files, payload under `usr/`)
 into `bat-0.25.0-1-x86_64.pkg.tar.zst`.
 
 1. Read pkg.def and check it with the same strict rules as install: a package that packs always installs.
 2. Generate the file list (size, mode, sha256) under the name pkg.def declares; if one exists, verify it instead of overwriting.
 3. Write the archive in a fixed order, every file owned by root, fixed timestamp: byte-identical output, no fakeroot needed.
-4. Optional `--sign` writes a detached signature next to it.
+4. Optional `--sign` writes a detached signature next to it (not written yet).
+
+**Compression**, as Arch does it: packages you build for yourself (the LFS system, a kernel)
+pack fast at zstd level 3; `--repo` packs at level 19 for packages people download (CI uses it).
+Unpacking is fast either way, and each level gives byte-identical packages on any machine.
+
+**Speed and the screen:** pwpm runs at low priority (nice 10) with all CPU threads but one
+(fewer on machines short of memory). The map draws only when something changed, at most
+4 frames a second, 1 while packing: measured with `bench.sh`, it adds no time.
+
+`./bench.sh [MB] [--repo]` packs a throwaway package with and without the map and prints both times.

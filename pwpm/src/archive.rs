@@ -41,14 +41,21 @@ const JOB_SIZE: u32 = 4 << 20; // 4 MiB
 ///
 /// The packing runs on a second thread; this one redraws the map every 40 ms,
 /// so the spinner keeps going even while zstd is busy.
-pub fn write(root: &Path, meta: &[&str], entries: &[Entry], out: &Path, ui: &mut Ui, work: &mut Work) -> Result<(), String> {
+pub fn write(
+    root: &Path,
+    meta: &[&str],
+    entries: &[Entry],
+    out: &Path,
+    level: i32,
+    ui: &mut Ui,
+    work: &mut Work,
+) -> Result<(), String> {
     let part = out.with_extension("zst.part");
     let packed = AtomicU64::new(0);
     let current = std::sync::Mutex::new(String::new());
 
-    let threads = crate::workers();
     let result = thread::scope(|s| {
-        let packer = s.spawn(|| write_inner(root, meta, entries, &part, &packed, &current, threads));
+        let packer = s.spawn(|| write_inner(root, meta, entries, &part, &packed, &current, level));
         while !packer.is_finished() {
             work.packed = packed.load(Ordering::Relaxed);
             let item = current.lock().unwrap().clone();
@@ -88,14 +95,15 @@ fn write_inner(
     part: &Path,
     packed: &AtomicU64,
     current: &std::sync::Mutex<String>,
-    threads: usize,
+    level: i32,
 ) -> Result<(), String> {
     let file = fs::File::create(part).map_err(|e| format!("can't create {}: {e}", part.display()))?;
-    // zstd level 19: slow to pack, small to download, still fast to unpack
-    let mut zst = zstd::Encoder::new(file, 19).map_err(|e| e.to_string())?;
+    // The level comes from main: fast for local packages, 19 for the repo.
+    // Unpacking is fast either way.
+    let mut zst = zstd::Encoder::new(file, level).map_err(|e| e.to_string())?;
     // Compress on several cores. zstd's multithreaded output doesn't depend on
     // how many threads there are, so packages stay byte-identical across machines.
-    let threads = threads as u32;
+    let threads = crate::workers() as u32;
     zst.multithread(threads).map_err(|e| e.to_string())?;
     zst.set_parameter(zstd::stream::raw::CParameter::JobSize(JOB_SIZE)).map_err(|e| e.to_string())?;
     let mut tar = tar::Builder::new(zst);
