@@ -1,0 +1,15 @@
+format = 1
+
+[package]
+name    = "hello"
+version = "1.0"
+release = 1
+arch    = "x86_64"
+system  = false
+license = "GPL-3.0-or-later"
+
+[depends]
+runtime = []
+
+[meta]   # every file in .pwpm/ besides pkg.def must be listed here
+files = "files.tsv"
