@@ -1,0 +1,22 @@
+# nvidia-utils: NVIDIA's driver, the user-space half (OpenGL/EGL/GLX through
+# libglvnd, Vulkan, CUDA, NVENC/NVDEC, VDPAU, nvidia-smi), branch 620 for
+# Turing (RTX 20, GTX 16) and newer, with nvidia-open (the kernel modules).
+# Taken from NVIDIA's .run installer by its manifest (nvidia-manifest.sh);
+# nvidia-modprobe built from its source. Owns the modprobe, module-load and
+# udev settings both module packages need.
+
+[package]
+name    = "nvidia-utils"
+version = "620.85.02"
+release = 1
+system  = false
+license = "LicenseRef-NVIDIA AND MIT AND GPL-2.0-only"
+
+[depends]
+runtime = ["libglvnd"]
+
+[[source]]
+url = "https://download.nvidia.com/XFree86/Linux-x86_64/620.85.02/NVIDIA-Linux-x86_64-620.85.02.run"
+
+[[source]]
+url = "https://download.nvidia.com/XFree86/nvidia-modprobe/nvidia-modprobe-620.85.02.tar.bz2"

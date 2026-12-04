@@ -1,0 +1,18 @@
+# nvidia-open: NVIDIA's open kernel modules, branch 620, for Turing (RTX 20,
+# GTX 16) and newer. Built against linux-headers: every new linux release
+# needs a new build of this package (raise release here with it).
+# Built for linux 7.1.8-7.
+
+[package]
+name    = "nvidia-open"
+version = "620.85.02"
+release = 1
+system  = false
+license = "GPL-2.0-only OR MIT"
+
+[depends]
+runtime = ["nvidia-utils", "linux"]
+build   = ["linux-headers"]
+
+[[source]]
+url = "https://download.nvidia.com/XFree86/NVIDIA-kernel-module-source/NVIDIA-kernel-module-source-620.85.02.tar.xz"

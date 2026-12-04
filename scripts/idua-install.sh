@@ -11,10 +11,16 @@
 #   3. Install:
 #        sudo ./idua-install.sh /mnt --user <name> [--hostname idua]
 #             [--timezone Europe/Warsaw] [--keymap us] [--locale en_US.UTF-8]
-#             [--swap /dev/<swap>] [--no-nvram]
+#             [--swap /dev/<swap>] [--no-nvram] [--gpu auto|nvidia|nvidia-580xx|mesa|none]
 #
 #   --no-nvram  leave this PC's firmware boot menu alone: for a disk that
 #               will boot another PC (Limine goes in as the fallback loader)
+#   --gpu       the graphics driver (default auto: from this PC's GPUs):
+#                 mesa          AMD, Intel, older NVIDIA (nouveau), VMs
+#                 nvidia        + NVIDIA 620, for Turing (RTX 20, GTX 16) and newer
+#                 nvidia-580xx  + NVIDIA 580, for Maxwell, Pascal (GTX 750 to 10), Volta
+#                 none          no graphics stack (a server)
+#               Asked on a terminal when auto finds an NVIDIA card.
 #
 # What it does:
 #   - gets pwpm (static) from ppr, after checking the index's signature with
@@ -26,6 +32,7 @@
 #     with an entry for Windows if Windows is on that partition
 #   - pwpm -i idua-system --root /mnt: the whole system, from ppr; the
 #     kernel's install script writes Idua's Limine entries
+#   - the graphics driver (--gpu): Mesa, plus NVIDIA's for NVIDIA cards
 #   - /etc/fstab from what's mounted (UUIDs), hostname, locale, keymap, time
 #     zone, machine id, systemd presets, CA certificates
 #   - puts Limine on the EFI partition and in the firmware's boot menu. If
@@ -42,7 +49,7 @@ here=$(dirname "$(readlink -f "$0")")
 # shellcheck source=scripts/idua-lib.sh
 . "$here/idua-lib.sh"
 
-target="" hostname=idua timezone=UTC keymap=us locale=en_US.UTF-8 user="" swap="" nvram=yes
+target="" hostname=idua timezone=UTC keymap=us locale=en_US.UTF-8 user="" swap="" nvram=yes gpu=auto
 while [ $# -gt 0 ]; do
     case $1 in
         --hostname) hostname=${2:?}; shift ;;
@@ -52,6 +59,8 @@ while [ $# -gt 0 ]; do
         --user) user=${2:?}; shift ;;
         --swap) swap=${2:?}; shift ;;
         --no-nvram) nvram=no ;;
+        --gpu) gpu=${2:?}; shift
+               case $gpu in auto|nvidia|nvidia-580xx|mesa|none) ;; *) echo "idua-install: --gpu is auto, nvidia, nvidia-580xx, mesa or none"; exit 2 ;; esac ;;
         -h|--help) sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//'; exit 0 ;;
         -*) echo "idua-install: there's no option $1 (--help lists them)"; exit 2 ;;
         *) [ -z "$target" ] || { echo "idua-install: one target only"; exit 2; }; target=$1 ;;
@@ -146,6 +155,43 @@ say "installing idua-system from ppr"
 # Read by idua-kernel inside the chroot (pwpm passes its environment on)
 export ESP=/boot LIMINE_CONF=/boot/${conf#"$esp"/} ROOT_PARTUUID=$root_partuuid
 "$pwpm" -i idua-system --root "$target" --progress bars
+
+# ---------- 4b. the graphics driver ----------
+# What each display controller (PCI class 03) wants. NVIDIA by device ID:
+# 0x1e00 and up is Turing and newer (open modules, 620); 0x1340 to 0x1dff
+# Maxwell, Pascal and Volta (580, the last for them); older: nouveau (Mesa).
+gpu_detect() {
+    local d v id best=mesa
+    for d in /sys/bus/pci/devices/*; do
+        case $(cat "$d/class") in 0x03*) ;; *) continue ;; esac
+        v=$(cat "$d/vendor") id=$(( $(cat "$d/device") ))
+        case $v in
+            0x10de) if [ $id -ge $((0x1e00)) ]; then best=nvidia
+                    elif [ $id -ge $((0x1340)) ] && [ $best != nvidia ]; then best=nvidia-580xx; fi ;;
+        esac
+        echo "  $(basename "$d"): $(case $v in 0x10de) echo NVIDIA;; 0x1002) echo AMD;; 0x8086) echo Intel;; *) echo "vendor $v";; esac) $(cat "$d/device")" >&2
+    done
+    echo $best
+}
+say "graphics"
+if [ "$gpu" = auto ]; then
+    gpu=$(gpu_detect)
+    if [ "$gpu" != mesa ] && [ -t 0 ]; then
+        read -r -p "Install NVIDIA's driver ($gpu)? [Y/n, or m for Mesa's nouveau only] " a
+        case $a in n|N|m|M) gpu=mesa ;; esac
+    fi
+fi
+case $gpu in
+    none)         gpu_pkgs=() ;;
+    mesa)         gpu_pkgs=(mesa vulkan-loader) ;;
+    nvidia)       gpu_pkgs=(mesa vulkan-loader nvidia-open) ;;
+    nvidia-580xx) gpu_pkgs=(mesa vulkan-loader nvidia-580xx) ;;
+esac
+if [ ${#gpu_pkgs[@]} -gt 0 ]; then
+    echo "driver: $gpu (${gpu_pkgs[*]})"
+    "$pwpm" -i "${gpu_pkgs[@]}" --root "$target" --progress bars ||
+        echo "  ✗ the graphics packages didn't install (not built in ppr yet?): later, inside Idua: sudo pwpm -i ${gpu_pkgs[*]}"
+fi
 
 # ---------- 5. settings ----------
 say "settings"

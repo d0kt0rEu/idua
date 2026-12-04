@@ -1,0 +1,6 @@
+# The /dev/nvidia* nodes (CUDA, Vulkan without X): nvidia-modprobe makes
+# them when the driver binds to an NVIDIA display controller.
+ACTION=="add|bind", ATTR{vendor}=="0x10de", ATTR{class}=="0x03[0-9]*", \
+    DRIVER=="nvidia", TEST!="/dev/nvidia-uvm", \
+    RUN+="/usr/bin/nvidia-modprobe", \
+    RUN+="/usr/bin/nvidia-modprobe -c0 -u"

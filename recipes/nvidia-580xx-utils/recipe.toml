@@ -1,0 +1,20 @@
+# nvidia-580xx-utils: NVIDIA's driver, user-space half, branch 580: the last
+# one for Maxwell (GTX 750, 900), Pascal (GTX 10) and Volta. With
+# nvidia-580xx (the kernel modules). Conflicts with nvidia-utils (the same
+# files): one NVIDIA driver per system.
+
+[package]
+name    = "nvidia-580xx-utils"
+version = "580.196.11"
+release = 1
+system  = false
+license = "LicenseRef-NVIDIA AND MIT AND GPL-2.0-only"
+
+[depends]
+runtime = ["libglvnd"]
+
+[[source]]
+url = "https://download.nvidia.com/XFree86/Linux-x86_64/580.196.11/NVIDIA-Linux-x86_64-580.196.11.run"
+
+[[source]]
+url = "https://download.nvidia.com/XFree86/nvidia-modprobe/nvidia-modprobe-580.196.11.tar.bz2"

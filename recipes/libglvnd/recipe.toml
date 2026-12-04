@@ -1,0 +1,17 @@
+# libglvnd: the GL vendor-neutral dispatch library. libGL, libEGL and
+# libGLX hand each program's calls to the right driver (Mesa or NVIDIA), so
+# both can be installed at once.
+# Not in BLFS: written by hand (BLFS's Mesa doesn't use it; Idua's does, for NVIDIA).
+
+[package]
+name    = "libglvnd"
+version = "1.7.0"
+release = 1
+system  = false
+license = "MIT"
+
+[depends]
+runtime = ["libx11", "libxext"]
+
+[[source]]
+url = "https://gitlab.freedesktop.org/glvnd/libglvnd/-/archive/v1.7.0/libglvnd-v1.7.0.tar.bz2"

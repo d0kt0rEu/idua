@@ -1,0 +1,19 @@
+# nvidia-580xx: NVIDIA's kernel modules, branch 580, closed (the open ones
+# don't support these GPUs): Maxwell (GTX 750, 900), Pascal (GTX 10), Volta.
+# Taken from the .run, built against linux-headers: every new linux release
+# needs a new build of this package (raise release here with it).
+# Built for linux 7.1.8-7.
+
+[package]
+name    = "nvidia-580xx"
+version = "580.196.11"
+release = 1
+system  = false
+license = "LicenseRef-NVIDIA"
+
+[depends]
+runtime = ["nvidia-580xx-utils", "linux"]
+build   = ["linux-headers"]
+
+[[source]]
+url = "https://download.nvidia.com/XFree86/Linux-x86_64/580.196.11/NVIDIA-Linux-x86_64-580.196.11.run"
