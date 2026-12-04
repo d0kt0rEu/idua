@@ -1,0 +1,22 @@
+# cosmic-session: part of the COSMIC desktop (System76), epoch 1.12.0.
+# Not in BLFS: written from Alpine's APKBUILD (aports, community/cosmic-session).
+# The session: with it come the whole desktop, a terminal, fonts, sound
+# (wireplumber), the portal. Start it from a console with: start-cosmic
+
+[package]
+name    = "cosmic-session"
+version = "1.12.0"
+release = 1
+system  = false
+license = "GPL-3.0-or-later"
+
+[depends]
+runtime = ["noto-fonts", "wireplumber", "xdg-desktop-portal-cosmic", "cosmic-term", "cosmic-wallpapers", "cosmic-app-library", "cosmic-applets", "cosmic-bg", "cosmic-comp", "cosmic-files", "cosmic-icons", "cosmic-idle", "cosmic-launcher", "cosmic-notifications", "cosmic-osd", "cosmic-panel", "cosmic-randr", "cosmic-screenshot", "cosmic-settings", "cosmic-settings-daemon", "cosmic-workspaces", "xwayland", "glib2"]
+build   = ["rust", "just", "wayland-protocols"]
+
+[options]
+network = true   # cargo downloads the locked dependencies (Cargo.lock)
+
+[[source]]
+url  = "https://github.com/pop-os/cosmic-session/archive/refs/tags/epoch-1.12.0.tar.gz"
+file = "cosmic-session-1.12.0.tar.gz"

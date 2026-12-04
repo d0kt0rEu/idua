@@ -1,0 +1,18 @@
+# just: a command runner (Makefile-like recipes). COSMIC's packages install
+# with it. Not in BLFS: written from Alpine's APKBUILD.
+
+[package]
+name    = "just"
+version = "1.59.0"
+release = 1
+system  = false
+license = "CC0-1.0"
+
+[depends]
+build = ["rust"]
+
+[options]
+network = true   # cargo downloads the locked dependencies (Cargo.lock)
+
+[[source]]
+url  = "https://github.com/casey/just/archive/1.59.0/just-1.59.0.tar.gz"

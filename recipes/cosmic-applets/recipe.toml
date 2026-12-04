@@ -1,0 +1,20 @@
+# cosmic-applets: part of the COSMIC desktop (System76), epoch 1.12.0.
+# Not in BLFS: written from Alpine's APKBUILD (aports, community/cosmic-applets).
+
+[package]
+name    = "cosmic-applets"
+version = "1.12.0"
+release = 1
+system  = false
+license = "GPL-3.0-only"
+
+[depends]
+runtime = ["cosmic-icons", "libinput", "libxkbcommon", "pipewire", "pulseaudio"]
+build   = ["rust", "llvm", "just"]
+
+[options]
+network = true   # cargo downloads the locked dependencies (Cargo.lock)
+
+[[source]]
+url  = "https://github.com/pop-os/cosmic-applets/archive/refs/tags/epoch-1.12.0.tar.gz"
+file = "cosmic-applets-1.12.0.tar.gz"

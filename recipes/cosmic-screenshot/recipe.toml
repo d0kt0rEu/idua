@@ -1,0 +1,20 @@
+# cosmic-screenshot: part of the COSMIC desktop (System76), epoch 1.12.0.
+# Not in BLFS: written from Alpine's APKBUILD (aports, community/cosmic-screenshot).
+
+[package]
+name    = "cosmic-screenshot"
+version = "1.12.0"
+release = 1
+system  = false
+license = "GPL-3.0-only"
+
+[depends]
+runtime = ["cosmic-icons", "xdg-desktop-portal-cosmic"]
+build   = ["rust", "just"]
+
+[options]
+network = true   # cargo downloads the locked dependencies (Cargo.lock)
+
+[[source]]
+url  = "https://github.com/pop-os/cosmic-screenshot/archive/refs/tags/epoch-1.12.0.tar.gz"
+file = "cosmic-screenshot-1.12.0.tar.gz"
