@@ -1,5 +1,7 @@
 # Next: what's ready, and what to run
 
+(Updated 2026-12-04 morning: GitHub Actions builds, ~330 recipes, see docs/ppr-builds.md.)
+
 Written overnight (2026-12-03 → 04). Everything below is committed on the `night` branch of my copy
 and delivered to `~/idua` once the desktop app is back on Arch.
 
@@ -48,6 +50,7 @@ Send me `repack-scripts.sh`'s output before `--apply`: I want to see the scripts
 ```bash
 /sources/repack-scripts.sh --apply
 /sources/install-recipe.sh idua-system
+/sources/install-recipe.sh base-devel          # what every build starts from (GitHub Actions too)
 exit
 sudo ~/idua/scripts/boot-idua.sh                       # the -5 kernel onto the EFI partition
 ```
@@ -57,6 +60,16 @@ sudo ~/idua/scripts/boot-idua.sh                       # the -5 kernel onto the 
 ~/idua/scripts/publish.sh idua-base linux linux-firmware nasm limine popt efivar efibootmgr cmake neovim
 ~/idua/scripts/publish.sh $(~/idua/pwpm/target/release/pwpm -l --root /mnt/lfs | cut -d' ' -f1)   # the base, and idua-system
 ```
+
+**4b. Let GitHub build the rest** (docs/ppr-builds.md): add the two secrets, then push.
+```bash
+gh secret set PPR_SIGNING_KEY -R d0kt0rEu/idua < ~/.config/pwpm/ppr.key
+# a fine-grained token for d0kt0rEu/ppr only, Contents: Read and write
+# (github.com/settings/personal-access-tokens/new), then:
+gh secret set PPR_TOKEN -R d0kt0rEu/idua
+```
+The push of the new recipes starts the first run (Actions tab). It builds ~330 recipes over several
+chained runs; the heavy ones, if any, wait for `sudo ~/idua/scripts/ppr-build.sh --heavy` on your PC.
 
 **5. On Idua (real hardware)**
 ```bash
