@@ -1,0 +1,13 @@
+# noto-fonts-cjk: Noto Sans CJK (Chinese, Japanese, Korean), every weight in
+# one collection file (OTC). Large (~100 MB), so separate from noto-fonts.
+
+[package]
+name    = "noto-fonts-cjk"
+version = "2.004"
+release = 1
+system  = false
+license = "OFL-1.1"
+
+[[source]]
+url  = "https://github.com/notofonts/noto-cjk/releases/download/Sans2.004/03_NotoSansCJK-OTC.zip"
+file = "NotoSansCJK-2.004-OTC.zip"
