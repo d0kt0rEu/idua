@@ -391,11 +391,26 @@ fn read_pkgdef(path: &Path) -> Result<String, String> {
     Err(format!("{} has no .pwpm/pkg.def", path.display()))
 }
 
-/// pwpm --index <dir> --key <secret key> --files <url>: write <dir>/index.toml,
-/// signed, listing the newest version of every package in <dir>.
-pub fn make_index(dir: &Path, key: &Path, files_url: &str, ui: &mut Ui) -> Result<(), String> {
+/// pwpm --index <dir> --key <secret key> --files <url> [--merge <index.toml>]:
+/// write <dir>/index.toml, signed, listing the newest version of every package
+/// in <dir>. With --merge, the packages of an index signed by the same key
+/// are listed too (unless <dir> has a newer one): the repo's current index
+/// plus what's new, so publishing never needs a copy of every package.
+pub fn make_index(dir: &Path, key: &Path, files_url: &str, merge: Option<&Path>, ui: &mut Ui) -> Result<(), String> {
     let key = sign::load_secret(key)?;
     let mut newest: BTreeMap<(String, String), Entry> = BTreeMap::new();
+    if let Some(m) = merge {
+        let signed = fs::read_to_string(m).map_err(|e| format!("can't read {}: {e}", m.display()))?;
+        let text = sign::verify(&signed, &[key.verifying_key()])
+            .map_err(|e| format!("{}: {e} (it must be signed by this key)", m.display()))?;
+        let old: Index = toml::from_str(text).map_err(|e| format!("{}: {e}", m.display()))?;
+        if old.files.trim_end_matches('/') != files_url.trim_end_matches('/') {
+            return Err(format!("{} lists files under {}, not {files_url}", m.display(), old.files));
+        }
+        for e in old.packages {
+            newest.insert((e.name.clone(), e.arch.clone()), e);
+        }
+    }
     let mut paths: Vec<PathBuf> = fs::read_dir(dir)
         .map_err(|e| format!("can't read {}: {e}", dir.display()))?
         .flatten()

@@ -7,6 +7,10 @@
 #   ~/idua/scripts/publish.sh some.pkg.tar.zst or a package file
 #   ~/idua/scripts/publish.sh                  just re-sign and push the index
 #
+# The new index is the current one (ppr's x86_64/index.toml) plus what's new,
+# so no copy of the whole repo is needed: GitHub Actions publishes the same
+# way (ci.yml), with the key in PPR_SIGNING_KEY and a token in GH_TOKEN.
+#
 # How the repo works (docs/ppr.md has more):
 #   - every package file is an asset of ppr's release "x86_64"
 #   - ppr's x86_64/index.toml lists them all (version, dependencies, size,
@@ -22,8 +26,7 @@ here=$(dirname "$(readlink -f "$0")")
 REPO=${REPO:-d0kt0rEu/ppr}
 TAG=${TAG:-x86_64}                                    # the release, and the index's folder
 PPR=${PPR:-$HOME/ppr}                                 # a checkout of ppr
-MIRROR=${MIRROR:-$HOME/.cache/pwpm-publish/$TAG}      # a copy of every published package
-KEY=${KEY:-$HOME/.config/pwpm/ppr.key}                # the secret signing key
+KEY=${KEY:-$HOME/.config/pwpm/ppr.key}                # the secret signing key (or PPR_SIGNING_KEY: its hex)
 PKGS=${PKGS:-/mnt/lfs/sources/packages}               # where builds land
 PWPM=${PWPM:-$here/../pwpm/target/release/pwpm}
 PUBKEY_IN_REPO=$here/../recipes/idua-base/files/usr/share/pwpm/keys/ppr.pub
@@ -33,10 +36,17 @@ need() { command -v "$1" >/dev/null || { echo "$1 is missing: sudo pacman -S --n
 need gh github-cli
 need zstd zstd
 [ "$(id -u)" -ne 0 ] || { echo "Run me as yourself, not with sudo (gh needs your login)."; exit 1; }
-gh auth status >/dev/null 2>&1 || { echo "gh isn't logged in: gh auth login"; exit 1; }
+gh auth status >/dev/null 2>&1 || { echo "gh isn't logged in: gh auth login (or GH_TOKEN)"; exit 1; }
 # The pwpm that signs the index must read the packages' pkg.def, so it's
 # always the current source (cargo does nothing when it's up to date).
-(cd "$here/../pwpm" && cargo build --release -q)
+[ -n "${PWPM_PREBUILT:-}" ] || (cd "$here/../pwpm" && cargo build --release -q)
+stage=$(mktemp -d "${TMPDIR:-/tmp}/publish.XXXXXX")
+trap 'rm -rf "$stage"' EXIT
+# In GitHub Actions the key comes as a secret, never as a file in the repo
+if [ -n "${PPR_SIGNING_KEY:-}" ]; then
+    KEY=$stage/ppr.key
+    (umask 077; echo "$PPR_SIGNING_KEY" > "$KEY")
+fi
 
 setup() {
     if [ -f "$KEY" ]; then
@@ -77,21 +87,20 @@ if [ "${1:-}" = --setup ]; then
     setup
     exit 0
 fi
-[ -f "$KEY" ] && [ -d "$PPR/.git" ] || { echo "Run $0 --setup first."; exit 1; }
+[ -f "$KEY" ] || { echo "No signing key ($KEY): run $0 --setup first."; exit 1; }
+if [ ! -d "$PPR/.git" ]; then
+    gh repo clone "$REPO" "$PPR" -- -q
+fi
+gh auth setup-git >/dev/null 2>&1 || true
+git -C "$PPR" config user.name >/dev/null || git -C "$PPR" config user.name "ppr publisher"
+git -C "$PPR" config user.email >/dev/null || git -C "$PPR" config user.email "ppr@users.noreply.github.com"
+git -C "$PPR" pull -q --rebase
+index=$PPR/$TAG/index.toml
 
-# 1. What's in the release already, so a new machine (or an empty mirror)
-#    still signs an index that lists everything.
-mkdir -p "$MIRROR"
-mapfile -t assets < <(gh release view "$TAG" -R "$REPO" --json assets -q '.assets[].name')
-for a in "${assets[@]}"; do
-    case $a in *.pkg.tar.zst) ;; *) continue ;; esac
-    if [ ! -f "$MIRROR/$a" ]; then
-        echo "↓ $a (published earlier, not in the local copy)"
-        gh release download "$TAG" -R "$REPO" -p "$a" -D "$MIRROR"
-    fi
-done
+# What's published already: the files the current index names
+published() { [ -f "$index" ] && grep -qxF "file = \"$1\"" <(sed -n '/^\[\[package\]\]/,$p' "$index"); }
 
-# 2. The packages asked for, recompressed small for downloading
+# 1. The packages asked for, recompressed small for downloading
 #    (zstd -19; local builds use -3 to pack fast).
 newest() { # newest file for a package name in $PKGS
     find "$PKGS" -maxdepth 1 -name "$1-[0-9]*-*-x86_64.pkg.tar.zst" -printf '%f\n' |
@@ -109,21 +118,21 @@ for arg in "$@"; do
         src=$PKGS/$f
     fi
     name=${src##*/}
-    if [ -f "$MIRROR/$name" ]; then
+    if published "$name"; then
         echo "✓ $name is published already (raise the release to publish a new build)"
         continue
     fi
     echo "=== $name: recompressing for the repo ==="
-    zstd -q -d -c "$src" | zstd -q -19 -T0 -o "$MIRROR/$name.part"
-    mv "$MIRROR/$name.part" "$MIRROR/$name"
-    echo "    $(du -h "$src" | cut -f1) → $(du -h "$MIRROR/$name" | cut -f1)"
-    new+=("$MIRROR/$name")
+    zstd -q -d -c "$src" | zstd -q -19 -T0 -o "$stage/$name"
+    echo "    $(du -h "$src" | cut -f1) → $(du -h "$stage/$name" | cut -f1)"
+    new+=("$stage/$name")
 done
 
-# 3. Upload them (the index goes last).
+# 2. Upload them (the index goes last). --clobber: a file left by a run
+#    that stopped before its index went up.
 if [ ${#new[@]} -gt 0 ]; then
     echo "=== uploading ${#new[@]} package(s) ==="
-    gh release upload "$TAG" -R "$REPO" "${new[@]}"
+    gh release upload "$TAG" -R "$REPO" --clobber "${new[@]}"
     mapfile -t assets < <(gh release view "$TAG" -R "$REPO" --json assets -q '.assets[].name')
     for f in "${new[@]}"; do
         printf '%s\n' "${assets[@]}" | grep -qxF "${f##*/}" ||
@@ -131,16 +140,28 @@ if [ ${#new[@]} -gt 0 ]; then
     done
 fi
 
-# 4. Sign the index and push it.
-"$PWPM" --index "$MIRROR" --key "$KEY" --files "$FILES_URL" --progress classic
-git -C "$PPR" pull -q --rebase
-cp "$MIRROR/index.toml" "$PPR/$TAG/index.toml"
+# 3. Sign the index (the current one plus the new packages) and push it.
+merge=()
+[ -f "$index" ] && merge=(--merge "$index")
+"$PWPM" --index "$stage" --key "$KEY" --files "$FILES_URL" "${merge[@]}" --progress classic
+mkdir -p "$PPR/$TAG"
+cp "$stage/index.toml" "$index"
 git -C "$PPR" add "$TAG/index.toml"
 if git -C "$PPR" diff --cached --quiet; then
     echo "✓ index unchanged"
 else
     names=$(for f in "${new[@]}"; do basename "$f" .pkg.tar.zst; done | tr '\n' ' ')
     git -C "$PPR" commit -qm "index: ${names:-re-signed}"
-    git -C "$PPR" push -q origin HEAD
+    # Another publisher (GitHub Actions, or you) may have pushed meanwhile:
+    # sign again on top of theirs
+    if ! git -C "$PPR" push -q origin HEAD 2>/dev/null; then
+        git -C "$PPR" reset -q --hard HEAD~1
+        git -C "$PPR" pull -q --rebase
+        "$PWPM" --index "$stage" --key "$KEY" --files "$FILES_URL" --merge "$index" --progress classic
+        cp "$stage/index.toml" "$index"
+        git -C "$PPR" add "$TAG/index.toml"
+        git -C "$PPR" commit -qm "index: ${names:-re-signed}"
+        git -C "$PPR" push -q origin HEAD
+    fi
     echo "✓ index pushed: pwpm -y on Idua sees it within a few minutes (GitHub caches raw files)"
 fi

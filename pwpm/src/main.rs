@@ -20,10 +20,10 @@ use std::{env, fs, process};
 use ui::{Style, Ui, Work};
 
 /// Every option parse_args takes.
-const KNOWN: [&str; 28] = [
+const KNOWN: [&str; 29] = [
     "-b", "--build", "-i", "--install", "-U", "--update", "-Ua", "-Us", "-Uas", "-Usa", "-y", "--refresh",
     "-f", "--find", "-q", "--query", "-o", "--owns", "-l", "--list", "--keygen", "--index", "--key", "--files",
-    "--root", "--progress", "--repo", "--overwrite",
+    "--root", "--progress", "--repo", "--overwrite", "--merge",
 ];
 
 const USAGE: &str = "usage:
@@ -40,8 +40,9 @@ const USAGE: &str = "usage:
   pwpm -b <dir>/.pwpm/pkg.def [--repo]     pack a package folder
 publishing the repo:
   pwpm --keygen <file>                     new signing key: <file> (secret) and its .pub
-  pwpm --index <dir> --key <file> --files <url>
+  pwpm --index <dir> --key <file> --files <url> [--merge <index.toml>]
                                            sign <dir>/index.toml for the packages in <dir>
+                                           (and those of the index merged in)
 options:
   --root <dir>       work on the system in <dir> instead of /
   --progress map|bars|classic";
@@ -82,6 +83,7 @@ struct Options<'a> {
     overwrite: bool,
     key: Option<&'a str>,
     files: Option<&'a str>,
+    merge: Option<&'a str>,
 }
 
 /// zstd level 19 needs roughly this much memory per thread.
@@ -157,7 +159,7 @@ fn main() {
         Action::Owner(path) => owner(root, path),
         Action::Keygen(path) => sign::keygen(Path::new(path)),
         Action::Index(dir) => match (opts.key, opts.files) {
-            (Some(key), Some(files)) => repo::make_index(Path::new(dir), Path::new(key), files, &mut ui),
+            (Some(key), Some(files)) => repo::make_index(Path::new(dir), Path::new(key), files, opts.merge.map(Path::new), &mut ui),
             _ => Err("--index needs --key <secret key> and --files <url the packages are under>".to_string()),
         },
     };
@@ -187,6 +189,7 @@ fn parse_args(args: &[String]) -> Option<Options<'_>> {
     let mut overwrite = false;
     let mut key = None;
     let mut files = None;
+    let mut merge = None;
     // The words after args[i] up to the next option: -i a b c
     let words = |i: usize| -> Vec<&str> {
         args[i + 1..].iter().take_while(|a| !a.starts_with('-')).map(|s| s.as_str()).collect()
@@ -240,6 +243,7 @@ fn parse_args(args: &[String]) -> Option<Options<'_>> {
             "--index" => action = Some(Action::Index(next?)),
             "--key" => key = Some(next?),
             "--files" => files = Some(next?),
+            "--merge" => merge = Some(next?),
             "--progress" => style = Style::parse(next?)?,
             "--root" => root = next?,
             "--repo" => {
@@ -254,7 +258,7 @@ fn parse_args(args: &[String]) -> Option<Options<'_>> {
         }
         i += if takes_value { 2 } else { 1 };
     }
-    Some(Options { action: action?, style, level, root, overwrite, key, files })
+    Some(Options { action: action?, style, level, root, overwrite, key, files, merge })
 }
 
 /// pwpm -l: every installed package, with its version.
