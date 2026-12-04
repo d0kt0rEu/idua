@@ -12,5 +12,5 @@ build() {
 
 package() {
     cd "$(cat "$_top/.cwd")"
-    pip3 install --root="$pkgdir" --ignore-installed --no-index --find-links dist --no-user glad2
+    pip3 install --root="$pkgdir" --ignore-installed --no-deps --no-index --find-links dist --no-user glad2
 }

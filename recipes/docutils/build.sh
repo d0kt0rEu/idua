@@ -15,5 +15,5 @@ package() {
     for f in /usr/bin/rst*.py; do
     rm -fv "$pkgdir"/usr/bin/$(basename $f .py)
     done
-    pip3 install --root="$pkgdir" --ignore-installed --no-index --find-links dist --no-user docutils
+    pip3 install --root="$pkgdir" --ignore-installed --no-deps --no-index --find-links dist --no-user docutils
 }

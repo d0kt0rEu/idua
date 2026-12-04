@@ -355,7 +355,7 @@ def _convert_root(cmd, todo):
             k = toks.index("install")
             # --ignore-installed: the build system may have an older copy,
             # and the package must contain the module all the same
-            toks.insert(k + 1, '--root="$pkgdir" --ignore-installed')
+            toks.insert(k + 1, '--root="$pkgdir" --ignore-installed --no-deps')
             return [" ".join(toks)], []
     if base.startswith("python") and "setup.py" in toks and "install" in toks:
         return [cmd + ' --root="$pkgdir"'], []
