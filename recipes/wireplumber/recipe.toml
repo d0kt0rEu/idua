@@ -9,7 +9,7 @@ system  = false
 license = "TODO"
 
 [depends]
-runtime = ["glib2", "pipewire", "linux-pam", "lua"]
+runtime = ["glib2", "pipewire", "lua"]
 
 [[source]]
 url = "https://gitlab.freedesktop.org/pipewire/wireplumber/-/archive/0.5.15/wireplumber-0.5.15.tar.bz2"

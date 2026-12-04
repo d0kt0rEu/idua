@@ -9,7 +9,7 @@ system  = false
 license = "TODO"
 
 [depends]
-runtime = ["exo", "hicolor-icon-theme", "libgudev", "libnotify"]
+runtime = ["exo", "libgudev", "libnotify"]
 
 [[source]]
 url = "https://archive.xfce.org/src/xfce/thunar/4.20/thunar-4.20.9.tar.bz2"

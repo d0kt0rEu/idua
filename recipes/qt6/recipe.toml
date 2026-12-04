@@ -9,7 +9,7 @@ system  = false
 license = "TODO"
 
 [depends]
-runtime = ["xtrans", "libx11", "libxext", "libfs", "libice", "libsm", "libxscrnsaver", "libxt", "libxmu", "libxpm", "libxaw", "libxfixes", "libxcomposite", "libxrender", "libxcursor", "libxdamage", "libfontenc", "libxfont2", "libxft", "libxi", "libxinerama", "libxrandr", "libxres", "libxtst", "libxv", "libxvmc", "libxxf86dga", "libxxf86vm", "libpciaccess", "libxkbfile", "libxshmfence", "libxpresent", "alsa-lib", "glib2", "ffmpeg", "gst10-plugins-base", "gst10-plugins-good", "gst10-plugins-bad", "harfbuzz", "icu", "libjpeg", "libinput", "libpng", "libwebp", "libxkbcommon", "mesa", "mtdev", "wayland"]
+runtime = ["xtrans", "libx11", "libxext", "libfs", "libice", "libsm", "libxscrnsaver", "libxt", "libxmu", "libxpm", "libxaw", "libxfixes", "libxcomposite", "libxrender", "libxcursor", "libxdamage", "libfontenc", "libxfont2", "libxft", "libxi", "libxinerama", "libxrandr", "libxres", "libxtst", "libxv", "libxvmc", "libxxf86dga", "libxxf86vm", "libpciaccess", "libxkbfile", "libxshmfence", "libxpresent", "alsa-lib", "glib2", "ffmpeg", "gst10-plugins-base", "gst10-plugins-bad", "harfbuzz", "icu", "libjpeg", "libinput", "libpng", "libwebp", "libxkbcommon", "mesa", "mtdev", "wayland"]
 
 [[source]]
 url = "https://download.qt.io/archive/qt/6.11/6.11.2/single/qt-everywhere-src-6.11.2.tar.xz"

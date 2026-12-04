@@ -9,7 +9,7 @@ system  = false
 license = "TODO"
 
 [depends]
-runtime = ["glib2", "libical"]
+runtime = ["glib2", "libical", "docutils"]
 
 [[source]]
 url = "https://www.kernel.org/pub/linux/bluetooth/bluez-5.87.tar.xz"

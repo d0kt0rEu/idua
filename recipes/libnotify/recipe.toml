@@ -9,7 +9,7 @@ system  = false
 license = "TODO"
 
 [depends]
-runtime = ["gdk-pixbuf", "gtk4", "notification-daemon", "xfce4-notifyd", "lxqt-notificationd"]
+runtime = ["gdk-pixbuf"]
 
 [[source]]
 url = "https://download.gnome.org/sources/libnotify/0.8/libnotify-0.8.8.tar.xz"

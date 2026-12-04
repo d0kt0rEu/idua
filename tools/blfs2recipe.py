@@ -221,6 +221,12 @@ class Page:
         for p in self.el.iter("para"):
             if p.get("role") in roles:
                 for x in p.iter("xref"):
+                    # "<xref/> (runtime)": needed only to run it, and often
+                    # a circle (a portal and its backends): not a build need
+                    tail = (x.tail or "").lstrip()
+                    if x.get("role") in ("runtime", "nodep") or tail.startswith("(runtime") \
+                            or re.match(r"\((required |needed )?(for|to run) (the )?tests?", tail):
+                        continue
                     out.append(x.get("linkend"))
         return [d for d in dict.fromkeys(out) if d]
 

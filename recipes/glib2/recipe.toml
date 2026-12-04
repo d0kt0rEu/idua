@@ -9,7 +9,7 @@ system  = false
 license = "TODO"
 
 [depends]
-runtime = ["libxslt"]
+runtime = ["docutils", "libxslt"]
 
 [[source]]
 url = "https://download.gnome.org/sources/glib/2.88/glib-2.88.3.tar.xz"

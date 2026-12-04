@@ -9,7 +9,7 @@ system  = false
 license = "TODO"
 
 [depends]
-runtime = ["xkeyboard-config", "libxcb", "wayland", "wayland-protocols"]
+runtime = ["libxcb", "wayland", "wayland-protocols"]
 
 [[source]]
 url = "https://github.com/lfs-book/libxkbcommon/archive/v1.13.2/libxkbcommon-1.13.2.tar.gz"

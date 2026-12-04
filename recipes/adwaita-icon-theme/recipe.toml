@@ -9,7 +9,7 @@ system  = false
 license = "TODO"
 
 [depends]
-runtime = ["gtk3", "gtk4", "librsvg"]
+runtime = ["gtk3", "librsvg"]
 
 [[source]]
 url = "https://download.gnome.org/sources/adwaita-icon-theme/50/adwaita-icon-theme-50.0.tar.xz"

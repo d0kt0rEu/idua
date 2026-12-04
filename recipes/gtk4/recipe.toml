@@ -9,7 +9,7 @@ system  = false
 license = "TODO"
 
 [depends]
-runtime = ["gdk-pixbuf", "graphene", "iso-codes", "libepoxy", "librsvg", "libxkbcommon", "pango", "pygobject3", "wayland-protocols", "gst10-plugins-bad", "glslc", "gst10-plugins-good", "libvpx", "hicolor-icon-theme", "vulkan-loader", "glib2"]
+runtime = ["gdk-pixbuf", "graphene", "iso-codes", "libepoxy", "librsvg", "libxkbcommon", "pango", "pygobject3", "wayland-protocols", "gst10-plugins-bad", "glslc", "vulkan-loader", "glib2"]
 
 [[source]]
 url = "https://download.gnome.org/sources/gtk/4.22/gtk-4.22.4.tar.xz"

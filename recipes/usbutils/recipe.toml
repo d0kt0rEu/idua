@@ -9,7 +9,7 @@ system  = false
 license = "TODO"
 
 [depends]
-runtime = ["libusb", "hwdata"]
+runtime = ["libusb"]
 
 [[source]]
 url = "https://kernel.org/pub/linux/utils/usb/usbutils/usbutils-019.tar.xz"

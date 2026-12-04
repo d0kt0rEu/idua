@@ -98,3 +98,5 @@ thunar
 
 # --- needed by the hand-written recipes (Flatpak)
 gpgme
+appstream
+libxmlb

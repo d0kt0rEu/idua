@@ -9,7 +9,7 @@ system  = false
 license = "TODO"
 
 [depends]
-runtime = ["rust", "llvm"]
+runtime = ["rust"]
 
 [options]
 network = true   # its build downloads its own (locked) dependencies

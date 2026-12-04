@@ -9,7 +9,7 @@ system  = false
 license = "TODO"
 
 [depends]
-runtime = ["dav1d", "libaom", "libass", "freetype2", "libvorbis", "libvpx", "nasm", "alsa-lib", "libva", "sdl2"]
+runtime = ["dav1d", "libaom", "libass", "freetype2", "libvpx", "nasm", "alsa-lib", "libva", "sdl2"]
 
 [[source]]
 url = "https://ffmpeg.org/releases/ffmpeg-9.0.1.tar.xz"
