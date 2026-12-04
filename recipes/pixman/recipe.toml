@@ -1,0 +1,13 @@
+# pixman: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page pixman) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "pixman"
+version = "0.46.4"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://www.cairographics.org/releases/pixman-0.46.4.tar.gz"
+md5 = "c08173c8e1d2cc79428d931c13ffda59"

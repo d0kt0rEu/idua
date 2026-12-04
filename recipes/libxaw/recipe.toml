@@ -1,0 +1,16 @@
+# libxaw: from BLFS 13.1 (xorg7-lib: one of a list of packages built in turn) by tools/blfs2recipe.py.
+# Each depends on the one before it in the book's list, which is the order they build in.
+
+[package]
+name    = "libxaw"
+version = "1.0.16"
+release = 1
+system  = false
+license = "MIT"
+
+[depends]
+runtime = ["fontconfig", "libxcb", "libxpm"]
+
+[[source]]
+url = "https://www.x.org/pub/individual/lib/libXaw-1.0.16.tar.xz"
+md5 = "2a9793533224f92ddad256492265dd82"

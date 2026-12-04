@@ -1,0 +1,13 @@
+# whois: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page whois) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "whois"
+version = "5.6.6"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://github.com/rfc1036/whois/archive/v5.6.6/whois-5.6.6.tar.gz"
+md5 = "a2a62d1184603d4f32e9934c7642b0ad"

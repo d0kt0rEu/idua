@@ -1,0 +1,14 @@
+# idua-system: the whole of an Idua system, as one name to install.
+# No files of its own (a README): its dependencies are the point.
+#   idua-install.sh installs it into a new system:  pwpm -i idua-system --root /mnt
+# The LFS base (every chapter 8 package), then what makes it Idua and boots it.
+
+[package]
+name    = "idua-system"
+version = "1"
+release = 1
+system  = true
+license = "GPL-3.0-or-later"
+
+[depends]
+runtime = ["man-pages", "iana-etc", "glibc", "zlib", "bzip2", "xz", "lz4", "zstd", "file", "readline", "pcre2", "m4", "bc", "flex", "tcl", "expect", "dejagnu", "pkgconf", "binutils", "gmp", "mpfr", "mpc", "attr", "acl", "libcap", "libxcrypt", "shadow", "gcc", "ncurses", "sed", "psmisc", "gettext", "bison", "grep", "bash", "libtool", "gdbm", "gperf", "expat", "inetutils", "less", "perl", "autoconf", "automake", "openssl", "libelf", "libffi", "sqlite", "python", "flit-core", "packaging", "wheel", "setuptools", "ninja", "meson", "kmod", "coreutils", "diffutils", "gawk", "findutils", "groff", "gzip", "iproute2", "kbd", "libpipeline", "make", "patch", "tar", "texinfo", "vim", "markupsafe", "jinja2", "systemd", "dbus", "man-db", "procps-ng", "util-linux", "e2fsprogs", "mpdecimal", "tzdata", "idua-base", "pwpm", "linux", "linux-firmware", "limine", "efibootmgr", "make-ca", "curl", "iwd", "sudo"]

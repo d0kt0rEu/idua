@@ -1,0 +1,13 @@
+# inih: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page inih) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "inih"
+version = "62"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://github.com/benhoyt/inih/archive/r62/inih-r62.tar.gz"
+md5 = "c0c6982525958a0376a3cb5bfbee14a0"

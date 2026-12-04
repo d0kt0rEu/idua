@@ -1,0 +1,16 @@
+# brotli: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page brotli) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "brotli"
+version = "1.2.0"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["cmake"]
+
+[[source]]
+url = "https://github.com/google/brotli/archive/v1.2.0/brotli-1.2.0.tar.gz"
+md5 = "8fbfae9a5ecbc278ae7f761ecb6d1285"

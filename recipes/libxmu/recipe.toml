@@ -1,0 +1,16 @@
+# libxmu: from BLFS 13.1 (xorg7-lib: one of a list of packages built in turn) by tools/blfs2recipe.py.
+# Each depends on the one before it in the book's list, which is the order they build in.
+
+[package]
+name    = "libxmu"
+version = "1.3.1"
+release = 1
+system  = false
+license = "MIT"
+
+[depends]
+runtime = ["fontconfig", "libxcb", "libxt"]
+
+[[source]]
+url = "https://www.x.org/pub/individual/lib/libXmu-1.3.1.tar.xz"
+md5 = "1ef8065f0284e76c2238770365012ab2"

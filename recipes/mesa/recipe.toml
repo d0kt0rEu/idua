@@ -1,0 +1,19 @@
+# mesa: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page mesa) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "mesa"
+version = "26.1.7"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["xtrans", "libx11", "libxext", "libfs", "libice", "libsm", "libxscrnsaver", "libxt", "libxmu", "libxpm", "libxaw", "libxfixes", "libxcomposite", "libxrender", "libxcursor", "libxdamage", "libfontenc", "libxfont2", "libxft", "libxi", "libxinerama", "libxrandr", "libxres", "libxtst", "libxv", "libxvmc", "libxxf86dga", "libxxf86vm", "libpciaccess", "libxkbfile", "libxshmfence", "libxpresent", "libdrm", "mako", "pyyaml", "glslang", "libva", "llvm", "wayland-protocols", "spirv-llvm-translator", "vulkan-loader", "cbindgen", "rust-bindgen"]
+
+[[source]]
+url = "https://mesa.freedesktop.org/archive/mesa-26.1.7.tar.xz"
+md5 = "1a3ea044abc823e2db8c6041e5adcc4f"
+
+[[source]]
+url = "https://www.linuxfromscratch.org/patches/blfs/svn/mesa-add_xdemos-5.patch"

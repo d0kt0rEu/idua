@@ -1,0 +1,16 @@
+# docbook: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page DocBook) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "docbook"
+version = "4.5"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["libxml2"]
+
+[[source]]
+url = "https://archive.docbook.org/xml/4.5/docbook-xml-4.5.zip"
+md5 = "03083e288e87a7e829e437358da7ef9e"

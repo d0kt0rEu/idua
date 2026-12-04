@@ -1,0 +1,16 @@
+# libvpx: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page libvpx) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "libvpx"
+version = "1.16.0"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://github.com/webmproject/libvpx/archive/v1.16.0/libvpx-1.16.0.tar.gz"
+md5 = "fb51551487ecfdec93f3d243b7fb1a67"
+
+[[source]]
+url = "https://www.linuxfromscratch.org/patches/blfs/svn/libvpx-1.16.0-security_fix-1.patch"

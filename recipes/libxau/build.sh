@@ -1,0 +1,20 @@
+# libxau 1.0.12, as in BLFS (page libXau)
+# shellcheck shell=bash disable=SC2154,SC2164
+
+XORG_PREFIX=/usr
+XORG_CONFIG="--prefix=/usr --sysconfdir=/etc --localstatedir=/var --disable-static"
+
+_top=$PWD   # the work folder: install-recipe.sh starts each step there
+
+build() {
+    tar -xf "$SOURCES/libXau-1.0.12.tar.xz"
+    cd "$(find . -mindepth 1 -maxdepth 1 -type d | head -n1)"
+    ./configure $XORG_CONFIG &&
+    make
+    pwd > "$_top/.cwd"
+}
+
+package() {
+    cd "$(cat "$_top/.cwd")"
+    make DESTDIR="$pkgdir" install
+}

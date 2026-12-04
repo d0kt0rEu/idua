@@ -1,0 +1,16 @@
+# libxvmc: from BLFS 13.1 (xorg7-lib: one of a list of packages built in turn) by tools/blfs2recipe.py.
+# Each depends on the one before it in the book's list, which is the order they build in.
+
+[package]
+name    = "libxvmc"
+version = "1.0.15"
+release = 1
+system  = false
+license = "MIT"
+
+[depends]
+runtime = ["fontconfig", "libxcb", "libxv"]
+
+[[source]]
+url = "https://www.x.org/pub/individual/lib/libXvMC-1.0.15.tar.xz"
+md5 = "de4227c5722a8f5ca5748f3ef524aeee"

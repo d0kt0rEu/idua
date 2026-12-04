@@ -1,0 +1,16 @@
+# harfbuzz: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page harfbuzz) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "harfbuzz"
+version = "14.3.1"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["freetype2", "glib2", "graphite2", "icu"]
+
+[[source]]
+url = "https://github.com/harfbuzz/harfbuzz/releases/download/14.3.1/harfbuzz-14.3.1.tar.xz"
+md5 = "4baccda978c92e5f27702ed8b3ceefa7"

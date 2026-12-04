@@ -1,0 +1,13 @@
+# liblinear: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page liblinear) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "liblinear"
+version = "250"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://github.com/cjlin1/liblinear/archive/v250/liblinear-250.tar.gz"
+md5 = "53ffb394295c7f766adc200a603d6e0d"

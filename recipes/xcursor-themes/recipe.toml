@@ -1,0 +1,16 @@
+# xcursor-themes: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page xcursor-themes) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "xcursor-themes"
+version = "1.0.7"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["iceauth", "mkfontscale", "sessreg", "setxkbmap", "smproxy", "xauth", "xcmsdb", "xcursorgen", "xdpyinfo", "xdriinfo", "xev", "xgamma", "xhost", "xinput", "xkbcomp", "xkbevd", "xkbutils", "xkill", "xlsatoms", "xlsclients", "xmessage", "xmodmap", "xpr", "xprop", "xrandr", "xrdb", "xrefresh", "xset", "xsetroot", "xvinfo", "xwd", "xwininfo", "xwud"]
+
+[[source]]
+url = "https://www.x.org/pub/individual/data/xcursor-themes-1.0.7.tar.xz"
+md5 = "070993be1f010b09447ea24bab2c9846"

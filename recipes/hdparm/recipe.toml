@@ -1,0 +1,13 @@
+# hdparm: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page hdparm) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "hdparm"
+version = "9.65"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://downloads.sourceforge.net/hdparm/hdparm-9.65.tar.gz"
+md5 = "6d6d039d61ec995b1ec72ddce0b1853b"

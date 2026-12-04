@@ -1,0 +1,20 @@
+# limine: the boot loader Idua uses (UEFI, x86-64). Installs the EFI program
+# to /usr/share/limine/BOOTX64.EFI and the `limine` tool; idua-install puts
+# it on the EFI partition, and idua-kernel writes Idua's entries.
+# Built with GCC and binutils (TOOLCHAIN_FOR_TARGET empty), not LLVM.
+# Not in BLFS: https://github.com/limine-bootloader/limine
+# The sha256 is of the release tarball downloaded from GitHub on 2026-12-03.
+
+[package]
+name    = "limine"
+version = "12.11.3"
+release = 1
+system  = true
+license = "BSD-2-Clause"
+
+[depends]
+build = ["nasm"]
+
+[[source]]
+url = "https://github.com/limine-bootloader/limine/releases/download/v12.11.3/limine-12.11.3.tar.xz"
+sha256 = "5e910a82d49cd5006d7ef4cefdeed4851d1bfb0d47429a637910399b12d852f3"

@@ -1,0 +1,16 @@
+# libksba: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page libksba) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "libksba"
+version = "1.8.0"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["libgpg-error"]
+
+[[source]]
+url = "https://www.gnupg.org/ftp/gcrypt/libksba/libksba-1.8.0.tar.bz2"
+md5 = "182951961170c12f6569454717a1383a"

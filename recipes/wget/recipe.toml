@@ -1,0 +1,13 @@
+# wget: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page wget) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "wget"
+version = "1.25.0"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://ftpmirror.gnu.org/wget/wget-1.25.0.tar.gz"
+md5 = "c70ba58b36f944e8ba1d655ace552881"

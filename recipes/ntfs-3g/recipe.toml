@@ -1,0 +1,13 @@
+# ntfs-3g: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page ntfs-3g) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "ntfs-3g"
+version = "2026.7.7"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://github.com/tuxera/ntfs-3g/archive/2026.7.7/ntfs-3g-2026.7.7.tar.gz"
+md5 = "254f0eae638ae2f1f0e24f0b76dd1dfc"

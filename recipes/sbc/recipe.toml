@@ -1,0 +1,13 @@
+# sbc: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page sbc) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "sbc"
+version = "2.2"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://www.kernel.org/pub/linux/bluetooth/sbc-2.2.tar.xz"
+md5 = "f3f1a4e69249241801bc8ddd6050de23"

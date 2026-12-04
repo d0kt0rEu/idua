@@ -1,0 +1,13 @@
+# popt: command-line option parsing (efibootmgr needs it).
+# BLFS: https://www.linuxfromscratch.org/blfs/view/stable-systemd/general/popt.html
+
+[package]
+name    = "popt"
+version = "1.19"
+release = 1
+system  = false
+license = "MIT"
+
+[[source]]
+url = "https://ftp.osuosl.org/pub/rpm/popt/releases/popt-1.x/popt-1.19.tar.gz"
+md5 = "eaa2135fddb6eb03f2c87ee1823e5a78"

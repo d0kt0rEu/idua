@@ -1,0 +1,16 @@
+# bind-utils: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page bind-utils) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "bind-utils"
+version = "9.20.27"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["liburcu", "libuv", "json-c"]
+
+[[source]]
+url = "https://ftp.isc.org/isc/bind9/9.20.27/bind-9.20.27.tar.xz"
+md5 = "0a05c630261429e9da8b012314507b05"

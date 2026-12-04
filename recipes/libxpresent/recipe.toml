@@ -1,0 +1,16 @@
+# libxpresent: from BLFS 13.1 (xorg7-lib: one of a list of packages built in turn) by tools/blfs2recipe.py.
+# Each depends on the one before it in the book's list, which is the order they build in.
+
+[package]
+name    = "libxpresent"
+version = "1.0.2"
+release = 1
+system  = false
+license = "MIT"
+
+[depends]
+runtime = ["fontconfig", "libxcb", "libxshmfence"]
+
+[[source]]
+url = "https://www.x.org/pub/individual/lib/libXpresent-1.0.2.tar.xz"
+md5 = "53b72ce969745f8d3e41175d6549ce0b"

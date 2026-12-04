@@ -1,0 +1,19 @@
+# nss: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page nss) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "nss"
+version = "3.126.1"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["nspr"]
+
+[[source]]
+url = "https://archive.mozilla.org/pub/security/nss/releases/NSS_3_126_1_RTM/src/nss-3.126.1.tar.gz"
+md5 = "0ca322cec564a53ac5a59ce130d96f46"
+
+[[source]]
+url = "https://www.linuxfromscratch.org/patches/blfs/svn/nss-standalone-1.patch"

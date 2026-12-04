@@ -1,0 +1,16 @@
+# qt6: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page qt6) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "qt6"
+version = "6.11.2"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["xtrans", "libx11", "libxext", "libfs", "libice", "libsm", "libxscrnsaver", "libxt", "libxmu", "libxpm", "libxaw", "libxfixes", "libxcomposite", "libxrender", "libxcursor", "libxdamage", "libfontenc", "libxfont2", "libxft", "libxi", "libxinerama", "libxrandr", "libxres", "libxtst", "libxv", "libxvmc", "libxxf86dga", "libxxf86vm", "libpciaccess", "libxkbfile", "libxshmfence", "libxpresent", "alsa-lib", "glib2", "ffmpeg", "gst10-plugins-base", "gst10-plugins-bad", "harfbuzz", "icu", "libjpeg", "libinput", "libpng", "libwebp", "libxkbcommon", "mesa", "mtdev", "wayland"]
+
+[[source]]
+url = "https://download.qt.io/archive/qt/6.11/6.11.2/single/qt-everywhere-src-6.11.2.tar.xz"
+md5 = "669c1f3a41c37fdda389094882044d7a"

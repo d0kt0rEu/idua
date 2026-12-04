@@ -1,0 +1,16 @@
+# libx11: from BLFS 13.1 (xorg7-lib: one of a list of packages built in turn) by tools/blfs2recipe.py.
+# Each depends on the one before it in the book's list, which is the order they build in.
+
+[package]
+name    = "libx11"
+version = "1.8.13"
+release = 1
+system  = false
+license = "MIT"
+
+[depends]
+runtime = ["fontconfig", "libxcb", "xtrans"]
+
+[[source]]
+url = "https://www.x.org/pub/individual/lib/libX11-1.8.13.tar.xz"
+md5 = "b617a053d2003cc81309f4e13d01379c"

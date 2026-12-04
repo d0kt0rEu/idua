@@ -1,0 +1,16 @@
+# adwaita-icon-theme: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page adwaita-icon-theme) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "adwaita-icon-theme"
+version = "50.0"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["gtk3", "librsvg"]
+
+[[source]]
+url = "https://download.gnome.org/sources/adwaita-icon-theme/50/adwaita-icon-theme-50.0.tar.xz"
+md5 = "a03d8d68377a88fcf06e090ba6a6ec2f"

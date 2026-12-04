@@ -1,0 +1,16 @@
+# libnftnl: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page libnftnl) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "libnftnl"
+version = "0"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["libmnl"]
+
+[[source]]
+url = "https://netfilter.org/projects/libnftnl/files/libnftnl-.tar.bz2"
+md5 = "a72ae260f7da9c223ad5d4fa036a8f84"

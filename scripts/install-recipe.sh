@@ -36,33 +36,38 @@ pkg=$(key name) ver=$(key version) rel=$(key release) license=$(key license)
 # system = true: part of the system itself (updated with pwpm -Us)
 system=$(key system); system=${system:-false}
 case $system in true|false) ;; *) echo "recipe.toml: system must be true or false"; exit 1 ;; esac
-depends=$(awk -F= '/^\[depends\]/ { d = 1; next } /^\[/ { d = 0 } d && $1 ~ /^runtime *$/ { sub(/^[^=]*= *\[/, ""); sub(/\].*$/, ""); print }' "$toml")
+deplist() { awk -F= -v k="$1" '/^\[depends\]/ { d = 1; next } /^\[/ { d = 0 } d && $1 ~ "^"k" *$" { sub(/^[^=]*= *\[/, ""); sub(/\].*$/, ""); print }' "$toml"; }
+depends=$(deplist runtime)
+# build = [...]: needed only to build it (cmake), so not in the package's pkg.def
+builddeps=$(deplist build)
 strip=$(awk -F= '/^\[options\]/ { o = 1; next } /^\[/ { o = 0 } o && $1 ~ /^strip *$/ { gsub(/[ "]/, "", $2); print $2 }' "$toml")
 
 # Dependencies that aren't installed yet: build them first.
 missing=""
-for d in $(echo "$depends" | tr -d '",'); do
+for d in $(echo "$depends $builddeps" | tr -d '",'); do
     pwpm -l | grep "^$d " >/dev/null || missing="$missing $d"
 done
 [ -z "$missing" ] || { echo "$pkg needs:$missing (install those recipes first)"; exit 1; }
 
 # 1. Sources: one [[source]] table per file, with url and sha256 and/or md5.
-awk '/^\[\[source\]\]/ { if (u != "") print u "|" s "|" m; u = s = m = ""; t = 1; next }
-     /^\[/ { if (u != "") print u "|" s "|" m; u = s = m = ""; t = 0; next }
+awk '/^\[\[source\]\]/ { if (u != "") print u "|" s "|" m "|" f; u = s = m = f = ""; t = 1; next }
+     /^\[/ { if (u != "") print u "|" s "|" m "|" f; u = s = m = f = ""; t = 0; next }
+     t && /^file *=/ { f = $0; sub(/^[^"]*"/, "", f); sub(/".*$/, "", f) }
      t && /^url *=/ { u = $0; sub(/^[^"]*"/, "", u); sub(/".*$/, "", u) }
      t && /^sha256 *=/ { s = $0; sub(/^[^"]*"/, "", s); sub(/".*$/, "", s) }
      t && /^md5 *=/ { m = $0; sub(/^[^"]*"/, "", m); sub(/".*$/, "", m) }
-     END { if (u != "") print u "|" s "|" m }' "$toml" |
-while IFS='|' read -r url sha md5; do
-    file=$SOURCES/${url##*/}
+     END { if (u != "") print u "|" s "|" m "|" f }' "$toml" |
+while IFS='|' read -r url sha md5 fname; do
+    fname=${fname:-${url##*/}}
+    file=$SOURCES/$fname
     [ -f "$file" ] || { echo "Missing source $file: run fetch-sources.sh $name on Arch."; exit 1; }
     if [ -n "$sha" ]; then
         echo "$sha  $file" | sha256sum -c --quiet || exit 1
     elif [ -n "$md5" ]; then
         echo "$md5  $file" | md5sum -c --quiet || exit 1
-        echo "note: ${url##*/} matches its md5; record its sha256 in recipe.toml: $(sha256sum "$file" | cut -d' ' -f1)"
+        echo "note: $fname matches its md5; record its sha256 in recipe.toml: $(sha256sum "$file" | cut -d' ' -f1)"
     else
-        echo "note: ${url##*/} has no checksum in recipe.toml (fetched over HTTPS)"
+        echo "note: $fname has no checksum in recipe.toml (fetched over HTTPS)"
     fi
 done
 

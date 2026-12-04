@@ -1,0 +1,16 @@
+# efivar: reading and writing UEFI variables (efibootmgr needs it).
+# BLFS: https://www.linuxfromscratch.org/blfs/view/stable-systemd/postlfs/efivar.html
+
+[package]
+name    = "efivar"
+version = "39"
+release = 1
+system  = false
+license = "LGPL-2.1-or-later"
+
+[[source]]
+url  = "https://github.com/rhboot/efivar/archive/39/efivar-39.tar.gz"
+md5  = "a8fc3e79336cd6e738ab44f9bc96a5aa"
+
+[[source]]
+url = "https://www.linuxfromscratch.org/patches/blfs/13.1/efivar-39-upstream_fixes-1.patch"

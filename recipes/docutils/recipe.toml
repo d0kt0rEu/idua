@@ -1,0 +1,13 @@
+# docutils: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page docutils) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "docutils"
+version = "0.23"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/source/d/docutils/docutils-0.23.tar.gz"
+md5 = "39d10acfd1fc81b87f5de84418b88be9"

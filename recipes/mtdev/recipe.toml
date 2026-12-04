@@ -1,0 +1,13 @@
+# mtdev: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page mtdev) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "mtdev"
+version = "1.1.7"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://bitmath.org/code/mtdev/mtdev-1.1.7.tar.bz2"
+md5 = "483ed7fdf7c1e7b7375c05a62848cce7"

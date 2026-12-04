@@ -29,9 +29,11 @@ pwpm doesn't build recipes yet; two scripts do its job:
   installing the package from the repo, so it must be safe to run again and can't rely on `$SOURCES`.
 
 `recipe.toml` today: `[package]` name, version, release, license, and `system = true` for the system
-itself (base, kernel, firmware: updated only with `pwpm -Us`; default false); `[depends] runtime = [...]` (must be
-installed first); `[[source]]` url + sha256/md5; `[options] strip = false` where stripping would break
-files (firmware). Keep each key on one line.
+itself (base, kernel, firmware: updated only with `pwpm -Us`; default false); `[depends] runtime = [...]`
+(must be installed first, and goes into the package) and `build = [...]` (needed only to build it, like
+cmake); `[[source]]` url + sha256/md5, optional `file` (the name to keep it under, for URLs ending in a bare
+`v1.2.3.tar.gz`) and `mirrors`; `[options] strip = false` where stripping would break files (firmware).
+Keep each key on one line (except `mirrors`).
 
 A recipe made only of files keeps them in `files/` (see `idua-base`). Dotfiles are stored without their
 dot and renamed in `package()`.

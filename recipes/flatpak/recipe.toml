@@ -1,0 +1,16 @@
+# flatpak: sandboxed desktop apps (and the way to Steam on Idua)
+# Not in BLFS: written by hand from upstream's own build instructions.
+
+[package]
+name    = "flatpak"
+version = "1.19.4"
+release = 1
+system  = false
+license = "LGPL-2.1-or-later"
+
+[depends]
+runtime = ["ostree", "bubblewrap", "xdg-dbus-proxy", "appstream", "json-glib", "polkit", "gpgme", "libseccomp", "fuse3", "libxmlb", "libarchive", "glib2"]
+
+[[source]]
+url = "https://github.com/flatpak/flatpak/releases/download/1.19.4/flatpak-1.19.4.tar.xz"
+sha256 = "57e2c9d972878660bfe1030d226653f0875cbecd46da5010dabc2731a88921f2"

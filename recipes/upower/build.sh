@@ -1,0 +1,24 @@
+# upower 1.91.3, as in BLFS (page upower)
+# shellcheck shell=bash disable=SC2154,SC2164
+
+_top=$PWD   # the work folder: install-recipe.sh starts each step there
+
+build() {
+    tar -xf "$SOURCES/upower-v1.91.3.tar.bz2"
+    cd "$(find . -mindepth 1 -maxdepth 1 -type d | head -n1)"
+    mkdir build               &&
+    cd    build               &&
+
+    meson setup ..            \
+          --prefix=/usr       \
+          --buildtype=release \
+          -D gtk-doc=false    \
+          -D man=false        &&
+    ninja
+    pwd > "$_top/.cwd"
+}
+
+package() {
+    cd "$(cat "$_top/.cwd")"
+    DESTDIR="$pkgdir" ninja install
+}

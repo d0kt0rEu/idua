@@ -1,0 +1,16 @@
+# gnome-desktop: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page gnome-desktop) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "gnome-desktop"
+version = "44.5"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["gsettings-desktop-schemas", "iso-codes", "libseccomp", "xkeyboard-config"]
+
+[[source]]
+url = "https://download.gnome.org/sources/gnome-desktop/44/gnome-desktop-44.5.tar.xz"
+md5 = "d99550c41db721f4a7f302bd95eef5c2"

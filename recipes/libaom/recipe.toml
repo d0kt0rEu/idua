@@ -1,0 +1,13 @@
+# libaom: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page libaom) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "libaom"
+version = "3.14.1"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://storage.googleapis.com/aom-releases/libaom-3.14.1.tar.gz"
+md5 = "4a689bbc27ec095d253ed8d241077ad5"

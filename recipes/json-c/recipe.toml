@@ -1,0 +1,16 @@
+# json-c: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page json-c) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "json-c"
+version = "0.19"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["cmake"]
+
+[[source]]
+url = "https://s3.amazonaws.com/json-c_releases/releases/json-c-0.19.tar.gz"
+md5 = "5678f1373ba51e0041b574c0411c696b"

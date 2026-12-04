@@ -1,0 +1,16 @@
+# mupdf: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page mupdf) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "mupdf"
+version = "1.26.12"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["xtrans", "libx11", "libxext", "libfs", "libice", "libsm", "libxscrnsaver", "libxt", "libxmu", "libxpm", "libxaw", "libxfixes", "libxcomposite", "libxrender", "libxcursor", "libxdamage", "libfontenc", "libxfont2", "libxft", "libxi", "libxinerama", "libxrandr", "libxres", "libxtst", "libxv", "libxvmc", "libxxf86dga", "libxxf86vm", "libpciaccess", "libxkbfile", "libxshmfence", "libxpresent", "brotli", "freeglut", "harfbuzz", "libjpeg", "openjpeg2"]
+
+[[source]]
+url = "https://www.mupdf.com/downloads/archive/mupdf-1.26.12-source.tar.gz"
+md5 = "d10eb7e1ef0f4a44f5c14a29b9d6f906"

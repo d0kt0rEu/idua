@@ -1,0 +1,13 @@
+# libusb: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page libusb) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "libusb"
+version = "1.0.30"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://github.com/libusb/libusb/releases/download/v1.0.30/libusb-1.0.30.tar.bz2"
+md5 = "b0b0bacc2c6919515db8e863f0517db8"

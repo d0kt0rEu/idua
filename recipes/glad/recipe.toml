@@ -1,0 +1,13 @@
+# glad: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page glad) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "glad"
+version = "2.0.8"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://github.com/Dav1dde/glad/archive/v2.0.8/glad-2.0.8.tar.gz"
+md5 = "028c39d581e6b53e53871f1dc21cf442"

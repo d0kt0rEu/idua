@@ -1,0 +1,23 @@
+# glib2: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page glib2) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "glib2"
+version = "2.88.3"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["docutils", "libxslt"]
+
+[[source]]
+url = "https://download.gnome.org/sources/glib/2.88/glib-2.88.3.tar.xz"
+md5 = "b61c04cfbf55b0d24fbe64e4ac9e9d56"
+
+[[source]]
+url = "https://download.gnome.org/sources/gobject-introspection/1.86/gobject-introspection-1.86.0.tar.xz"
+md5 = "fa0f2ae76868bf35ff725f940d75ec16"
+
+[[source]]
+url = "https://www.linuxfromscratch.org/patches/blfs/svn/glib-skip_warnings-1.patch"

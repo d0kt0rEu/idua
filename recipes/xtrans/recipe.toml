@@ -1,0 +1,16 @@
+# xtrans: from BLFS 13.1 (xorg7-lib: one of a list of packages built in turn) by tools/blfs2recipe.py.
+# Each depends on the one before it in the book's list, which is the order they build in.
+
+[package]
+name    = "xtrans"
+version = "1.6.0"
+release = 1
+system  = false
+license = "MIT"
+
+[depends]
+runtime = ["fontconfig", "libxcb"]
+
+[[source]]
+url = "https://www.x.org/pub/individual/lib/xtrans-1.6.0.tar.xz"
+md5 = "6ad67d4858814ac24e618b8072900664"

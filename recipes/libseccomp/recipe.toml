@@ -1,0 +1,13 @@
+# libseccomp: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page libseccomp) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "libseccomp"
+version = "2.6.1"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://github.com/seccomp/libseccomp/releases/download/v2.6.1/libseccomp-2.6.1.tar.gz"
+md5 = "33a3a5d4c526a739515ff4dc53cdc192"

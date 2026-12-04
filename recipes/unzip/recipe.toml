@@ -1,0 +1,19 @@
+# unzip: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page unzip) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "unzip"
+version = "6.0"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://downloads.sourceforge.net/infozip/unzip60.tar.gz"
+md5 = "62b490407489521db863b523a7f86375"
+
+[[source]]
+url = "https://www.linuxfromscratch.org/patches/blfs/svn/unzip-6.0-consolidated_fixes-1.patch"
+
+[[source]]
+url = "https://www.linuxfromscratch.org/patches/blfs/svn/unzip-6.0-gcc14-1.patch"

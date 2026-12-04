@@ -1,0 +1,16 @@
+# firefox: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page firefox) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "firefox"
+version = "153.2.0"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["cbindgen", "gtk3", "libnotify", "libarchive", "llvm", "nodejs", "pulseaudio", "alsa-lib", "startup-notification", "dav1d", "icu", "libaom", "libevent", "libvpx", "libwebp", "nasm", "nss"]
+
+[[source]]
+url = "https://archive.mozilla.org/pub/firefox/releases/153.2.0esr/source/firefox-153.2.0esr.source.tar.xz"
+md5 = "127f9c7fe72cf8cc9a47f35a051303f0"

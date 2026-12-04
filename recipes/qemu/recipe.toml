@@ -1,0 +1,16 @@
+# qemu: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page qemu) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "qemu"
+version = "11.1.1"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["glib2", "pixman", "alsa-lib", "dtc", "libslirp", "sdl2"]
+
+[[source]]
+url = "https://download.qemu.org/qemu-11.1.1.tar.xz"
+md5 = "184466ea9d0a59e0da2c9a728e91aac1"

@@ -1,0 +1,16 @@
+# pulseaudio: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page pulseaudio) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "pulseaudio"
+version = "17.0"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["libsndfile"]
+
+[[source]]
+url = "https://www.freedesktop.org/software/pulseaudio/releases/pulseaudio-17.0.tar.xz"
+md5 = "c4a3596a26ff4b9dcd0c394dd1d4f8ee"

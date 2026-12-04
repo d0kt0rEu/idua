@@ -1,0 +1,20 @@
+# alacritty: a fast GPU-accelerated terminal (Wayland and X11)
+# Not in BLFS: written by hand from upstream's own build instructions.
+
+[package]
+name    = "alacritty"
+version = "0.17.0"
+release = 1
+system  = false
+license = "Apache-2.0 OR MIT"
+
+[depends]
+runtime = ["freetype2", "fontconfig", "libxkbcommon", "wayland"]
+build = ["rust"]
+
+[options]
+network = true   # cargo/go download the locked dependencies (Cargo.lock, go.sum)
+
+[[source]]
+url = "https://github.com/alacritty/alacritty/archive/v0.17.0.tar.gz"
+file = "alacritty-0.17.0.tar.gz"

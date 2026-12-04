@@ -1,0 +1,16 @@
+# librsvg: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page librsvg) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "librsvg"
+version = "2.62.3"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["cairo", "cargo-c", "pango", "gdk-pixbuf", "glib2"]
+
+[[source]]
+url = "https://download.gnome.org/sources/librsvg/2.62/librsvg-2.62.3.tar.xz"
+md5 = "bf6d56ffe4cfa5426cf1a67bcabdf5ce"

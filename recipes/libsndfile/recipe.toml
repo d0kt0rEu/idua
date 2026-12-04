@@ -1,0 +1,13 @@
+# libsndfile: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page libsndfile) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "libsndfile"
+version = "1.2.2"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://github.com/libsndfile/libsndfile/releases/download/1.2.2/libsndfile-1.2.2.tar.xz"
+md5 = "04e2e6f726da7c5dc87f8cf72f250d04"

@@ -1,0 +1,16 @@
+# rsync: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page rsync) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "rsync"
+version = "3.5.0"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["popt"]
+
+[[source]]
+url = "https://www.samba.org/ftp/rsync/src/rsync-3.5.0.tar.gz"
+md5 = "418db7651d1acf55364b0834234dbbfb"

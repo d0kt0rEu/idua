@@ -1,0 +1,19 @@
+# llvm: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page llvm) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "llvm"
+version = "22.1.8"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["cmake"]
+
+[[source]]
+url = "https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.8/llvm-project-22.1.8.src.tar.xz"
+md5 = "69065494ebcb1150b2a329c1b3db7584"
+
+[[source]]
+url = "https://www.linuxfromscratch.org/patches/blfs/svn/llvm-22.1.8-upstream_fix-1.patch"

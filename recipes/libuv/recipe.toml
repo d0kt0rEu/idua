@@ -1,0 +1,13 @@
+# libuv: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page libuv) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "libuv"
+version = "1.52.1"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://dist.libuv.org/dist/v1.52.1/libuv-v1.52.1.tar.gz"
+md5 = "db711bbe3822dd4fe51fad0cd78baa57"

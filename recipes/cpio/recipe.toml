@@ -1,0 +1,13 @@
+# cpio: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page cpio) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "cpio"
+version = "2.15"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://ftpmirror.gnu.org/cpio/cpio-2.15.tar.bz2"
+md5 = "3394d444ca1905ea56c94b628b706a0b"

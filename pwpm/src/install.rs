@@ -14,8 +14,11 @@
 //!   5. remove files the previous version had and this one doesn't
 //!   6. create declared config files in /etc (keeping your edits: .new)
 //!   7. record the package in the database
-//!   8. run its install script, if it has one (users, ldconfig, generated
-//!      files), inside the system it was installed into
+//!   8. hand back its install script, if it has one (users, ldconfig,
+//!      generated files): the caller runs it with run_pending, after every
+//!      package of the same command is in place. Installing a whole system
+//!      into an empty folder needs that: glibc's script can only run once
+//!      bash is there too.
 
 use crate::db::Db;
 use crate::payload::{self, Entry};
@@ -41,7 +44,14 @@ impl Drop for Staging {
     }
 }
 
-pub fn install(pkg: &Path, root: &Path, overwrite: bool, ui: &mut Ui) -> Result<(), String> {
+/// An install script waiting to run (see run_pending).
+pub struct Pending {
+    name: String,
+    new: String,
+    old: Option<String>,
+}
+
+pub fn install(pkg: &Path, root: &Path, overwrite: bool, ui: &mut Ui) -> Result<Option<Pending>, String> {
     let db = Db::open(root)?;
 
     // 1. Unpack into a fresh staging folder, on the same disk as the system,
@@ -140,12 +150,24 @@ pub fn install(pkg: &Path, root: &Path, overwrite: bool, ui: &mut Ui) -> Result<
         println!("  {n}");
     }
 
-    // 8. The install script.
-    if script.is_some() {
-        run_script(root, &name, &new_version, old_version.as_deref())?;
-        ui.done(&format!("ran {name}'s install script"), "");
+    // 8. The install script, for the caller to run.
+    Ok(script.map(|_| Pending { name, new: new_version, old: old_version }))
+}
+
+/// Run the install scripts of a command's packages, in the order they were
+/// installed. Every one runs even if one fails; the first failure is returned.
+pub fn run_pending(root: &Path, pending: &[Pending], ui: &mut Ui) -> Result<(), String> {
+    let mut first_err = None;
+    for p in pending {
+        match run_script(root, &p.name, &p.new, p.old.as_deref()) {
+            Ok(()) => ui.done(&format!("ran {}'s install script", p.name), ""),
+            Err(e) => {
+                ui.fail(&e);
+                first_err.get_or_insert(e);
+            }
+        }
     }
-    Ok(())
+    first_err.map_or(Ok(()), Err)
 }
 
 /// Run a package's install script with bash, inside the system it belongs

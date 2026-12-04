@@ -1,0 +1,16 @@
+# pciutils: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page pciutils) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "pciutils"
+version = "3.15.0"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = []
+
+[[source]]
+url = "https://mj.ucw.cz/download/linux/pci/pciutils-3.15.0.tar.gz"
+md5 = "20b8e936cce9784444961088c8801f68"

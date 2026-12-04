@@ -95,7 +95,20 @@ fn agent() -> ureq::Agent {
 impl Index {
     /// Check a signed index and read it.
     fn from_signed(signed: &str, root: &Path) -> Result<Index, String> {
-        let text = sign::verify(signed, &sign::trusted_keys(root))?;
+        // An empty system (a new install, pwpm -i ... --root /mnt) has no
+        // keys of its own yet: it trusts the keys of the system doing the
+        // installing, as pacstrap does.
+        let mut keys = sign::trusted_keys(root);
+        if keys.is_empty() && !root.canonicalize().is_ok_and(|p| p == Path::new("/")) {
+            keys = sign::trusted_keys(Path::new("/"));
+        }
+        if keys.is_empty() {
+            return Err(format!(
+                "no trusted keys in {}: idua-base puts ppr's key there",
+                root.join("usr/share/pwpm/keys").display()
+            ));
+        }
+        let text = sign::verify(signed, &keys)?;
         let index: Index = toml::from_str(text).map_err(|e| format!("the index doesn't parse: {e}"))?;
         if index.format != INDEX_FORMAT {
             return Err(format!("index format {} is not one this pwpm knows ({INDEX_FORMAT}): update pwpm", index.format));
@@ -378,11 +391,26 @@ fn read_pkgdef(path: &Path) -> Result<String, String> {
     Err(format!("{} has no .pwpm/pkg.def", path.display()))
 }
 
-/// pwpm --index <dir> --key <secret key> --files <url>: write <dir>/index.toml,
-/// signed, listing the newest version of every package in <dir>.
-pub fn make_index(dir: &Path, key: &Path, files_url: &str, ui: &mut Ui) -> Result<(), String> {
+/// pwpm --index <dir> --key <secret key> --files <url> [--merge <index.toml>]:
+/// write <dir>/index.toml, signed, listing the newest version of every package
+/// in <dir>. With --merge, the packages of an index signed by the same key
+/// are listed too (unless <dir> has a newer one): the repo's current index
+/// plus what's new, so publishing never needs a copy of every package.
+pub fn make_index(dir: &Path, key: &Path, files_url: &str, merge: Option<&Path>, ui: &mut Ui) -> Result<(), String> {
     let key = sign::load_secret(key)?;
     let mut newest: BTreeMap<(String, String), Entry> = BTreeMap::new();
+    if let Some(m) = merge {
+        let signed = fs::read_to_string(m).map_err(|e| format!("can't read {}: {e}", m.display()))?;
+        let text = sign::verify(&signed, &[key.verifying_key()])
+            .map_err(|e| format!("{}: {e} (it must be signed by this key)", m.display()))?;
+        let old: Index = toml::from_str(text).map_err(|e| format!("{}: {e}", m.display()))?;
+        if old.files.trim_end_matches('/') != files_url.trim_end_matches('/') {
+            return Err(format!("{} lists files under {}, not {files_url}", m.display(), old.files));
+        }
+        for e in old.packages {
+            newest.insert((e.name.clone(), e.arch.clone()), e);
+        }
+    }
     let mut paths: Vec<PathBuf> = fs::read_dir(dir)
         .map_err(|e| format!("can't read {}: {e}", dir.display()))?
         .flatten()

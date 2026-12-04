@@ -1,0 +1,16 @@
+# libdisplay-info: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page libdisplay-info) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "libdisplay-info"
+version = "0.4.0"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["hwdata"]
+
+[[source]]
+url = "https://gitlab.freedesktop.org/emersion/libdisplay-info/-/releases/0.4.0/downloads/libdisplay-info-0.4.0.tar.xz"
+md5 = "af9f07493bd5ff560a98b95ea4c5c129"

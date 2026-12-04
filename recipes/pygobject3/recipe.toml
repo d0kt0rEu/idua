@@ -1,0 +1,16 @@
+# pygobject3: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page pygobject3) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "pygobject3"
+version = "3.56.3"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["glib2"]
+
+[[source]]
+url = "https://download.gnome.org/sources/pygobject/3.56/pygobject-3.56.3.tar.gz"
+md5 = "7fe8fa9ff801a010eca0f0c79f59232b"

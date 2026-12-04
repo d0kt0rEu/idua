@@ -1,0 +1,16 @@
+# sdl2: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page sdl2) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "sdl2"
+version = "2.32.70"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["cmake", "sdl3"]
+
+[[source]]
+url = "https://www.libsdl.org/release/sdl2-compat-2.32.70.tar.gz"
+md5 = "ba9179f09652a6395b3673e4ce8c473b"

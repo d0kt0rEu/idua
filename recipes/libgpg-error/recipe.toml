@@ -1,0 +1,13 @@
+# libgpg-error: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page libgpg-error) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "libgpg-error"
+version = "1.61"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://www.gnupg.org/ftp/gcrypt/libgpg-error/libgpg-error-1.61.tar.bz2"
+md5 = "c89a8c6825cb64c527d5c1c0fb36f245"

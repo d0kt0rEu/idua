@@ -1,0 +1,16 @@
+# glslang: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page glslang) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "glslang"
+version = "16.5.0"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["cmake", "spirv-tools"]
+
+[[source]]
+url = "https://github.com/KhronosGroup/glslang/archive/16.5.0/glslang-16.5.0.tar.gz"
+md5 = "79e949d6d50cc167e7d5307afb04c41a"

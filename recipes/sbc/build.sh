@@ -1,0 +1,17 @@
+# sbc 2.2, as in BLFS (page sbc)
+# shellcheck shell=bash disable=SC2154,SC2164
+
+_top=$PWD   # the work folder: install-recipe.sh starts each step there
+
+build() {
+    tar -xf "$SOURCES/sbc-2.2.tar.xz"
+    cd "$(find . -mindepth 1 -maxdepth 1 -type d | head -n1)"
+    ./configure --prefix=/usr --disable-static --disable-tester &&
+    make
+    pwd > "$_top/.cwd"
+}
+
+package() {
+    cd "$(cat "$_top/.cwd")"
+    make DESTDIR="$pkgdir" install
+}

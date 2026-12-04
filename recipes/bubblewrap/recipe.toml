@@ -1,0 +1,13 @@
+# bubblewrap: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page bubblewrap) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "bubblewrap"
+version = "0.11.2"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://github.com/containers/bubblewrap/releases/download/v0.11.2/bubblewrap-0.11.2.tar.xz"
+md5 = "6376255e2e505100e01b20c2dafa7faf"

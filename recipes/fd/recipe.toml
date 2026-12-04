@@ -1,0 +1,19 @@
+# fd: a simple, fast find
+# Not in BLFS: written by hand from upstream's own build instructions.
+
+[package]
+name    = "fd"
+version = "10.5.2"
+release = 1
+system  = false
+license = "MIT OR Apache-2.0"
+
+[depends]
+build = ["rust"]
+
+[options]
+network = true   # cargo/go download the locked dependencies (Cargo.lock, go.sum)
+
+[[source]]
+url = "https://github.com/sharkdp/fd/archive/v10.5.2.tar.gz"
+file = "fd-10.5.2.tar.gz"

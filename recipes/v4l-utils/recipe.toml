@@ -1,0 +1,13 @@
+# v4l-utils: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page v4l-utils) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "v4l-utils"
+version = "1.32.0"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://www.linuxtv.org/downloads/v4l-utils/v4l-utils-1.32.0.tar.xz"
+md5 = "c484b0320a757bd08a785cad7b32147a"

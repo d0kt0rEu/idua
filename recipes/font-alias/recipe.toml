@@ -1,0 +1,16 @@
+# font-alias: from BLFS 13.1 (xorg7-font: one of a list of packages built in turn) by tools/blfs2recipe.py.
+# Each depends on the one before it in the book's list, which is the order they build in.
+
+[package]
+name    = "font-alias"
+version = "1.0.6"
+release = 1
+system  = false
+license = "MIT"
+
+[depends]
+runtime = ["xcursor-themes", "encodings"]
+
+[[source]]
+url = "https://www.x.org/pub/individual/font/font-alias-1.0.6.tar.xz"
+md5 = "dd1a744b97eb6d388d4e78b17011193e"

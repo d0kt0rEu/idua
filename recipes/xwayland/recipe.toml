@@ -1,0 +1,16 @@
+# xwayland: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page xwayland) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "xwayland"
+version = "24.1.13"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["libxcvt", "pixman", "wayland-protocols", "font-util", "encodings", "font-alias", "font-adobe-utopia-type1", "font-bh-ttf", "font-bh-type1", "font-ibm-type1", "font-misc-ethiopic", "font-xfree86-type1", "libepoxy", "libtirpc", "mesa"]
+
+[[source]]
+url = "https://www.x.org/pub/individual/xserver/xwayland-24.1.13.tar.xz"
+md5 = "f84a91c4d3aee2b18b1864fe2bbe78c3"

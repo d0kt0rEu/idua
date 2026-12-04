@@ -1,0 +1,13 @@
+# lynx: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page lynx) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "lynx"
+version = "2.9.3"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://invisible-mirror.net/archives/lynx/tarballs/lynx2.9.3.tar.bz2"
+md5 = "faedd64b8e3cb87ae41197340cc3016a"

@@ -1,0 +1,13 @@
+# tree: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page tree) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "tree"
+version = "2.3.2"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://gitlab.com/OldManProgrammer/unix-tree/-/archive/2.3.2/unix-tree-2.3.2.tar.bz2"
+md5 = "1f87820af612c03bfcc0fe7800ce0c71"

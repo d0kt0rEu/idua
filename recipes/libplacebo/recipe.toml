@@ -1,0 +1,16 @@
+# libplacebo: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page libplacebo) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "libplacebo"
+version = "7.360.1"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["glad"]
+
+[[source]]
+url = "https://github.com/haasn/libplacebo/archive/v7.360.1/libplacebo-7.360.1.tar.gz"
+md5 = "e0fa1b52f8d7b7ba51373e9a639ca966"
