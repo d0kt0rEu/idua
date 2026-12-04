@@ -9,7 +9,7 @@ system  = false
 license = "TODO"
 
 [depends]
-runtime = ["at-spi2-core", "gdk-pixbuf", "libepoxy", "pango", "adwaita-icon-theme", "docbook-xsl", "hicolor-icon-theme", "iso-codes", "libxkbcommon", "libxslt", "wayland", "wayland-protocols", "glib2"]
+runtime = ["at-spi2-core", "gdk-pixbuf", "libepoxy", "pango", "docbook-xsl", "hicolor-icon-theme", "iso-codes", "libxkbcommon", "libxslt", "wayland", "wayland-protocols", "glib2"]
 
 [[source]]
 url = "https://download.gnome.org/sources/gtk/3.24/gtk-3.24.52.tar.xz"

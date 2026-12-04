@@ -9,7 +9,7 @@ system  = false
 license = "TODO"
 
 [depends]
-runtime = ["bluez", "gstreamer10", "gst10-plugins-base", "pulseaudio", "sbc", "v4l-utils", "wireplumber"]
+runtime = ["bluez", "gstreamer10", "gst10-plugins-base", "pulseaudio", "sbc", "v4l-utils"]
 
 [[source]]
 url = "https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/1.6.8/pipewire-1.6.8.tar.bz2"

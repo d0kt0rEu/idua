@@ -605,6 +605,24 @@ def write_recipe(page, outdir, force, deps_names):
     return name, "written" + (f" ({', '.join(flags)})" if flags else "")
 
 
+def recipe_deps(d):
+    t = os.path.join(d, "recipe.toml")
+    if not os.path.exists(t):
+        return []
+    m = re.search(r"^runtime\s*=\s*\[(.*?)\]", open(t).read(), re.M)
+    return re.findall(r'"([^"]+)"', m.group(1)) if m else []
+
+
+def set_runtime(path, deps):
+    t = open(path).read()
+    line = "runtime = [" + ", ".join(f'"{x}"' for x in deps) + "]"
+    if re.search(r"^runtime\s*=", t, re.M):
+        t = re.sub(r"^runtime\s*=.*$", line, t, count=1, flags=re.M)
+    elif deps:
+        t = t.replace("\n[[source]]", f"\n[depends]\n{line}\n\n[[source]]", 1)
+    open(path, "w").write(t)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--blfs", required=True)
@@ -614,6 +632,8 @@ def main():
     ap.add_argument("--recommended", choices=("top", "all"), default="top",
                     help="follow Recommended dependencies of the listed pages only (top), or everywhere (all)")
     ap.add_argument("--list", metavar="TEXT", help="page ids containing TEXT")
+    ap.add_argument("--fix-deps", action="store_true",
+                    help="only rewrite [depends] runtime of the drafted recipes (build.sh untouched)")
     ap.add_argument("wanted", nargs="?", help="a file of page ids, one per line (# comments)")
     a = ap.parse_args()
     book = Book(a.blfs)
@@ -651,16 +671,74 @@ def main():
         if page.id in LIST_PAGES:
             items = list_page_items(page)
             names_of[page.id] = [re.sub(r"-[^-]*$", "", it[5]).lower() for it in items]
+
+    def names(dep):
+        if dep in LIST_PAGES and dep in names_of:
+            return names_of[dep]
+        n = pkg_name(dep)
+        if n and n not in BASE and dep not in SKIP and (dep in done or n in existing):
+            return [n]
+        return []
+
+    # Each page's dependencies, Required ones marked: the book's
+    # Recommended ones can go in circles (glib2 recommends shared-mime-info,
+    # which requires glib2), and a build order can't
+    graph = {}
     for page in order:
-        deps = []
-        for dep in page.deps(recommended=page.id in want or a.recommended == "all"):
-            if dep in LIST_PAGES and dep in names_of:
-                deps += names_of[dep]
+        req = [n for d in page.deps(recommended=False) for n in names(d)]
+        alld = [n for d in page.deps(recommended=page.id in want or a.recommended == "all") for n in names(d)]
+        graph[pkg_name(page.id)] = [(n, n in req) for n in dict.fromkeys(alld)]
+    for n in list(existing):
+        graph.setdefault(n, [(d, True) for d in recipe_deps(os.path.join(a.out, n))])
+
+    def reaches(src, dst):
+        seen, stack = set(), [src]
+        while stack:
+            x = stack.pop()
+            if x == dst:
+                return True
+            if x in seen:
                 continue
-            n = pkg_name(dep)
-            if n and n not in BASE and dep not in SKIP and (dep in done or n in existing):
-                deps.append(n)
-        deps = list(dict.fromkeys(deps))
+            seen.add(x)
+            stack += [d for d, _ in graph.get(x, [])]
+        return False
+    # Required edges first; then the Recommended ones, lowest-level target
+    # first (a library before an application), each only if it doesn't close
+    # a circle: so qt6 keeps mesa, and mesa drops gtk3
+    full = graph
+    graph = {u: [(v, r) for v, r in e if r] for u, e in full.items()}
+    level = {}
+
+    def lvl(n, seen=()):
+        if n in level:
+            return level[n]
+        if n in seen:
+            return 0
+        level[n] = 1 + max([lvl(v, seen + (n,)) for v, _ in graph.get(n, [])] or [0])
+        return level[n]
+    rec_edges = [(u, v) for u, e in full.items() for v, r in e if not r]
+    rec_edges.sort(key=lambda e: (lvl(e[1]), e[0], e[1]))
+    for u, v in rec_edges:
+        if reaches(v, u):
+            print(f"{'':28} {u}: dropped its recommended {v} ({v} needs {u})")
+            continue
+        graph[u].append((v, False))
+    # keep the book's order of each page's dependencies
+    for u in graph:
+        keep = {v for v, _ in graph[u]}
+        graph[u] = [(v, r) for v, r in full[u] if v in keep]
+    deps_of = {u: [v for v, _ in e] for u, e in graph.items()}
+
+    if a.fix_deps:
+        for u, deps in deps_of.items():
+            t = os.path.join(a.out, u, "recipe.toml")
+            if os.path.exists(t) and "drafted from BLFS" in open(t).read().split("\n")[0] + open(t).read()[:400]:
+                set_runtime(t, deps)
+        print("dependencies rewritten in the drafted recipes")
+        return
+
+    for page in order:
+        deps = deps_of.get(pkg_name(page.id), [])
         if page.id in LIST_PAGES:
             for name, what in write_list_page(page, a.out, a.force, deps):
                 print(f"{name:28} {what}")

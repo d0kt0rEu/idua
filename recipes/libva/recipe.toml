@@ -9,7 +9,7 @@ system  = false
 license = "TODO"
 
 [depends]
-runtime = ["libdrm", "mesa"]
+runtime = ["libdrm"]
 
 [[source]]
 url = "https://github.com/intel/libva/archive/2.24.1/libva-2.24.1.tar.gz"
