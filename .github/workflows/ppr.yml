@@ -89,7 +89,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Next run, if this one ran out of time or built only some recipes
-        if: always()
+        if: ${{ !cancelled() }}   # a cancelled run was stopped on purpose
         env:
           GH_TOKEN: ${{ github.token }}
           ONLY: ${{ inputs.recipes }}

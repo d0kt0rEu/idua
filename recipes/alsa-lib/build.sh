@@ -14,5 +14,5 @@ build() {
 package() {
     cd "$(cat "$_top/.cwd")"
     make DESTDIR="$pkgdir" install
-    tar -C "$pkgdir"/usr/share/alsa --strip-components=1 -xf ../alsa-ucm-conf-1.2.16.1.tar.bz2
+    tar -C "$pkgdir"/usr/share/alsa --strip-components=1 -xf "$SOURCES/alsa-ucm-conf-1.2.16.1.tar.bz2"
 }

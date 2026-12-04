@@ -9,7 +9,7 @@ system  = false
 license = "MPL-2.0"
 
 [depends]
-runtime = ["cbindgen", "gtk3", "libnotify", "libarchive", "llvm", "nodejs", "pulseaudio", "alsa-lib", "startup-notification", "dav1d", "icu", "libaom", "libevent", "libvpx", "libwebp", "nasm", "nss"]
+runtime = ["cbindgen", "gtk3", "libnotify", "libarchive", "llvm", "nodejs", "pulseaudio", "alsa-lib", "startup-notification", "dav1d", "icu", "libaom", "libevent", "libvpx", "libwebp", "nasm", "nss", "libjpeg", "libpng"]
 
 [[source]]
 url = "https://archive.mozilla.org/pub/firefox/releases/153.2.0esr/source/firefox-153.2.0esr.source.tar.xz"

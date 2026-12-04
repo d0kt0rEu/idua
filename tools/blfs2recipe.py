@@ -634,7 +634,10 @@ def write_recipe(page, outdir, force, deps_names):
             t = re.sub(r"(?:\.\./)+" + re.escape(pt), f'"$SOURCES/{pt}"', t)
         b += indent(t)
     b += ['    pwd > "$_top/.cwd"', "}", "", "package() {", '    cd "$(cat "$_top/.cwd")"']
-    b += indent("\n".join(package))
+    ptext = "\n".join(package)
+    for pt in extras:
+        ptext = re.sub(r"(?:\.\./)+" + re.escape(pt), f'"$SOURCES/{pt}"', ptext)
+    b += indent(ptext)
     b += ["}"]
     if post:
         b += ["", "post_install() {"] + ["    " + l for l in dict.fromkeys(post)] + ["}"]
