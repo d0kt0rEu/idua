@@ -16,7 +16,7 @@ build() {
                 --disable-static      \
                 --disable-debug       \
                 --with-tls=openssl    \
-                --with-cyrus-sasl     \
+                --without-cyrus-sasl    \
                 --without-systemd     \
                 --enable-dynamic      \
                 --enable-crypt        \

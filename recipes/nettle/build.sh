@@ -17,5 +17,5 @@ package() {
     chmod -v 755 "$pkgdir"/usr/lib/lib{hogweed,nettle}.so
     install -v -m755 -d "$pkgdir"/usr/share/doc/nettle-4.0
     mkdir -p "$pkgdir/usr/share/doc"
-    install -v -m644 nettle.{html,pdf} "$pkgdir"/usr/share/doc/nettle-4.0
+    install -v -m644 nettle.html "$pkgdir"/usr/share/doc/nettle-4.0
 }

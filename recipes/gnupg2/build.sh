@@ -31,6 +31,4 @@ package() {
     install -v -m644 ../doc/*.texi doc/gnupg.txt "$pkgdir"/usr/share/doc/gnupg-2.5.21
     mkdir -p "$pkgdir/usr/share/doc/gnupg-2.5.21"
     install -v -m644 doc/gnupg.html/* "$pkgdir"/usr/share/doc/gnupg-2.5.21/html
-    mkdir -p "$pkgdir/usr/share/doc"
-    install -v -m644 doc/gnupg.pdf "$pkgdir"/usr/share/doc/gnupg-2.5.21
 }

@@ -9,7 +9,7 @@ system  = false
 license = "GPL-3.0-or-later"
 
 [depends]
-runtime = ["libassuan", "libgcrypt", "libksba", "npth", "openldap", "gnutls", "pinentry"]
+runtime = ["libassuan", "libgcrypt", "libksba", "npth", "gnutls", "pinentry"]
 
 [[source]]
 url = "https://www.gnupg.org/ftp/gcrypt/gnupg/gnupg-2.5.21.tar.bz2"

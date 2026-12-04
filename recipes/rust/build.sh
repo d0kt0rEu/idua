@@ -1,4 +1,6 @@
-# rust 1.97.1, as in BLFS (page rust)
+# rust 1.97.1, as in BLFS (page rust), edited by hand: installed into /usr, not
+# /opt/rustc (so cargo and rustc are on PATH for every Rust recipe), no test
+# suite (an hour, and some tests need the network), DESTDIR install.
 # shellcheck shell=bash disable=SC2154,SC2164
 
 _top=$PWD   # the work folder: install-recipe.sh starts each step there
@@ -26,7 +28,7 @@ link-shared = true
 targets = "X86"
 
 [build]
-description = "for BLFS %relnum;"
+description = "for Idua"
 
 # Omit the documentation to save time and space (the default is to build them).
 docs = false
@@ -38,7 +40,8 @@ docs = false
 tools = ["cargo", "clippy", "rustdoc", "rustfmt", "src"]
 
 [install]
-prefix = "/opt/rustc-1.97.1"
+prefix = "/usr"
+sysconfdir = "/etc"
 docdir = "share/doc/rustc-1.97.1"
 
 [rust]
@@ -61,24 +64,20 @@ EOF
     export LIBSSH2_SYS_USE_PKG_CONFIG=1
     export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
     ./x.py build
-    PATH+=:$PWD/fake-git \
-    ./x.py test --no-fail-fast | tee rustc-testlog
-    grep '^test result:' rustc-testlog |
-     awk '{sum1 += $4; sum2 += $6} END { print sum1 " passed; " sum2 " failed" }'
     unset LIB{SSH2,SQLITE3}_SYS_USE_PKG_CONFIG
     pwd > "$_top/.cwd"
 }
 
 package() {
     cd "$(cat "$_top/.cwd")"
-    mkdir -pv "$pkgdir"/opt/rustc-1.97.1
-    ln -svfn rustc-1.97.1 "$pkgdir"/opt/rustc
-    ./x.py install
-    rm -fv "$pkgdir"/opt/rustc-1.97.1/share/doc/rustc-1.97.1/*.old
-    mkdir -p "$pkgdir/opt/rustc-1.97.1/share/doc"
-    install -vm644 README.md "$pkgdir"/opt/rustc-1.97.1/share/doc/rustc-1.97.1
-    install -vdm755 "$pkgdir"/usr/share/zsh/site-functions
-    ln -sfv /opt/rustc/share/zsh/site-functions/_cargo "$pkgdir"/usr/share/zsh/site-functions
-    mkdir -p "$pkgdir/usr/share/bash-completion"
-    mv -v "$pkgdir"/etc/bash_completion.d/cargo "$pkgdir"/usr/share/bash-completion/completions
+    export LIBSSH2_SYS_USE_PKG_CONFIG=1 LIBSQLITE3_SYS_USE_PKG_CONFIG=1
+    DESTDIR="$pkgdir" ./x.py install
+    rm -fv "$pkgdir"/usr/share/doc/rustc-1.97.1/*.old
+    install -vm644 README.md "$pkgdir"/usr/share/doc/rustc-1.97.1
+    # cargo's bash completion: where bash-completion looks
+    if [ -e "$pkgdir"/etc/bash_completion.d/cargo ]; then
+        install -d "$pkgdir"/usr/share/bash-completion/completions
+        mv -v "$pkgdir"/etc/bash_completion.d/cargo "$pkgdir"/usr/share/bash-completion/completions/
+        rmdir "$pkgdir"/etc/bash_completion.d "$pkgdir"/etc 2>/dev/null || true
+    fi
 }

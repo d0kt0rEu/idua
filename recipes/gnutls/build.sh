@@ -8,7 +8,8 @@ build() {
     cd "$(find . -mindepth 1 -maxdepth 1 -type d | head -n1)"
     ./configure --prefix=/usr \
                 --docdir=/usr/share/doc/gnutls-3.8.13 \
-                --with-default-trust-store-pkcs11="pkcs11:" &&
+                --with-default-trust-store-pkcs11="pkcs11:" \
+                --with-included-unistring &&
     make
     pwd > "$_top/.cwd"
 }
