@@ -66,7 +66,7 @@ if [ "$got" != "$ROOT_PARTUUID" ]; then
 fi
 
 # The newest Idua kernel that ch10.sh installed
-kver=$(find "$LFS/usr/lib/modules" -mindepth 1 -maxdepth 1 -name '*-idua' -printf '%f\n' | sort -V | tail -n 1)
+kver=$(find "$LFS/usr/lib/modules" -mindepth 1 -maxdepth 1 -name '*-idua*' -printf '%f\n' | sort -V | tail -n 1)
 [ -n "$kver" ] && [ -f "$LFS/usr/lib/modules/$kver/vmlinuz" ] ||
     { echo "No Idua kernel in $LFS/usr/lib/modules: run ch10.sh in the chroot first."; exit 1; }
 

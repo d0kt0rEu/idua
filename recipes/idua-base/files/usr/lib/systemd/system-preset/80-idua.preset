@@ -12,3 +12,8 @@ enable proc-sys-fs-binfmt_misc.mount
 # Containers through systemd-machined are opt-in. Enabling machines.target
 # also mounts /var/lib/machines.raw at boot, if that image exists.
 disable machines.target
+
+# e2scrub checks ext4 on LVM snapshots; Idua doesn't use LVM. Its boot-time
+# cleanup took about a second at every boot.
+disable e2scrub_reap.service
+disable e2scrub_all.timer
