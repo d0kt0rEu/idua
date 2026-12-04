@@ -30,8 +30,8 @@ KVER_BASE=7.1.8
 # and modules from two different builds can't be mixed (with one name for
 # all of them, an EFI partition left with an older kernel crashed loading
 # the newer modules).
-KVER=$KVER_BASE-idua-$KREL
 KREL=8                         # the package release: 8 = release in the version name, 7 = linux-headers, 6 = containers
+KVER=$KVER_BASE-idua-$KREL
 SBU=21.1
 LOGS=/sources/ch10-logs
 # shellcheck disable=SC2034  # PKGS and STAGE are used by pack() from ch8.sh
