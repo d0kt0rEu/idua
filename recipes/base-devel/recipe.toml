@@ -7,9 +7,12 @@
 [package]
 name    = "base-devel"
 version = "1"
-release = 1
+release = 2
 system  = true
 license = "GPL-3.0-or-later"
 
+[options]
+heavy = true   # not heavy, but built on the PC: GitHub builds start from it
+
 [depends]
-runtime = ["man-pages", "iana-etc", "glibc", "zlib", "bzip2", "xz", "lz4", "zstd", "file", "readline", "pcre2", "m4", "bc", "flex", "tcl", "expect", "dejagnu", "pkgconf", "binutils", "gmp", "mpfr", "mpc", "attr", "acl", "libcap", "libxcrypt", "shadow", "gcc", "ncurses", "sed", "psmisc", "gettext", "bison", "grep", "bash", "libtool", "gdbm", "gperf", "expat", "inetutils", "less", "perl", "autoconf", "automake", "openssl", "libelf", "libffi", "sqlite", "python", "flit-core", "packaging", "wheel", "setuptools", "ninja", "meson", "kmod", "coreutils", "diffutils", "gawk", "findutils", "groff", "gzip", "iproute2", "kbd", "libpipeline", "make", "patch", "tar", "texinfo", "vim", "markupsafe", "jinja2", "systemd", "dbus", "man-db", "procps-ng", "util-linux", "e2fsprogs", "mpdecimal", "tzdata", "idua-base", "pwpm", "make-ca", "curl"]
+runtime = ["man-pages", "iana-etc", "linux-api-headers", "glibc", "zlib", "bzip2", "xz", "lz4", "zstd", "file", "readline", "pcre2", "m4", "bc", "flex", "tcl", "expect", "dejagnu", "pkgconf", "binutils", "gmp", "mpfr", "mpc", "attr", "acl", "libcap", "libxcrypt", "shadow", "gcc", "ncurses", "sed", "psmisc", "gettext", "bison", "grep", "bash", "libtool", "gdbm", "gperf", "expat", "inetutils", "less", "perl", "autoconf", "automake", "openssl", "libelf", "libffi", "sqlite", "python", "flit-core", "packaging", "wheel", "setuptools", "ninja", "meson", "kmod", "coreutils", "diffutils", "gawk", "findutils", "groff", "gzip", "iproute2", "kbd", "libpipeline", "make", "patch", "tar", "texinfo", "vim", "markupsafe", "jinja2", "systemd", "dbus", "man-db", "procps-ng", "util-linux", "e2fsprogs", "mpdecimal", "tzdata", "idua-base", "pwpm", "make-ca", "curl"]

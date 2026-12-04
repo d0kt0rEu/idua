@@ -134,13 +134,24 @@ else
     pwpm=$(idua_get_pwpm "$idx")
 fi
 base=$work/base
+# A build root's mounts go away even if the build left something running in
+# it (a daemon a test started, a stuck compiler): kill what is chrooted
+# there, then unmount, lazily if it's still busy.
+release() {
+    local r p
+    r=$(readlink -f "$1")
+    for p in /proc/[0-9]*; do
+        [ "$(readlink "$p/root" 2>/dev/null)" = "$r" ] && kill -9 "${p#/proc/}" 2>/dev/null
+    done
+    idua_umount_api "$r"
+    if mountpoint -q "$r/sources/src"; then umount "$r/sources/src" 2>/dev/null || umount -l "$r/sources/src"; fi
+    if mountpoint -q "$r"; then umount "$r" 2>/dev/null || { sleep 1; umount "$r" 2>/dev/null; } || umount -l "$r"; fi
+    return 0
+}
 cleanup() {
     local m
     for m in "$work"/runs/*/root; do
-        [ -d "$m" ] || continue
-        idua_umount_api "$m"
-        mountpoint -q "$m/sources/src" && umount "$m/sources/src"
-        mountpoint -q "$m" && umount "$m"
+        [ -d "$m" ] && release "$m"
     done
     idua_umount_api "$base"
 }
@@ -250,9 +261,7 @@ for n in "${order[@]}"; do
         log "✗ $n: build failed; the end of its log:"
         tail -15 "$logf" | sed 's/^/      /'
     fi
-    idua_umount_api "$r"
-    umount "$r/sources/src"
-    umount "$r"
+    release "$r"
     if [ $ok = yes ] || [ $keep = no ]; then rm -rf --one-file-system "$run"; fi
 done
 
