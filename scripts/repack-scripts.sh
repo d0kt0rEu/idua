@@ -76,11 +76,25 @@ while IFS= read -r e; do
     rel=${e#"$ROOT"}
     case $rel in
         /etc/systemd/system/*|/etc/systemd/user/*|/etc/localtime|/etc/resolv.conf|/etc/mtab|/etc/os-release) continue ;;
+        # made on the installed system, not by a package: make-ca -g writes the
+        # certificate links, the installer's layout makes /etc/opt and
+        # /etc/sysconfig, iwd keeps its (optional) settings in /etc/iwd
+        /etc/ssl/certs/*.[0-9]|/etc/ssl/local|/etc/opt|/etc/sysconfig|/etc/iwd) continue ;;
     esac
     # owned by a package (a link pwpm installed)? then it isn't ours to make
     "${PWPM[@]}" -o "$rel" >/dev/null 2>&1 && continue
-    makers=$(awk -F'\t' '{ print $1 }' "$work/logmap" | xargs -r grep -lF "'$rel'" 2>/dev/null |
-             while read -r l; do awk -F'\t' -v l="$l" '$1 == l { print $2 }' "$work/logmap"; done | sort -u || true)
+    case $rel in
+        # systemd's (meson's) install log doesn't quote the paths it makes
+        /etc/binfmt.d|/etc/credstore|/etc/credstore.encrypted|/etc/kernel/install.d|\
+        /etc/modules-load.d|/etc/sysctl.d|/etc/tmpfiles.d|/etc/user-tmpfiles.d|\
+        /etc/systemd/network|/etc/systemd/user|/etc/xdg/systemd/user|\
+        /etc/udev/hwdb.d|/etc/udev/rules.d|\
+        /etc/profile.d/*systemd*|/etc/ssh/ssh_config.d/*systemd*|/etc/ssh/sshd_config.d/*systemd*)
+            makers=systemd ;;
+        *)
+            makers=$(awk -F'\t' '{ print $1 }' "$work/logmap" | xargs -r grep -lF "'$rel'" 2>/dev/null |
+                     while read -r l; do awk -F'\t' -v l="$l" '$1 == l { print $2 }' "$work/logmap"; done | sort -u || true) ;;
+    esac
     if [ "$(echo "$makers" | grep -c .)" -eq 1 ]; then
         if [ -L "$e" ]; then
             printf '%s\tlink\t%s\t%s\n' "$makers" "$rel" "$(readlink "$e")"
