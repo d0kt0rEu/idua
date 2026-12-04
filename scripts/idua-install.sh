@@ -38,9 +38,9 @@
 # and its config, kept as limine.conf.bak) and the firmware's boot entries.
 set -euo pipefail
 
-# ppr's public key (the same as idua-base's /usr/share/pwpm/keys/ppr.pub)
-PPR_KEY=a2d3a255fb4aaa17b95723c973e2b556cc7c27e38420908ed44282cceb8ba309
-INDEX_URL=${INDEX_URL:-https://raw.githubusercontent.com/d0kt0rEu/ppr/main/x86_64/index.toml}
+here=$(dirname "$(readlink -f "$0")")
+# shellcheck source=scripts/idua-lib.sh
+. "$here/idua-lib.sh"
 
 target="" hostname=idua timezone=UTC keymap=us locale=en_US.UTF-8 user="" swap="" nvram=yes
 while [ $# -gt 0 ]; do
@@ -91,126 +91,28 @@ work=$(mktemp -d)
 mounted=()
 cleanup() {
     local m
-    for ((i = ${#mounted[@]} - 1; i >= 0; i--)); do
-        m=${mounted[i]}
-        umount -R "$m" 2>/dev/null || umount -lR "$m" 2>/dev/null || true
-    done
+    for m in "${mounted[@]}"; do idua_umount_api "$m"; done
     rm -rf "$work"
 }
 trap cleanup EXIT
 
 # ---------- 1. pwpm, checked against ppr's key ----------
-unhex() { printf '%b' "$(sed 's/../\\x&/g' <<< "$1")"; }
 if [ -n "${PWPM:-}" ]; then
     pwpm=$PWPM
 else
     say "getting pwpm from ppr"
-    curl -fsSL "$INDEX_URL" -o "$work/index.toml"
-    read -r _ _ alg _ sig < <(head -n1 "$work/index.toml")
-    [ "$alg" = ed25519 ] || die "the index isn't signed"
-    tail -n +2 "$work/index.toml" > "$work/body"
-    unhex "302a300506032b6570032100$PPR_KEY" > "$work/key.der"
-    unhex "$sig" > "$work/sig"
-    openssl pkeyutl -verify -pubin -keyform DER -inkey "$work/key.der" -rawin \
-        -in "$work/body" -sigfile "$work/sig" >/dev/null ||
-        die "the index's signature doesn't match ppr's key: stopping"
-    files=$(awk -F'"' '/^files = /{ print $2; exit }' "$work/body")
-    read -r file sha < <(awk -F'"' '/^\[\[package\]\]/ { n = "" } /^name = / { n = $2 }
-        n == "pwpm" && /^file = / { f = $2 } n == "pwpm" && /^sha256 = / { s = $2 }
-        END { print f, s }' "$work/body")
-    [ -n "$file" ] && [ -n "$sha" ] || die "ppr has no pwpm"
-    curl -fsSL "$files/$file" -o "$work/$file"
-    echo "$sha  $work/$file" | sha256sum -c --quiet || die "$file doesn't match the index: stopping"
-    tar --zstd -xf "$work/$file" -C "$work" usr/bin/pwpm
-    pwpm=$work/usr/bin/pwpm
-    echo "pwpm: $file (signature and sha256 checked)"
+    pwpm=$(idua_get_pwpm "$work") || die "no pwpm"
+    echo "pwpm: from ppr (signature and sha256 checked)"
 fi
 
 # ---------- 2. the empty system (LFS 4.2, 5.5, 7.5, 7.6) ----------
 say "laying out $target"
+idua_layout "$target"
 cd "$target"
-mkdir -p usr/{bin,lib,sbin} lib64
-for d in bin lib sbin; do [ -e "$d" ] || ln -s "usr/$d" "$d"; done
-for l in ld-linux-x86-64.so.2 ld-lsb-x86-64.so.3; do
-    [ -e "lib64/$l" ] || [ -L "lib64/$l" ] || ln -s ../lib/ld-linux-x86-64.so.2 "lib64/$l"
-done
-mkdir -p {boot,home,mnt,opt,srv,dev,proc,sys,run} etc/{opt,sysconfig} usr/lib/firmware media/{floppy,cdrom}
-mkdir -p usr/{,local/}{include,src} usr/lib/locale usr/local/{bin,lib,sbin}
-mkdir -p usr/{,local/}share/{color,dict,doc,info,locale,man,misc,terminfo,zoneinfo}
-mkdir -p usr/{,local/}share/man/man{1..8} var/{cache,local,log,mail,opt,spool} var/lib/{color,misc,locate}
-[ -e var/run ] || ln -s /run var/run
-[ -e var/lock ] || ln -s /run/lock var/lock
-install -d -m 0750 root
-install -d -m 1777 tmp var/tmp
-[ -e etc/mtab ] || ln -s /proc/self/mounts etc/mtab
-cat > etc/passwd << "EOF"
-root:x:0:0:root:/root:/bin/bash
-bin:x:1:1:bin:/dev/null:/usr/bin/false
-daemon:x:6:6:Daemon User:/dev/null:/usr/bin/false
-messagebus:x:18:18:D-Bus Message Daemon User:/run/dbus:/usr/bin/false
-systemd-journal-gateway:x:73:73:systemd Journal Gateway:/:/usr/bin/false
-systemd-journal-remote:x:74:74:systemd Journal Remote:/:/usr/bin/false
-systemd-journal-upload:x:75:75:systemd Journal Upload:/:/usr/bin/false
-systemd-network:x:76:76:systemd Network Management:/:/usr/bin/false
-systemd-resolve:x:77:77:systemd Resolver:/:/usr/bin/false
-systemd-timesync:x:78:78:systemd Time Synchronization:/:/usr/bin/false
-systemd-coredump:x:79:79:systemd Core Dumper:/:/usr/bin/false
-uuidd:x:80:80:UUID Generation Daemon User:/dev/null:/usr/bin/false
-systemd-oom:x:81:81:systemd Out Of Memory Daemon:/:/usr/bin/false
-nobody:x:65534:65534:Unprivileged User:/dev/null:/usr/bin/false
-EOF
-cat > etc/group << "EOF"
-root:x:0:
-bin:x:1:daemon
-sys:x:2:
-kmem:x:3:
-tape:x:4:
-tty:x:5:
-daemon:x:6:
-floppy:x:7:
-disk:x:8:
-lp:x:9:
-dialout:x:10:
-audio:x:11:
-video:x:12:
-utmp:x:13:
-clock:x:14:
-cdrom:x:15:
-adm:x:16:
-messagebus:x:18:
-systemd-journal:x:23:
-input:x:24:
-mail:x:34:
-kvm:x:61:
-systemd-journal-gateway:x:73:
-systemd-journal-remote:x:74:
-systemd-journal-upload:x:75:
-systemd-network:x:76:
-systemd-resolve:x:77:
-systemd-timesync:x:78:
-systemd-coredump:x:79:
-uuidd:x:80:
-systemd-oom:x:81:
-wheel:x:97:
-users:x:999:
-nogroup:x:65534:
-EOF
-touch var/log/{btmp,lastlog,faillog,wtmp}
-chgrp 13 var/log/lastlog
-chmod 664 var/log/lastlog
-chmod 600 var/log/btmp
-# pwpm trusts ppr's key from the start (idua-base ships it again in /usr)
-install -D -m644 /dev/null etc/pwpm/keys/ppr.pub
-echo "$PPR_KEY" > etc/pwpm/keys/ppr.pub
-# Name lookups for the install scripts (make-ca downloads the certificate
-# list); replaced by the systemd-resolved link at the end
-cp -L /etc/resolv.conf etc/resolv.conf
 
 # The kernel filesystems, for the packages' install scripts (chroot)
-mount -t proc proc "$target/proc"; mounted+=("$target/proc")
-mount --rbind /sys "$target/sys"; mount --make-rslave "$target/sys"; mounted+=("$target/sys")
-mount --rbind /dev "$target/dev"; mount --make-rslave "$target/dev"; mounted+=("$target/dev")
-mount -t tmpfs tmpfs "$target/run"; mounted+=("$target/run")
+idua_mount_api "$target"
+mounted+=("$target")
 
 # ---------- 3. the boot menu's config, before the kernel's script needs it ----------
 say "Limine's config on the EFI partition ($esp_dev)"
