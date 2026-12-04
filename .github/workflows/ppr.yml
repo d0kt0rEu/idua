@@ -1,0 +1,95 @@
+# Build Idua's recipes into packages and publish them to ppr
+# (github.com/d0kt0rEu/ppr). Every recipe ppr doesn't have at its version is
+# built in a clean system (scripts/ppr-build.sh), then published
+# (scripts/publish.sh): uploaded to ppr's release and signed into its index.
+#
+# Recipes marked heavy (Firefox, LLVM, Rust: more than GitHub's 4 cores and
+# 6 hours allow) are left to your PC: sudo scripts/ppr-build.sh --heavy.
+# A run that runs out of time publishes what it built and starts the next one.
+#
+# Secrets (repo Settings → Secrets and variables → Actions):
+#   PPR_SIGNING_KEY  ppr's signing key: the hex in ~/.config/pwpm/ppr.key
+#   PPR_TOKEN        a fine-grained token for d0kt0rEu/ppr with
+#                    Contents: read and write (release uploads, index pushes)
+name: ppr
+
+on:
+  push:
+    branches: [main]
+    paths: ['recipes/**', 'scripts/ppr-build.sh', 'scripts/install-recipe.sh', 'scripts/ch8.sh']
+  schedule:
+    - cron: '23 3 * * *'        # daily: anything a failed or cut-short run left
+  workflow_dispatch:
+
+concurrency:
+  group: ppr
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write                # to start the next run when this one runs out of time
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    env:
+      WORK: /mnt/ppr-build
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Make room
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo mkdir -p "$WORK" && sudo chown "$USER" "$WORK"
+          df -h / /mnt
+
+      - name: Sources from earlier runs
+        uses: actions/cache@v4
+        with:
+          path: /mnt/ppr-build/sources
+          key: sources-${{ hashFiles('recipes/**/recipe.toml') }}
+          restore-keys: sources-
+
+      - name: Build
+        id: build
+        continue-on-error: true
+        run: sudo --preserve-env=GITHUB_ACTIONS scripts/ppr-build.sh --light --budget 290 --work "$WORK"
+
+      - name: Publish
+        if: always()
+        env:
+          PPR_SIGNING_KEY: ${{ secrets.PPR_SIGNING_KEY }}
+          GH_TOKEN: ${{ secrets.PPR_TOKEN }}
+          PPR: /mnt/ppr
+        run: |
+          shopt -s nullglob
+          pkgs=("$WORK"/out/*.pkg.tar.zst)
+          if [ ${#pkgs[@]} -eq 0 ]; then echo "nothing new to publish"; exit 0; fi
+          sudo chown -R "$USER" "$WORK/out"
+          scripts/publish.sh "${pkgs[@]}"
+
+      - name: Logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs
+          path: /mnt/ppr-build/logs
+          if-no-files-found: ignore
+
+      - name: Next run, if this one ran out of time
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          left=$(cat "$WORK/out/remaining" 2>/dev/null || echo 0)
+          if [ "$left" -gt 0 ]; then
+            echo "$left recipe(s) left: starting the next run"
+            gh workflow run ppr.yml --ref main -R "$GITHUB_REPOSITORY"
+          fi
+
+      - name: Failed builds
+        if: steps.build.outcome == 'failure'
+        run: |
+          echo "Some recipes failed to build: see the summary in the Build step and the logs artifact."
+          exit 1
