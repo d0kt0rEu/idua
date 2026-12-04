@@ -12,5 +12,5 @@ build() {
 
 package() {
     cd "$(cat "$_top/.cwd")"
-    pip3 install --root="$pkgdir" --no-index --find-links dist --no-user build
+    pip3 install --root="$pkgdir" --ignore-installed --no-index --find-links dist --no-user build
 }
