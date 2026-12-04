@@ -26,7 +26,7 @@ SWAP_UUID=6e6a69f5-b139-4b37-95df-e599bbd653a5     # nvme0n1p2, Arch's swap, sha
 
 KVER_BASE=7.1.8
 KVER=$KVER_BASE-idua           # CONFIG_LOCALVERSION="-idua" in base.config
-KREL=6                         # the package release: 6 = containers (user namespaces, FUSE, nftables), 5 = installs itself (idua-kernel)
+KREL=7                         # the package release: 7 = linux-headers (for nvidia), 6 = containers (user namespaces, FUSE, nftables)
 SBU=21.1
 LOGS=/sources/ch10-logs
 # shellcheck disable=SC2034  # PKGS and STAGE are used by pack() from ch8.sh
@@ -148,6 +148,33 @@ PYEOF
         # shellcheck disable=SC1090
         source <(sed -n '/^slim() {/,/^}/p;/^pack() {/,/^}/p' /sources/ch8.sh)
         pack linux "$KVER_BASE"
+
+        # linux-headers: what building modules outside the kernel needs
+        # (nvidia's), laid out as Arch does: /usr/lib/modules/$KVER/build.
+        # Same version and release as linux: modules built against one
+        # release's headers are for that release's kernel.
+        src=/sources/linux-$KVER_BASE
+        cd "$src"
+        PKG=$STAGE/linux-headers
+        rm -rf "$PKG"
+        b=$PKG/usr/lib/modules/$KVER/build
+        mkdir -p "$b/arch/x86"
+        install -m644 -t "$b" .config Makefile Module.symvers System.map
+        install -Dm644 kernel/Makefile "$b/kernel/Makefile"
+        install -Dm644 arch/x86/Makefile "$b/arch/x86/Makefile"
+        cp -a scripts include "$b/"
+        cp -a arch/x86/include "$b/arch/x86/"
+        install -Dm644 arch/x86/kernel/asm-offsets.s "$b/arch/x86/kernel/asm-offsets.s"
+        if [ -x tools/objtool/objtool ]; then install -Dm755 tools/objtool/objtool "$b/tools/objtool/objtool"; fi
+        if [ -x tools/bpf/resolve_btfids/resolve_btfids ]; then
+            install -Dm755 tools/bpf/resolve_btfids/resolve_btfids "$b/tools/bpf/resolve_btfids/resolve_btfids"
+        fi
+        find . -name 'Kconfig*' -exec install -Dm644 {} "$b/{}" \;
+        find "$b" -type f -name '*.o' -delete
+        find -L "$b" -type l -delete          # links into the parts left out
+        unset PKGSCRIPT
+        export PKG PKGREL=$KREL PKGSYSTEM=true PKGLICENSE=GPL-2.0-only PKGDEPENDS='"linux"'
+        pack linux-headers "$KVER_BASE"
         cd /sources
         rm -rf "linux-$KVER_BASE"
     ) > "$log" 2>&1; then

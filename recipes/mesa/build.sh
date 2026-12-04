@@ -12,6 +12,7 @@ build() {
     mkdir build &&
     cd    build &&
 
+    # glvnd (Idua, not BLFS): libglvnd dispatches GL, so NVIDIA's driver can sit beside Mesa
     meson setup ..                 \
           --prefix=$XORG_PREFIX    \
           --buildtype=release      \
@@ -20,7 +21,8 @@ build() {
           -D vulkan-drivers=auto   \
           -D valgrind=disabled     \
           -D video-codecs=all      \
-          -D libunwind=disabled    &&
+          -D libunwind=disabled    \
+          -D glvnd=enabled         &&
 
     ninja
     pwd > "$_top/.cwd"
