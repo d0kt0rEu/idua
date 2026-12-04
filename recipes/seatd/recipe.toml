@@ -1,0 +1,14 @@
+# seatd: libseat, how a Wayland compositor (cosmic-comp) gets the GPU and
+# input devices of the seat; here through systemd-logind, and seatd itself.
+# Not in BLFS: written from Alpine's APKBUILD. No man pages (they need scdoc).
+
+[package]
+name    = "seatd"
+version = "0.9.3"
+release = 1
+system  = false
+license = "MIT"
+
+[[source]]
+url  = "https://git.sr.ht/~kennylevinsen/seatd/archive/0.9.3.tar.gz"
+file = "seatd-0.9.3.tar.gz"

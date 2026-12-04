@@ -1,0 +1,20 @@
+# cosmic-launcher: part of the COSMIC desktop (System76), epoch 1.12.0.
+# Not in BLFS: written from Alpine's APKBUILD (aports, community/cosmic-launcher).
+
+[package]
+name    = "cosmic-launcher"
+version = "1.12.0"
+release = 1
+system  = false
+license = "GPL-3.0-or-later"
+
+[depends]
+runtime = ["pop-launcher", "libxkbcommon", "wayland"]
+build   = ["rust", "desktop-file-utils", "just", "wayland-protocols"]
+
+[options]
+network = true   # cargo downloads the locked dependencies (Cargo.lock)
+
+[[source]]
+url  = "https://github.com/pop-os/cosmic-launcher/archive/refs/tags/epoch-1.12.0.tar.gz"
+file = "cosmic-launcher-1.12.0.tar.gz"

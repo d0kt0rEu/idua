@@ -1,0 +1,20 @@
+# cosmic-comp: part of the COSMIC desktop (System76), epoch 1.12.0.
+# Not in BLFS: written from Alpine's APKBUILD (aports, community/cosmic-comp).
+
+[package]
+name    = "cosmic-comp"
+version = "1.12.0"
+release = 1
+system  = false
+license = "GPL-3.0-only"
+
+[depends]
+runtime = ["fontconfig", "libdisplay-info", "libinput", "seatd", "libxcb", "libxkbcommon", "mesa", "pixman", "wayland"]
+build   = ["rust", "just"]
+
+[options]
+network = true   # cargo downloads the locked dependencies (Cargo.lock)
+
+[[source]]
+url  = "https://github.com/pop-os/cosmic-comp/archive/refs/tags/epoch-1.12.0.tar.gz"
+file = "cosmic-comp-1.12.0.tar.gz"
