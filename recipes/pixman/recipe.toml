@@ -10,4 +10,5 @@ license = "MIT"
 
 [[source]]
 url = "https://www.cairographics.org/releases/pixman-0.46.4.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/pixman/pixman-0.46.4.tar.gz"]
 md5 = "c08173c8e1d2cc79428d931c13ffda59"

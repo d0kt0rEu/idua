@@ -13,4 +13,5 @@ runtime = ["libpng", "mesa", "xbitmaps", "xcb-util", "xkbutils"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/app/xkill-1.0.7.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/xkill/xkill-1.0.7.tar.xz"]
 md5 = "294db9393a9d8e6613e1e3dd4fe0273f"

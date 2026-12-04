@@ -10,7 +10,9 @@ license = "MIT"
 
 [[source]]
 url = "https://download.gnome.org/sources/libxml2/2.15/libxml2-2.15.3.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libxml/libxml2-2.15.3.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/libxml2/libxml2-2.15.3.tar.xz"]
 md5 = "b7b0123654f86ebf630a5cbedaafdece"
 
 [[source]]
 url = "https://www.w3.org/XML/Test/xmlts20130923.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/xmlts/xmlts20130923.tar.gz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/libxml2/xmlts20130923.tar.gz"]

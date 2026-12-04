@@ -10,4 +10,5 @@ license = "MIT"
 
 [[source]]
 url = "https://github.com/Dav1dde/glad/archive/v2.0.8/glad-2.0.8.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/glad/glad-2.0.8.tar.gz"]
 md5 = "028c39d581e6b53e53871f1dc21cf442"

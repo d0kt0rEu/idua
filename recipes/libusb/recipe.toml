@@ -10,4 +10,5 @@ license = "LGPL-2.1-or-later"
 
 [[source]]
 url = "https://github.com/libusb/libusb/releases/download/v1.0.30/libusb-1.0.30.tar.bz2"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libusb/libusb-1.0.30.tar.bz2"]
 md5 = "b0b0bacc2c6919515db8e863f0517db8"

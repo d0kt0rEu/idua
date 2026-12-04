@@ -10,7 +10,9 @@ license = "BSD-3-Clause"
 
 [[source]]
 url = "https://www.libssh2.org/download/libssh2-1.11.1.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libssh/libssh2-1.11.1.tar.gz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/libssh2/libssh2-1.11.1.tar.gz"]
 md5 = "38857d10b5c5deb198d6989dacace2e6"
 
 [[source]]
-url = "https://www.linuxfromscratch.org/patches/blfs/svn/libssh2-1.11.1-security_fixes-1.patch"
+url = "https://www.linuxfromscratch.org/patches/blfs/13.1/libssh2-1.11.1-security_fixes-1.patch"
+mirrors = ["https://www.linuxfromscratch.org/patches/blfs/svn/libssh2-1.11.1-security_fixes-1.patch"]

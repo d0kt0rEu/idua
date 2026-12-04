@@ -13,4 +13,5 @@ runtime = ["libpng", "mesa", "xbitmaps", "xcb-util", "xgamma"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/app/xhost-1.0.10.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/xhost/xhost-1.0.10.tar.xz"]
 md5 = "45c7e956941194e5f06a9c7307f5f971"

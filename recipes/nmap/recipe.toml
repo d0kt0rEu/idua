@@ -13,4 +13,5 @@ runtime = ["pypa-build", "liblinear", "libpcap", "libssh2", "lua", "pygobject3"]
 
 [[source]]
 url = "https://nmap.org/dist/nmap-7.991.tar.bz2"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/nmap/nmap-7.991.tar.bz2"]
 md5 = "a689503c1b7851be8aba804eae414b27"

@@ -13,4 +13,5 @@ runtime = ["inih", "liburcu"]
 
 [[source]]
 url = "https://www.kernel.org/pub/linux/utils/fs/xfs/xfsprogs/xfsprogs-7.1.1.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/xfsprogs/xfsprogs-7.1.1.tar.xz"]
 md5 = "befa97b62b635a1817db666806d40411"

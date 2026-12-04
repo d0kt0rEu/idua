@@ -10,4 +10,5 @@ license = "MIT"
 
 [[source]]
 url = "https://dist.libuv.org/dist/v1.52.1/libuv-v1.52.1.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libuv/libuv-v1.52.1.tar.gz"]
 md5 = "db711bbe3822dd4fe51fad0cd78baa57"

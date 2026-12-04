@@ -13,4 +13,5 @@ runtime = ["cmake"]
 
 [[source]]
 url = "https://github.com/simdutf/simdutf/archive/v9.0.0/simdutf-9.0.0.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/simdutf/simdutf-9.0.0.tar.gz"]
 md5 = "a20af35e2a7c9737d97b7beae96e7146"

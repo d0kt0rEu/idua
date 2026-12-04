@@ -13,4 +13,5 @@ runtime = ["glib2"]
 
 [[source]]
 url = "https://download.gnome.org/sources/json-glib/1.10/json-glib-1.10.8.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/json-glib/json-glib-1.10.8.tar.xz"]
 md5 = "95c3d5dd56d4ada808480739889b75bc"

@@ -13,4 +13,5 @@ runtime = ["libaio"]
 
 [[source]]
 url = "https://sourceware.org/ftp/lvm2/LVM2.2.03.42.tgz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/LVM/LVM2.2.03.42.tgz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/lvm2/LVM2.2.03.42.tgz"]
 md5 = "1cfc17fcbdc5103492b4504c5ddaa274"

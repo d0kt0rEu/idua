@@ -13,4 +13,5 @@ runtime = ["xcursor-themes", "font-util"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/font/encodings-1.1.0.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/encodings/encodings-1.1.0.tar.xz"]
 md5 = "a56b1a7f2c14173f71f010225fa131f1"

@@ -10,3 +10,4 @@ license = "MIT"
 
 [[source]]
 url = "https://files.pythonhosted.org/packages/source/s/six/six-1.17.0.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/six/six-1.17.0.tar.gz"]

@@ -10,4 +10,5 @@ license = "BSD-3-Clause"
 
 [[source]]
 url = "https://github.com/libevent/libevent/releases/download/release-2.1.13-stable/libevent-2.1.13-stable.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libevent/libevent-2.1.13-stable.tar.gz"]
 md5 = "eaa0bd3472b5d6a52ac6b9e0b7418b03"

@@ -10,7 +10,9 @@ license = "OLDAP-2.8"
 
 [[source]]
 url = "https://www.openldap.org/software/download/OpenLDAP/openldap-release/openldap-2.7.0.tgz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/openldap/openldap-2.7.0.tgz"]
 md5 = "fcb40191baba83c1f237d79f85835283"
 
 [[source]]
-url = "https://www.linuxfromscratch.org/patches/blfs/svn/openldap-2.7.0-consolidated-1.patch"
+url = "https://www.linuxfromscratch.org/patches/blfs/13.1/openldap-2.7.0-consolidated-1.patch"
+mirrors = ["https://www.linuxfromscratch.org/patches/blfs/svn/openldap-2.7.0-consolidated-1.patch"]

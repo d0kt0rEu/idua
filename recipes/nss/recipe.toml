@@ -3,7 +3,7 @@
 
 [package]
 name    = "nss"
-version = "3.126.1"
+version = "3.126"
 release = 1
 system  = false
 license = "MPL-2.0"
@@ -12,8 +12,10 @@ license = "MPL-2.0"
 runtime = ["nspr"]
 
 [[source]]
-url = "https://archive.mozilla.org/pub/security/nss/releases/NSS_3_126_1_RTM/src/nss-3.126.1.tar.gz"
+url = "https://archive.mozilla.org/pub/security/nss/releases/NSS_3_126_RTM/src/nss-3.126.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/nss/nss-3.126.tar.gz"]
 md5 = "0ca322cec564a53ac5a59ce130d96f46"
 
 [[source]]
-url = "https://www.linuxfromscratch.org/patches/blfs/svn/nss-standalone-1.patch"
+url = "https://www.linuxfromscratch.org/patches/blfs/13.1/nss-standalone-1.patch"
+mirrors = ["https://www.linuxfromscratch.org/patches/blfs/svn/nss-standalone-1.patch"]

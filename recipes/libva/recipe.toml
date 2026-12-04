@@ -13,4 +13,5 @@ runtime = ["libdrm"]
 
 [[source]]
 url = "https://github.com/intel/libva/archive/2.24.1/libva-2.24.1.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libva/libva-2.24.1.tar.gz"]
 md5 = "6de86c7c9d47963108c52a51af9ac191"

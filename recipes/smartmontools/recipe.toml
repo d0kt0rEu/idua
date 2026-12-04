@@ -10,4 +10,5 @@ license = "GPL-2.0-or-later"
 
 [[source]]
 url = "https://downloads.sourceforge.net/smartmontools/smartmontools-7.5.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/smartmontools/smartmontools-7.5.tar.gz"]
 md5 = "38c38b0b82db7fc4906cdd50d15a7931"

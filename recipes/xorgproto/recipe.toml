@@ -13,4 +13,5 @@ runtime = ["util-macros"]
 
 [[source]]
 url = "https://xorg.freedesktop.org/archive/individual/proto/xorgproto-2025.1.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/xorgproto/xorgproto-2025.1.tar.xz"]
 md5 = "15534fa6fb13a6a70afe7561c1424f3c"

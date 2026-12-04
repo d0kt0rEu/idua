@@ -13,4 +13,5 @@ runtime = ["nettle"]
 
 [[source]]
 url = "https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-3.8.13.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/gnutls/gnutls-3.8.13.tar.xz"]
 md5 = "a97671c1839340c6b43c23ccb3237180"

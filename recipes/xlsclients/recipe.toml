@@ -13,4 +13,5 @@ runtime = ["libpng", "mesa", "xbitmaps", "xcb-util", "xlsatoms"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/app/xlsclients-1.1.6.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/xlsclients/xlsclients-1.1.6.tar.xz"]
 md5 = "cf2fc9e9d298c149253cfc77faaa475e"

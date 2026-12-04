@@ -10,4 +10,5 @@ license = "MIT"
 
 [[source]]
 url = "https://github.com/yaml/libyaml/releases/download/0.2.5/yaml-0.2.5.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/yaml/yaml-0.2.5.tar.gz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/libyaml/yaml-0.2.5.tar.gz"]
 md5 = "bb15429d8fb787e7d3f1c83ae129a999"

@@ -13,4 +13,5 @@ runtime = ["libpng", "mesa", "xbitmaps", "xcb-util"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/app/iceauth-1.0.11.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/iceauth/iceauth-1.0.11.tar.xz"]
 md5 = "36936e5bcf04b982ea87b4556d082061"

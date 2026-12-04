@@ -13,4 +13,5 @@ runtime = ["wayland"]
 
 [[source]]
 url = "https://gitlab.freedesktop.org/wayland/wayland-protocols/-/releases/1.49/downloads/wayland-protocols-1.49.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/wayland-protocols/wayland-protocols-1.49.tar.xz"]
 md5 = "5685f769a227f2d4143d983ad07edaba"

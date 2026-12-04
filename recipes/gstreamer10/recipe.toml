@@ -13,4 +13,5 @@ runtime = ["glib2"]
 
 [[source]]
 url = "https://gstreamer.freedesktop.org/src/gstreamer/gstreamer-1.28.6.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/gstreamer/gstreamer-1.28.6.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/gstreamer10/gstreamer-1.28.6.tar.xz"]
 md5 = "3d16d7912727ea85ab90b9e5f3bc6e8a"

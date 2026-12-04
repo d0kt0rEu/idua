@@ -10,4 +10,5 @@ license = "GPL-3.0-or-later"
 
 [[source]]
 url = "https://ftpmirror.gnu.org/wget/wget-1.25.0.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/wget/wget-1.25.0.tar.gz"]
 md5 = "c70ba58b36f944e8ba1d655ace552881"

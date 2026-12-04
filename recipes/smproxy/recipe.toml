@@ -13,4 +13,5 @@ runtime = ["libpng", "mesa", "xbitmaps", "xcb-util", "setxkbmap"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/app/smproxy-1.0.8.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/smproxy/smproxy-1.0.8.tar.xz"]
 md5 = "6484cd8ee30354aaaf8f490988f5f6ef"

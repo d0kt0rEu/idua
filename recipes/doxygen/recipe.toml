@@ -13,4 +13,5 @@ runtime = ["cmake", "git", "qt6"]
 
 [[source]]
 url = "https://doxygen.nl/files/doxygen-1.18.0.src.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/doxygen/doxygen-1.18.0.src.tar.gz"]
 md5 = "09a61abc2ae853b4a5185201a1ab07fd"

@@ -13,4 +13,5 @@ runtime = ["libpng", "mesa", "xbitmaps", "xcb-util", "xkbcomp"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/app/xkbevd-1.1.6.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/xkbevd/xkbevd-1.1.6.tar.xz"]
 md5 = "543c0535367ca30e0b0dbcfa90fefdf9"

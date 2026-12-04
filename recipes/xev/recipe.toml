@@ -13,4 +13,5 @@ runtime = ["libpng", "mesa", "xbitmaps", "xcb-util", "xdriinfo"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/app/xev-1.2.7.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/xev/xev-1.2.7.tar.xz"]
 md5 = "6d2309b05267e31923b11ed2b83f33ae"

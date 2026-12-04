@@ -13,4 +13,5 @@ runtime = ["itstool", "libfyaml", "libxml2", "libxmlb", "libxslt", "wayland", "d
 
 [[source]]
 url = "https://www.freedesktop.org/software/appstream/releases/AppStream-1.1.6.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/AppStream/AppStream-1.1.6.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/appstream/AppStream-1.1.6.tar.xz"]
 md5 = "cc07d222289ec963be208c3757bde6a9"

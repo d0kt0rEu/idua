@@ -13,4 +13,5 @@ runtime = ["fontconfig", "freetype2", "harfbuzz", "fribidi", "glib2", "cairo", "
 
 [[source]]
 url = "https://download.gnome.org/sources/pango/1.58/pango-1.58.2.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/pango/pango-1.58.2.tar.xz"]
 md5 = "7b5640fd9adfa24554a88b2b9a6cd3f3"

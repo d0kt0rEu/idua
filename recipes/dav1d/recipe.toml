@@ -10,4 +10,5 @@ license = "BSD-2-Clause"
 
 [[source]]
 url = "https://code.videolan.org/videolan/dav1d/-/archive/1.5.4/dav1d-1.5.4.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/da/dav1d-1.5.4.tar.gz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/dav1d/dav1d-1.5.4.tar.gz"]
 md5 = "af9b8fdb97f436a76b73425ed16b6239"

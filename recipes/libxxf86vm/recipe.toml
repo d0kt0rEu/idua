@@ -13,4 +13,5 @@ runtime = ["fontconfig", "libxcb", "libxxf86dga"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/lib/libXxf86vm-1.1.7.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libXxf/libXxf86vm-1.1.7.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/libxxf86vm/libXxf86vm-1.1.7.tar.xz"]
 md5 = "bea9e3707fae6c3275769e771006fa0f"

@@ -13,4 +13,5 @@ runtime = ["libpng", "mesa", "xbitmaps", "xcb-util", "xauth"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/app/xcmsdb-1.0.7.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/xcmsdb/xcmsdb-1.0.7.tar.xz"]
 md5 = "37063ccf902fe3d55a90f387ed62fe1f"

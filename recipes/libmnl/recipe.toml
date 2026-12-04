@@ -10,4 +10,5 @@ license = "LGPL-2.1-or-later"
 
 [[source]]
 url = "https://netfilter.org/projects/libmnl/files/libmnl-1.0.5.tar.bz2"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libmnl/libmnl-1.0.5.tar.bz2"]
 md5 = "0bbb70573119ec5d49435114583e7a49"

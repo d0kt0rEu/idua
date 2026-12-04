@@ -13,4 +13,5 @@ runtime = ["gtk3", "xfconf"]
 
 [[source]]
 url = "https://archive.xfce.org/src/xfce/libxfce4ui/4.20/libxfce4ui-4.20.2.tar.bz2"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libxfce/libxfce4ui-4.20.2.tar.bz2", "https://ftp2.osuosl.org/pub/blfs/conglomeration/libxfce4ui/libxfce4ui-4.20.2.tar.bz2"]
 md5 = "ce54074a9ed7964b4a3274e8ac74d949"

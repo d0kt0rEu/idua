@@ -13,4 +13,5 @@ runtime = ["nasm"]
 
 [[source]]
 url = "https://anduin.linuxfromscratch.org/BLFS/x264/x264-20250815.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/x/x264-20250815.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/x264/x264-20250815.tar.xz"]
 md5 = "a4adb6f7d2644043765885e54abc3955"

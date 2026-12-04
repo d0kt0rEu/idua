@@ -13,4 +13,5 @@ runtime = ["which", "brotli", "c-ares", "icu", "libuv", "simdutf"]
 
 [[source]]
 url = "https://nodejs.org/dist/v24.19.0/node-v24.19.0.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/node/node-v24.19.0.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/nodejs/node-v24.19.0.tar.xz"]
 md5 = "9746bea71fd37c5ec17236b713e0879f"

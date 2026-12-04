@@ -13,4 +13,5 @@ runtime = ["libpng", "mesa", "xbitmaps", "xcb-util", "xrefresh"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/app/xset-1.2.6.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/xset/xset-1.2.6.tar.xz"]
 md5 = "95fcb2ae70ee7e7ef7fe70b096b3d254"

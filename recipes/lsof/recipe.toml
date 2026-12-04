@@ -13,4 +13,5 @@ runtime = ["libtirpc"]
 
 [[source]]
 url = "https://github.com/lsof-org/lsof/releases/download/4.99.7/lsof-4.99.7.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/lsof/lsof-4.99.7.tar.gz"]
 md5 = "46647a774bb8ba630eb738c3aa1b5275"

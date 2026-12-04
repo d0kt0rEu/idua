@@ -13,4 +13,5 @@ runtime = ["libgpg-error"]
 
 [[source]]
 url = "https://www.gnupg.org/ftp/gcrypt/libgcrypt/libgcrypt-1.12.2.tar.bz2"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libgcrypt/libgcrypt-1.12.2.tar.bz2"]
 md5 = "4e98430cfc16d842a7231026c32418da"

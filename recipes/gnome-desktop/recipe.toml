@@ -13,4 +13,5 @@ runtime = ["gsettings-desktop-schemas", "iso-codes", "libseccomp", "xkeyboard-co
 
 [[source]]
 url = "https://download.gnome.org/sources/gnome-desktop/44/gnome-desktop-44.5.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/gnome-desktop/gnome-desktop-44.5.tar.xz"]
 md5 = "d99550c41db721f4a7f302bd95eef5c2"

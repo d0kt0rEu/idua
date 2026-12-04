@@ -13,4 +13,5 @@ runtime = ["libpng", "mesa", "xbitmaps", "xcb-util", "xkill"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/app/xlsatoms-1.1.5.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/xlsatoms/xlsatoms-1.1.5.tar.xz"]
 md5 = "a98d83568d19cc606b114b133d6ed8be"

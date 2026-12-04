@@ -13,4 +13,5 @@ runtime = ["fontconfig", "libxcb", "libxi"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/lib/libXinerama-1.1.6.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libXinerama/libXinerama-1.1.6.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/libxinerama/libXinerama-1.1.6.tar.xz"]
 md5 = "5f3f5754a40730d1518233a60ba5c48e"

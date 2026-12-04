@@ -13,4 +13,5 @@ runtime = ["gstreamer10"]
 
 [[source]]
 url = "https://gstreamer.freedesktop.org/src/gst-plugins-base/gst-plugins-base-1.28.6.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/gst-plugins-base/gst-plugins-base-1.28.6.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/gst10-plugins-base/gst-plugins-base-1.28.6.tar.xz"]
 md5 = "cd0b2bd13e8196d5bfb20459c12a5d9b"

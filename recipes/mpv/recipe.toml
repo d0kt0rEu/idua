@@ -13,4 +13,5 @@ runtime = ["alsa-lib", "ffmpeg", "libass", "libplacebo", "mesa", "pulseaudio", "
 
 [[source]]
 url = "https://github.com/mpv-player/mpv/archive/v0.41.0/mpv-0.41.0.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/mpv/mpv-0.41.0.tar.gz"]
 md5 = "fa40a0fedeaf0a77127e238a39b9d4c4"

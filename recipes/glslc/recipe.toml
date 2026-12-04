@@ -13,4 +13,5 @@ runtime = ["cmake", "glslang", "spirv-tools"]
 
 [[source]]
 url = "https://github.com/google/shaderc/archive/v2026.3/shaderc-2026.3.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/shaderc/shaderc-2026.3.tar.gz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/glslc/shaderc-2026.3.tar.gz"]
 md5 = "5ce02d42b02a77e6165dbc476d1a334c"

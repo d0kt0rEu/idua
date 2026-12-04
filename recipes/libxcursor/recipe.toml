@@ -13,4 +13,5 @@ runtime = ["fontconfig", "libxcb", "libxrender"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/lib/libXcursor-1.2.3.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libXcursor/libXcursor-1.2.3.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/libxcursor/libXcursor-1.2.3.tar.xz"]
 md5 = "5ce55e952ec2d84d9817169d5fdb7865"

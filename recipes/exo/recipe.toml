@@ -13,4 +13,5 @@ runtime = ["gtk3", "libxfce4ui", "libxfce4util"]
 
 [[source]]
 url = "https://archive.xfce.org/src/xfce/exo/4.20/exo-4.20.0.tar.bz2"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/exo/exo-4.20.0.tar.bz2"]
 md5 = "f059ec3d8686d4b322c42d19ebec0366"

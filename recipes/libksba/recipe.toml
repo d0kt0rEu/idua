@@ -13,4 +13,5 @@ runtime = ["libgpg-error"]
 
 [[source]]
 url = "https://www.gnupg.org/ftp/gcrypt/libksba/libksba-1.8.0.tar.bz2"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libksba/libksba-1.8.0.tar.bz2"]
 md5 = "182951961170c12f6569454717a1383a"

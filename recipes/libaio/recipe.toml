@@ -10,4 +10,5 @@ license = "LGPL-2.1-or-later"
 
 [[source]]
 url = "https://releases.pagure.org/libaio/libaio-0.3.113.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libaio/libaio-0.3.113.tar.gz"]
 md5 = "7d5be185f20eeaae15e267419950aaf7"

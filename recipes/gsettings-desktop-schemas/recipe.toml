@@ -13,4 +13,5 @@ runtime = ["glib2"]
 
 [[source]]
 url = "https://download.gnome.org/sources/gsettings-desktop-schemas/50/gsettings-desktop-schemas-50.1.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/gsettings-desktop-schemas/gsettings-desktop-schemas-50.1.tar.xz"]
 md5 = "b3851a1d2dd684f7ea1a1d032e2a7dfb"

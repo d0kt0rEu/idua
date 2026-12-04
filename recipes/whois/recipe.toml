@@ -10,4 +10,5 @@ license = "GPL-2.0-or-later"
 
 [[source]]
 url = "https://github.com/rfc1036/whois/archive/v5.6.6/whois-5.6.6.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/whois/whois-5.6.6.tar.gz"]
 md5 = "a2a62d1184603d4f32e9934c7642b0ad"

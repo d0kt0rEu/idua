@@ -13,4 +13,5 @@ runtime = ["cmake"]
 
 [[source]]
 url = "https://github.com/KhronosGroup/SPIRV-Headers/archive/vulkan-sdk-1.4.357.0/SPIRV-Headers-vulkan-sdk-1.4.357.0.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/SPIRV-Headers-vulkan-sdk/SPIRV-Headers-vulkan-sdk-1.4.357.0.tar.gz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/spirv-headers/SPIRV-Headers-vulkan-sdk-1.4.357.0.tar.gz"]
 md5 = "085dd07d487c165c0ca7713d726eb6de"

@@ -16,4 +16,5 @@ network = true   # its build downloads its own (locked) dependencies
 
 [[source]]
 url = "https://static.rust-lang.org/dist/rustc-1.97.1-src.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/rustc/rustc-1.97.1-src.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/rust/rustc-1.97.1-src.tar.xz"]
 md5 = "c6fc3febcd3b1235cf4f00c3e05559b3"

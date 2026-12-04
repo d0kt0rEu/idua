@@ -13,4 +13,5 @@ runtime = ["glib2"]
 
 [[source]]
 url = "https://archive.xfce.org/src/xfce/libxfce4util/4.20/libxfce4util-4.20.1.tar.bz2"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libxfce/libxfce4util-4.20.1.tar.bz2", "https://ftp2.osuosl.org/pub/blfs/conglomeration/libxfce4util/libxfce4util-4.20.1.tar.bz2"]
 md5 = "8e30b7735333f74d80c379e15d9da145"

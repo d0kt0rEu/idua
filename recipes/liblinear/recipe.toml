@@ -10,4 +10,5 @@ license = "BSD-3-Clause"
 
 [[source]]
 url = "https://github.com/cjlin1/liblinear/archive/v250/liblinear-250.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/liblinear/liblinear-250.tar.gz"]
 md5 = "53ffb394295c7f766adc200a603d6e0d"

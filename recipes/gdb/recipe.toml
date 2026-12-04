@@ -13,4 +13,5 @@ runtime = ["six"]
 
 [[source]]
 url = "https://ftpmirror.gnu.org/gdb/gdb-17.2.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/gdb/gdb-17.2.tar.xz"]
 md5 = "6137ae4ffa0e7423fce956768835de1f"

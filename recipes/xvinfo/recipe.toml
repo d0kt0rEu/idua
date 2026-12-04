@@ -13,4 +13,5 @@ runtime = ["libpng", "mesa", "xbitmaps", "xcb-util", "xsetroot"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/app/xvinfo-1.1.6.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/xvinfo/xvinfo-1.1.6.tar.xz"]
 md5 = "5076c46fe4f6da29377e462ad25c893d"

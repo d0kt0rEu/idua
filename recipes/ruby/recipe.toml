@@ -13,4 +13,5 @@ runtime = ["libyaml"]
 
 [[source]]
 url = "https://cache.ruby-lang.org/pub/ruby/4.0/ruby-4.0.6.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/ruby/ruby-4.0.6.tar.xz"]
 md5 = "8f4fd877f03cef92dce10c5e16867f2f"

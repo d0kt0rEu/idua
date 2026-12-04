@@ -13,4 +13,5 @@ runtime = ["xtrans", "libx11", "libxext", "libfs", "libice", "libsm", "libxscrns
 
 [[source]]
 url = "https://www.mupdf.com/downloads/archive/mupdf-1.26.12-source.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/mupdf/mupdf-1.26.12-source.tar.gz"]
 md5 = "d10eb7e1ef0f4a44f5c14a29b9d6f906"

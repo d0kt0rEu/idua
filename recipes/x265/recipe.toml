@@ -13,4 +13,5 @@ runtime = ["cmake", "nasm"]
 
 [[source]]
 url = "https://bitbucket.org/multicoreware/x265_git/downloads/x265_4.2.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/x/x265_4.2.tar.gz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/x265/x265_4.2.tar.gz"]
 md5 = "0a7edcf495aba9f320047d61647d610b"

@@ -13,4 +13,5 @@ runtime = ["fontconfig", "libxcb", "libxdamage"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/lib/libfontenc-1.1.9.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libfontenc/libfontenc-1.1.9.tar.xz"]
 md5 = "3cba344d6b351cf308114865afa0d91e"

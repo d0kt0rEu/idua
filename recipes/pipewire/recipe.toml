@@ -13,4 +13,5 @@ runtime = ["bluez", "gstreamer10", "gst10-plugins-base", "pulseaudio", "sbc", "v
 
 [[source]]
 url = "https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/1.6.8/pipewire-1.6.8.tar.bz2"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/pipewire/pipewire-1.6.8.tar.bz2"]
 md5 = "9ae75812a76951c93210a26272c90ef3"

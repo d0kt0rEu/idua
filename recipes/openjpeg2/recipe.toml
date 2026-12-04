@@ -13,4 +13,5 @@ runtime = ["cmake"]
 
 [[source]]
 url = "https://github.com/uclouvain/openjpeg/archive/v2.5.4/openjpeg-2.5.4.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/openjpeg/openjpeg-2.5.4.tar.gz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/openjpeg2/openjpeg-2.5.4.tar.gz"]
 md5 = "6160de075bb5191e482bc0f024b375e4"

@@ -10,8 +10,10 @@ license = "FTL OR GPL-2.0-or-later"
 
 [[source]]
 url = "https://downloads.sourceforge.net/freetype/freetype-2.14.3.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/freetype/freetype-2.14.3.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/freetype2/freetype-2.14.3.tar.xz"]
 md5 = "5e78e6fdce5a61d3075e4c25e9852f84"
 
 [[source]]
 url = "https://downloads.sourceforge.net/freetype/freetype-doc-2.14.3.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/freetype-doc/freetype-doc-2.14.3.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/freetype2/freetype-doc-2.14.3.tar.xz"]
 md5 = "a9a92aa403d7c1b4eed6ee452dc23305"

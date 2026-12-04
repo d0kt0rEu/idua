@@ -13,3 +13,4 @@ runtime = ["pyproject-hooks"]
 
 [[source]]
 url = "https://files.pythonhosted.org/packages/source/b/build/build-1.5.1.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/build/build-1.5.1.tar.gz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/pypa-build/build-1.5.1.tar.gz"]

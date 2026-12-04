@@ -13,7 +13,9 @@ runtime = ["libxcb", "wayland", "wayland-protocols"]
 
 [[source]]
 url = "https://github.com/lfs-book/libxkbcommon/archive/v1.13.2/libxkbcommon-1.13.2.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libxkbcommon/libxkbcommon-1.13.2.tar.gz"]
 md5 = "07f838f575d62c267cfc53eaf5ee739b"
 
 [[source]]
-url = "https://www.linuxfromscratch.org/patches/blfs/svn/libxkbcommon-1.13.2-upstream_fix-1.patch"
+url = "https://www.linuxfromscratch.org/patches/blfs/13.1/libxkbcommon-1.13.2-upstream_fix-1.patch"
+mirrors = ["https://www.linuxfromscratch.org/patches/blfs/svn/libxkbcommon-1.13.2-upstream_fix-1.patch"]

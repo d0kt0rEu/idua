@@ -13,4 +13,5 @@ runtime = ["xtrans", "libx11", "libxext", "libfs", "libice", "libsm", "libxscrns
 
 [[source]]
 url = "https://download.qt.io/archive/qt/6.11/6.11.2/single/qt-everywhere-src-6.11.2.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/qt-everywhere-src/qt-everywhere-src-6.11.2.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/qt6/qt-everywhere-src-6.11.2.tar.xz"]
 md5 = "669c1f3a41c37fdda389094882044d7a"

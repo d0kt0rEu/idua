@@ -13,4 +13,5 @@ runtime = ["glib2", "pipewire", "lua"]
 
 [[source]]
 url = "https://gitlab.freedesktop.org/pipewire/wireplumber/-/archive/0.5.15/wireplumber-0.5.15.tar.bz2"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/wireplumber/wireplumber-0.5.15.tar.bz2"]
 md5 = "dba978afa67ba317d99ef03285ad4733"

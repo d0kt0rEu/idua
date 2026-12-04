@@ -13,4 +13,5 @@ runtime = ["gtk3", "librsvg"]
 
 [[source]]
 url = "https://download.gnome.org/sources/adwaita-icon-theme/50/adwaita-icon-theme-50.0.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/adwaita-icon-theme/adwaita-icon-theme-50.0.tar.xz"]
 md5 = "a03d8d68377a88fcf06e090ba6a6ec2f"

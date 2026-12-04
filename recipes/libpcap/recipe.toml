@@ -10,4 +10,5 @@ license = "BSD-3-Clause"
 
 [[source]]
 url = "https://www.tcpdump.org/release/libpcap-1.10.6.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libpcap/libpcap-1.10.6.tar.gz"]
 md5 = "f49b1c1877dcbb3b7f5147429aa047f9"

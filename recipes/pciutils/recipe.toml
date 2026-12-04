@@ -13,4 +13,5 @@ runtime = []
 
 [[source]]
 url = "https://mj.ucw.cz/download/linux/pci/pciutils-3.15.0.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/pciutils/pciutils-3.15.0.tar.gz"]
 md5 = "20b8e936cce9784444961088c8801f68"

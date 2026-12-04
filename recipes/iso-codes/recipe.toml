@@ -10,4 +10,5 @@ license = "LGPL-2.1-or-later"
 
 [[source]]
 url = "https://salsa.debian.org/iso-codes-team/iso-codes/-/archive/v4.20.1/iso-codes-v4.20.1.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/iso-codes/iso-codes-v4.20.1.tar.gz"]
 md5 = "a8f16a62662ec13e55ca255a7c036ee3"

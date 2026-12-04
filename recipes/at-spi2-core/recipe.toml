@@ -13,4 +13,5 @@ runtime = ["glib2", "xtrans", "libx11", "libxext", "libfs", "libice", "libsm", "
 
 [[source]]
 url = "https://download.gnome.org/sources/at-spi2-core/2.60/at-spi2-core-2.60.6.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/at-spi/at-spi2-core-2.60.6.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/at-spi2-core/at-spi2-core-2.60.6.tar.xz"]
 md5 = "1082626c9a82694b7900f8283b20dfac"

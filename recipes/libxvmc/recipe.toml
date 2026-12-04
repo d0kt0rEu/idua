@@ -13,4 +13,5 @@ runtime = ["fontconfig", "libxcb", "libxv"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/lib/libXvMC-1.0.15.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libXvMC/libXvMC-1.0.15.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/libxvmc/libXvMC-1.0.15.tar.xz"]
 md5 = "de4227c5722a8f5ca5748f3ef524aeee"

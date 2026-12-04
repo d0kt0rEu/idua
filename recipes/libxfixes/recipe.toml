@@ -13,4 +13,5 @@ runtime = ["fontconfig", "libxcb", "libxaw"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/lib/libXfixes-6.0.2.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libXfixes/libXfixes-6.0.2.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/libxfixes/libXfixes-6.0.2.tar.xz"]
 md5 = "baa39ada682dd524491a165bb0dfc708"

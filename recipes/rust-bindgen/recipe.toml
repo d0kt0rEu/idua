@@ -16,4 +16,5 @@ network = true   # its build downloads its own (locked) dependencies
 
 [[source]]
 url = "https://github.com/rust-lang/rust-bindgen/archive/refs/tags/v0.72.1/rust-bindgen-0.72.1.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/rust-bindgen/rust-bindgen-0.72.1.tar.gz"]
 md5 = "49be3303557d072ce4c6987b2989be3c"
