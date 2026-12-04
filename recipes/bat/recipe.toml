@@ -1,0 +1,19 @@
+# bat: cat with syntax highlighting
+# Not in BLFS: written by hand from upstream's own build instructions.
+
+[package]
+name    = "bat"
+version = "0.27.0"
+release = 1
+system  = false
+license = "MIT OR Apache-2.0"
+
+[depends]
+build = ["rust"]
+
+[options]
+network = true   # cargo/go download the locked dependencies (Cargo.lock, go.sum)
+
+[[source]]
+url = "https://github.com/sharkdp/bat/archive/v0.27.0.tar.gz"
+file = "bat-0.27.0.tar.gz"

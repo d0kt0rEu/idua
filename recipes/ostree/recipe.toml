@@ -1,0 +1,16 @@
+# ostree: versioned file trees (what Flatpak stores apps in)
+# Not in BLFS: written by hand from upstream's own build instructions.
+
+[package]
+name    = "ostree"
+version = "2026.7"
+release = 1
+system  = false
+license = "LGPL-2.0-or-later"
+
+[depends]
+runtime = ["glib2", "libarchive", "gpgme", "fuse3"]
+
+[[source]]
+url = "https://github.com/ostreedev/ostree/releases/download/v2026.7/libostree-2026.7.tar.xz"
+sha256 = "43e0295e869927edfd41e7cb9cdf5ca8f8515a6f1460af4b381f1f701168494c"

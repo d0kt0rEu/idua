@@ -1,0 +1,19 @@
+# ripgrep: fast recursive grep (rg)
+# Not in BLFS: written by hand from upstream's own build instructions.
+
+[package]
+name    = "ripgrep"
+version = "16.0.0"
+release = 1
+system  = false
+license = "MIT OR Unlicense"
+
+[depends]
+build = ["rust"]
+
+[options]
+network = true   # cargo/go download the locked dependencies (Cargo.lock, go.sum)
+
+[[source]]
+url = "https://github.com/BurntSushi/ripgrep/archive/16.0.0.tar.gz"
+file = "ripgrep-16.0.0.tar.gz"

@@ -1,0 +1,16 @@
+# fuse-overlayfs: overlay filesystem in user space (rootless containers)
+# Not in BLFS: written by hand from upstream's own build instructions.
+
+[package]
+name    = "fuse-overlayfs"
+version = "1.18"
+release = 1
+system  = false
+license = "GPL-2.0-or-later"
+
+[depends]
+runtime = ["fuse3"]
+
+[[source]]
+url = "https://github.com/containers/fuse-overlayfs/archive/v1.18.tar.gz"
+file = "fuse-overlayfs-1.18.tar.gz"

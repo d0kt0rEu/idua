@@ -1,0 +1,16 @@
+# gpgme: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page gpgme) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "gpgme"
+version = "2.1.2"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["libassuan", "gnupg2"]
+
+[[source]]
+url = "https://www.gnupg.org/ftp/gcrypt/gpgme/gpgme-2.1.2.tar.bz2"
+md5 = "58448073da13a22e878adfb22a988d4d"

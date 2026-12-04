@@ -1,0 +1,19 @@
+# starship: a fast, customisable shell prompt
+# Not in BLFS: written by hand from upstream's own build instructions.
+
+[package]
+name    = "starship"
+version = "1.27.0"
+release = 1
+system  = false
+license = "ISC"
+
+[depends]
+build = ["rust"]
+
+[options]
+network = true   # cargo/go download the locked dependencies (Cargo.lock, go.sum)
+
+[[source]]
+url = "https://github.com/starship/starship/archive/v1.27.0.tar.gz"
+file = "starship-1.27.0.tar.gz"

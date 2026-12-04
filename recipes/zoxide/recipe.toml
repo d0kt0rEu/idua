@@ -1,0 +1,19 @@
+# zoxide: a smarter cd
+# Not in BLFS: written by hand from upstream's own build instructions.
+
+[package]
+name    = "zoxide"
+version = "0.11.0"
+release = 1
+system  = false
+license = "MIT"
+
+[depends]
+build = ["rust"]
+
+[options]
+network = true   # cargo/go download the locked dependencies (Cargo.lock, go.sum)
+
+[[source]]
+url = "https://github.com/ajeetdsouza/zoxide/archive/v0.11.0.tar.gz"
+file = "zoxide-0.11.0.tar.gz"

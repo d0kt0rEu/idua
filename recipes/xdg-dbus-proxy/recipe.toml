@@ -1,0 +1,16 @@
+# xdg-dbus-proxy: filtering D-Bus proxy (Flatpak's sandboxes)
+# Not in BLFS: written by hand from upstream's own build instructions.
+
+[package]
+name    = "xdg-dbus-proxy"
+version = "0.1.9"
+release = 1
+system  = false
+license = "LGPL-2.1-or-later"
+
+[depends]
+runtime = ["glib2"]
+
+[[source]]
+url = "https://github.com/flatpak/xdg-dbus-proxy/releases/download/0.1.9/xdg-dbus-proxy-0.1.9.tar.xz"
+sha256 = "5450dda586ec3bb3ca709d311e845487883faa3b09cf562608d7e84f4311dced"

@@ -1,0 +1,19 @@
+# eza: a modern ls
+# Not in BLFS: written by hand from upstream's own build instructions.
+
+[package]
+name    = "eza"
+version = "0.23.5"
+release = 1
+system  = false
+license = "EUPL-1.2"
+
+[depends]
+build = ["rust"]
+
+[options]
+network = true   # cargo/go download the locked dependencies (Cargo.lock, go.sum)
+
+[[source]]
+url = "https://github.com/eza-community/eza/archive/v0.23.5.tar.gz"
+file = "eza-0.23.5.tar.gz"
