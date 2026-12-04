@@ -11,6 +11,10 @@
 #     --out DIR       where the packages go (default /var/tmp/ppr-build/out)
 #     --work DIR      the build systems, sources and logs (default /var/tmp/ppr-build)
 #     --keep          keep the system of a failed build, to look inside
+#     --jobs N        build up to N recipes at once, each when what it needs is
+#                     built (default 1; on a 16-core PC 4 is good: configure
+#                     scripts and links use one core, so one build at a time
+#                     leaves most of them idle)
 #   then publish what's in --out: scripts/publish.sh <out>/*.pkg.tar.zst
 #
 # How a recipe is built:
@@ -26,6 +30,8 @@
 #   4. the package, if it built; and a check that the build put nothing on
 #      the system outside its package (a "make install" that ignored DESTDIR)
 # A recipe whose dependency failed is skipped. Logs: <work>/logs/<name>.log.
+# Cargo's downloads are shared by every build (<work>/cargo, as CARGO_HOME):
+# the COSMIC crates, fetched once.
 set -euo pipefail
 
 here=$(dirname "$(readlink -f "$0")")
@@ -33,7 +39,7 @@ here=$(dirname "$(readlink -f "$0")")
 . "$here/idua-lib.sh"
 RECIPES=${RECIPES:-$here/../recipes}
 
-mode=all budget=0 keep=no work=/var/tmp/ppr-build out="" only=()
+mode=all budget=0 keep=no work=/var/tmp/ppr-build out="" only=() jobs=1
 while [ $# -gt 0 ]; do
     case $1 in
         --light) mode=light ;;
@@ -42,6 +48,7 @@ while [ $# -gt 0 ]; do
         --out) out=${2:?}; shift ;;
         --work) work=${2:?}; shift ;;
         --keep) keep=yes ;;
+        --jobs) jobs=${2:?}; shift; [[ $jobs =~ ^[1-9][0-9]*$ ]] || { echo "ppr-build: --jobs takes a number"; exit 2; } ;;
         -h|--help) sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//'; exit 0 ;;
         -*) echo "ppr-build: there's no option $1"; exit 2 ;;
         *) only+=("$1") ;;
@@ -53,7 +60,7 @@ out=${out:-$work/out}
 for c in curl openssl zstd tar unshare chroot mount; do
     command -v "$c" >/dev/null || { echo "$c is missing"; exit 1; }
 done
-mkdir -p "$work"/{base,sources,logs,runs} "$out"
+mkdir -p "$work"/{base,sources,logs,runs,cargo,results} "$out"
 start=$(date +%s)
 log() { printf '%s %s\n' "$(date +%H:%M:%S)" "$*"; }
 
@@ -156,6 +163,7 @@ release() {
     done
     idua_umount_api "$r"
     if mountpoint -q "$r/sources/src"; then umount "$r/sources/src" 2>/dev/null || umount -l "$r/sources/src"; fi
+    if mountpoint -q "$r/sources/cargo"; then umount "$r/sources/cargo" 2>/dev/null || umount -l "$r/sources/cargo"; fi
     if mountpoint -q "$r"; then umount "$r" 2>/dev/null || { sleep 1; umount "$r" 2>/dev/null; } || umount -l "$r"; fi
     return 0
 }
@@ -211,48 +219,39 @@ needs() {
     echo "${local_[*]:-}"
 }
 
-for n in "${order[@]}"; do
-    if [ "$budget" -gt 0 ] && [ $(( $(date +%s) - start )) -ge $(( budget * 60 )) ]; then
-        log "time budget used up: the rest waits for the next run"
-        break
-    fi
-    blocked=""
-    for d in $(deps "$(toml "$n")" runtime; deps "$(toml "$n")" build); do
-        [ -n "${failed[$d]:-}" ] && blocked=$d
-    done
-    if [ -n "$blocked" ]; then
-        failed[$n]="needs $blocked, which failed"
-        log "✗ $n: skipped (${failed[$n]})"
-        continue
-    fi
-    log "▶ $n ${ver[$n]}-${rel[$n]}"
+# One recipe, in the background: its system, its build, its package. Leaves
+# the package's path in <work>/results/<name> if it built.
+build_one() {
+    local n=$1 remote=$2 local_files=$3 run r logf pkg ok cores
     run=$work/runs/$n
     rm -rf --one-file-system "$run"
     mkdir -p "$run"/{upper,ovl,root}
     mount -t overlay overlay -o "lowerdir=$base,upperdir=$run/upper,workdir=$run/ovl" "$run/root"
     r=$run/root
     idua_mount_api "$r"
-    mkdir -p "$r/sources/src" "$r/sources/packages" "$r/sources/idua-recipes"
+    mkdir -p "$r/sources/src" "$r/sources/packages" "$r/sources/idua-recipes" "$r/sources/cargo"
     mount --bind "$work/sources" "$r/sources/src"
+    mount --bind "$work/cargo" "$r/sources/cargo"
     cp -r "$RECIPES/$n" "$r/sources/idua-recipes/"
     install -m755 "$here/install-recipe.sh" "$here/ch8.sh" "$r/sources/"
     logf=$work/logs/$n.log
+    cores=$(nproc)
     {
-        { read -r remote; read -r local_files; } < <(needs "$n")
         # shellcheck disable=SC2086
         [ -z "$remote" ] || "$pwpm" -i $remote --root "$r" --progress classic
         # shellcheck disable=SC2086
         [ -z "$local_files" ] || "$pwpm" -i $local_files --root "$r" --progress classic
+        # -l: with several builds at once, make starts no new job while the
+        # machine is already busy
         cmd=(chroot "$r" /usr/bin/env -i HOME=/root TERM=dumb PATH=/usr/bin:/usr/sbin
-             MAKEFLAGS="-j$(nproc)" SOURCES=/sources/src PKGS=/sources/packages
-             RECIPES=/sources/idua-recipes CH8=/sources/ch8.sh
+             MAKEFLAGS="-j$cores -l$cores" SOURCES=/sources/src PKGS=/sources/packages
+             RECIPES=/sources/idua-recipes CH8=/sources/ch8.sh CARGO_HOME=/sources/cargo
              /bin/bash /sources/install-recipe.sh "$n")
         if [ "${net[$n]}" = true ]; then "${cmd[@]}"; else unshare -n "${cmd[@]}"; fi
     } > "$logf" 2>&1 && ok=yes || ok=no
     pkg=$r/sources/packages/$n-${ver[$n]}-${rel[$n]}-x86_64.pkg.tar.zst
     if [ $ok = yes ] && [ -f "$pkg" ]; then
         cp "$pkg" "$out/"
-        built[$n]=$out/${pkg##*/}
         # Anything the build left on the system that no package owns?
         # (an /etc file a package installs comes from its usr/share/factory/etc)
         awk -F'\t' '{ print $1; if (sub(/^usr\/share\/factory\/etc\//, "etc/", $1)) print $1 }' \
@@ -262,18 +261,68 @@ for n in "${order[@]}"; do
             grep -vE '^(etc/ld\.so\.cache|usr/share/info/dir|etc/resolv\.conf|usr/lib/locale/|usr/share/mime/|etc/pwpm/|etc/ssl/|etc/pki/|usr/lib/python3[^/]*/.*__pycache__)' \
             > "$run/leaked" || true
         if [ -s "$run/leaked" ]; then
-            log "  ⚠ the build put $(wc -l < "$run/leaked") file(s) outside its package (DESTDIR ignored?), e.g.:"
+            log "  ⚠ $n put $(wc -l < "$run/leaked") file(s) outside its package (DESTDIR ignored?), e.g.:"
             head -5 "$run/leaked" | sed 's/^/      \//'
             cp "$run/leaked" "$work/logs/$n.leaked"
         fi
         log "✓ $n ($(du -h "$pkg" | cut -f1))"
+        echo "$out/${pkg##*/}" > "$work/results/$n"
     else
-        failed[$n]="build failed: $logf"
         log "✗ $n: build failed; the end of its log:"
         tail -15 "$logf" | sed 's/^/      /'
     fi
     release "$r"
     if [ $ok = yes ] || [ $keep = no ]; then rm -rf --one-file-system "$run"; fi
+    return 0
+}
+
+# Up to --jobs builds at once; a recipe starts when everything it needs
+# from this run is built, and is skipped when something it needs failed.
+rm -f "$work/results"/*
+declare -A st pid_of
+running=0 stop=no
+while :; do
+    launched=no
+    for n in "${order[@]}"; do
+        [ -z "${st[$n]:-}" ] || continue
+        [ $stop = no ] && [ "$running" -lt "$jobs" ] || break
+        ready=yes blocked=""
+        for d in $(deps "$(toml "$n")" runtime; deps "$(toml "$n")" build); do
+            [ -n "${in_todo[$d]:-}" ] || continue
+            if [ -n "${failed[$d]:-}" ]; then blocked=$d; break; fi
+            [ -n "${built[$d]:-}" ] || ready=no
+        done
+        if [ -n "$blocked" ]; then
+            failed[$n]="needs $blocked, which failed"; st[$n]=done
+            log "✗ $n: skipped (${failed[$n]})"
+            launched=yes
+            continue
+        fi
+        [ $ready = yes ] || continue
+        if [ "$budget" -gt 0 ] && [ $(( $(date +%s) - start )) -ge $(( budget * 60 )) ]; then
+            log "time budget used up: the rest waits for the next run"
+            stop=yes
+            break
+        fi
+        { read -r remote; read -r local_files; } < <(needs "$n")
+        log "▶ $n ${ver[$n]}-${rel[$n]}"
+        build_one "$n" "$remote" "$local_files" &
+        pid_of[$!]=$n st[$n]=running
+        running=$((running + 1)) launched=yes
+    done
+    if [ "$running" -eq 0 ]; then
+        [ $launched = yes ] && [ $stop = no ] && continue
+        break
+    fi
+    wait -n -p done_pid || true
+    n=${pid_of[$done_pid]}
+    unset "pid_of[$done_pid]"
+    running=$((running - 1)) st[$n]=done
+    if [ -s "$work/results/$n" ]; then
+        built[$n]=$(cat "$work/results/$n")
+    else
+        failed[$n]="build failed: $work/logs/$n.log"
+    fi
 done
 
 # ---------- summary ----------

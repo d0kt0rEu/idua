@@ -1,6 +1,8 @@
 # rust 1.97.1, as in BLFS (page rust), edited by hand: installed into /usr, not
 # /opt/rustc (so cargo and rustc are on PATH for every Rust recipe), no test
-# suite (an hour, and some tests need the network), DESTDIR install.
+# suite (an hour, and some tests need the network), DESTDIR install, and rustc's
+# default codegen units without LTO (BLFS's codegen-units=1 + thin LTO roughly
+# doubles the build for a slightly faster compiler).
 # shellcheck shell=bash disable=SC2154,SC2164
 
 _top=$PWD   # the work folder: install-recipe.sh starts each step there
@@ -48,8 +50,6 @@ docdir = "share/doc/rustc-1.97.1"
 channel = "stable"
 
 # Enable the same optimizations as the official upstream build.
-lto = "thin"
-codegen-units = 1
 
 # Don't build llvm-bitcode-linker which is only useful for the NVPTX
 # backend that we don't enable.
