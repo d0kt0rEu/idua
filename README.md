@@ -22,13 +22,6 @@ with its own Rust package manager, **pwpm**, and COSMIC (Idua Dark theme) as the
 - **v0.4** graphics on NVIDIA
 - **v1.0** a COSMIC live ISO with an installer
 
-## Differences from the LFS book
-
-- Boots with **Limine** (reusing Arch's EFI partition), not GRUB from chapter 10.
-- No initramfs: NVMe, ext4 and vfat are built into the kernel.
-- Chapter 8 packages install through `DESTDIR` and are packed with `pwpm -b`, so the system is tracked from the start.
-- x86_64 without multilib: Steam and Wine come as Flatpaks.
-
 ## License
 
 GPL-3.0-or-later. See [LICENSE](LICENSE).
