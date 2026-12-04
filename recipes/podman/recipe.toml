@@ -1,0 +1,19 @@
+# podman: containers without a daemon, rootless by default; runs images from
+# any registry (Docker Hub, Quay), and with distrobox whole other distros.
+# Not in BLFS: written by hand from upstream's Makefile. Go dependencies are
+# vendored in the source, so no network.
+
+[package]
+name    = "podman"
+version = "6.2.1"
+release = 1
+system  = false
+license = "Apache-2.0"
+
+[depends]
+runtime = ["conmon", "crun", "netavark", "aardvark-dns", "passt", "containers-common", "gpgme", "libseccomp"]
+build   = ["go"]
+
+[[source]]
+url  = "https://github.com/containers/podman/archive/v6.2.1.tar.gz"
+file = "podman-6.2.1.tar.gz"

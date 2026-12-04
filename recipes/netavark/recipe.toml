@@ -1,0 +1,21 @@
+# netavark: container networking for podman (bridges, nftables rules)
+# Not in BLFS: written by hand from upstream's DISTRO_PACKAGE.md. Its Rust
+# dependencies come from the release's vendor tarball, so no network.
+
+[package]
+name    = "netavark"
+version = "2.1.0"
+release = 1
+system  = false
+license = "Apache-2.0"
+
+[depends]
+runtime = ["nftables"]
+build   = ["rust", "protobuf"]
+
+[[source]]
+url  = "https://github.com/containers/netavark/archive/v2.1.0.tar.gz"
+file = "netavark-2.1.0.tar.gz"
+
+[[source]]
+url = "https://github.com/containers/netavark/releases/download/v2.1.0/netavark-v2.1.0-vendor.tar.gz"

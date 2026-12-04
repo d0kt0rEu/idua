@@ -26,7 +26,7 @@ SWAP_UUID=6e6a69f5-b139-4b37-95df-e599bbd653a5     # nvme0n1p2, Arch's swap, sha
 
 KVER_BASE=7.1.8
 KVER=$KVER_BASE-idua           # CONFIG_LOCALVERSION="-idua" in base.config
-KREL=5                         # the package release: 5 = installs itself (idua-kernel), 4 = kernel crypto for iwd
+KREL=6                         # the package release: 6 = containers (user namespaces, FUSE, nftables), 5 = installs itself (idua-kernel)
 SBU=21.1
 LOGS=/sources/ch10-logs
 # shellcheck disable=SC2034  # PKGS and STAGE are used by pack() from ch8.sh
@@ -48,7 +48,7 @@ fi
 [ "$(id -u)" -eq 0 ] || { echo "Run me as root inside the chroot."; exit 1; }
 command -v idua-kernel >/dev/null ||
     { echo "idua-kernel is missing: the kernel package needs idua-base 4-5 or newer (/sources/install-recipe.sh idua-base)"; exit 1; }
-for f in base boot hw perf; do
+for f in base boot hw perf containers; do
     [ -e "$FRAGS/$f.config" ] || { echo "Missing $FRAGS/$f.config: re-enter with chroot-enter.sh, which copies ~/idua/kernel in."; exit 1; }
 done
 mkdir -p "$LOGS"
@@ -87,11 +87,11 @@ else
         make mrproper
         # The book's menuconfig, as files: defconfig, then Idua's fragments.
         make defconfig
-        scripts/kconfig/merge_config.sh -m .config "$FRAGS"/{base,boot,hw,perf}.config
+        scripts/kconfig/merge_config.sh -m .config "$FRAGS"/{base,boot,hw,perf,containers}.config
         make olddefconfig
         # Every line of the fragments must have made it into the final
         # config (an option whose dependencies are off is silently dropped).
-        python3 - "$FRAGS"/{base,boot,hw,perf}.config << "PYEOF"
+        python3 - "$FRAGS"/{base,boot,hw,perf,containers}.config << "PYEOF"
 import re, sys
 cfg = {}
 for line in open(".config"):

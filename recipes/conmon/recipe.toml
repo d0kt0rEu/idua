@@ -1,0 +1,16 @@
+# conmon: watches one container for podman (its stdio, logs, exit code)
+# Not in BLFS: written by hand from upstream's Makefile.
+
+[package]
+name    = "conmon"
+version = "2.2.1"
+release = 1
+system  = false
+license = "Apache-2.0"
+
+[depends]
+runtime = ["glib2", "libseccomp"]
+
+[[source]]
+url  = "https://github.com/containers/conmon/archive/v2.2.1.tar.gz"
+file = "conmon-2.2.1.tar.gz"

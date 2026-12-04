@@ -27,6 +27,7 @@ rust
 cbindgen
 nmap
 nftables
+protobuf
 bind-utils
 net-tools
 whois

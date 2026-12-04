@@ -1,0 +1,14 @@
+# passt and pasta: user-mode networking; pasta is how rootless podman
+# containers reach the network (podman 6 dropped slirp4netns).
+# Not in BLFS: written by hand. Upstream tags by date and commit; the
+# version is the date (the tag is passt-2026_10_02.cba3570).
+
+[package]
+name    = "passt"
+version = "2026.10.02"
+release = 1
+system  = false
+license = "BSD-3-Clause AND GPL-2.0-or-later"
+
+[[source]]
+url = "https://passt.top/passt/snapshot/passt-2026_10_02.cba3570.tar.gz"

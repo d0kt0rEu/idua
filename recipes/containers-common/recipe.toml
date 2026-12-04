@@ -1,0 +1,12 @@
+# containers-common: the /etc/containers settings podman (and buildah, skopeo)
+# read: which registries short names come from, and the image trust policy.
+# Files only. Its install script gives each existing user subordinate UIDs
+# and GIDs (/etc/subuid, /etc/subgid), which rootless containers need;
+# useradd gives new users theirs once the files exist.
+
+[package]
+name    = "containers-common"
+version = "1"
+release = 1
+system  = false
+license = "Apache-2.0"
