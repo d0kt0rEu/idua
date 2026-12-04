@@ -208,3 +208,4 @@ opus|BSD-3-Clause
 x264|GPL-2.0-or-later
 x265|GPL-2.0-or-later
 svt-av1|BSD-3-Clause-Clear
+linux-api-headers|GPL-2.0-only WITH Linux-syscall-note

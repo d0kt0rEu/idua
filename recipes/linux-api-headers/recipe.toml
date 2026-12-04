@@ -1,0 +1,19 @@
+# linux-api-headers: the kernel's headers for programs (<linux/*.h>, <asm/*.h>),
+# as LFS 5.4 installs them. Chapter 5 put them into the system before pwpm
+# existed, so no package had them and a system installed from ppr had none:
+# every C build that includes <errno.h> or <limits.h> failed.
+# Built on the PC (heavy): making them compiles a little C, which needs these
+# very headers, so a clean GitHub build root can't. Same version as the kernel.
+
+[package]
+name    = "linux-api-headers"
+version = "7.1.8"
+release = 1
+system  = true
+license = "GPL-2.0-only WITH Linux-syscall-note"
+
+[options]
+heavy = true   # see above: built on the PC, not GitHub
+
+[[source]]
+url = "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.1.8.tar.xz"

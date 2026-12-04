@@ -61,7 +61,7 @@ jobs:
         env:
           PPR_SIGNING_KEY: ${{ secrets.PPR_SIGNING_KEY }}
           GH_TOKEN: ${{ secrets.PPR_TOKEN }}
-          PPR: /mnt/ppr
+          PPR: ${{ runner.temp }}/ppr   # the runner's user can't write in /mnt
         run: |
           shopt -s nullglob
           pkgs=("$WORK"/out/*.pkg.tar.zst)
