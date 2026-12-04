@@ -3,7 +3,7 @@
 build() {
     tar -xf "$SOURCES/just-$pkgver.tar.gz"
     cd "just-$pkgver"
-    export CARGO_HOME=$PWD/.cargo-home
+    export CARGO_HOME=${CARGO_HOME:-$PWD/.cargo-home}
     cargo build --release --locked
 }
 package() {

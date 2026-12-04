@@ -4,12 +4,12 @@ _dir=xdg-desktop-portal-cosmic-epoch-1.12.0
 build() {
     tar -xf "$SOURCES/xdg-desktop-portal-cosmic-$pkgver.tar.gz"
     cd "$_dir"
-    export CARGO_HOME=$PWD/.cargo-home
+    export CARGO_HOME=${CARGO_HOME:-$PWD/.cargo-home}
     cargo build --release --locked
 }
 
 package() {
     cd "$_dir"
-    export CARGO_HOME=$PWD/.cargo-home
+    export CARGO_HOME=${CARGO_HOME:-$PWD/.cargo-home}
     just rootdir="$pkgdir" install
 }

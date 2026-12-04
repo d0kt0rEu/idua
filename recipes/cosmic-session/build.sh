@@ -4,12 +4,12 @@ _dir=cosmic-session-epoch-1.12.0
 build() {
     tar -xf "$SOURCES/cosmic-session-$pkgver.tar.gz"
     cd "$_dir"
-    export CARGO_HOME=$PWD/.cargo-home
+    export CARGO_HOME=${CARGO_HOME:-$PWD/.cargo-home}
     cargo build --release --locked
 }
 
 package() {
     cd "$_dir"
-    export CARGO_HOME=$PWD/.cargo-home
+    export CARGO_HOME=${CARGO_HOME:-$PWD/.cargo-home}
     just rootdir="$pkgdir" install
 }
