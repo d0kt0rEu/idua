@@ -3,7 +3,7 @@
 build() {
     tar -xf "$SOURCES/bat-$pkgver.tar.gz"
     cd "$(find . -mindepth 1 -maxdepth 1 -type d | head -n1)"
-    export CARGO_HOME=$PWD/.cargo
+    export CARGO_HOME=${CARGO_HOME:-$PWD/.cargo}
     cargo build --release --locked 
     pwd > ../.cwd
 }

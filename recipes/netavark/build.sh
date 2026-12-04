@@ -7,7 +7,7 @@ build() {
     tar -xf "$SOURCES/netavark-v$pkgver-vendor.tar.gz"
     mkdir -p .cargo
     printf '[source.crates-io]\nreplace-with = "vendored-sources"\n\n[source.vendored-sources]\ndirectory = "vendor"\n' > .cargo/config.toml
-    export CARGO_HOME=$PWD/.cargo-home CARGO_NET_OFFLINE=true
+    export CARGO_HOME=${CARGO_HOME:-$PWD/.cargo-home} CARGO_NET_OFFLINE=true
     make PREFIX=/usr build
 }
 package() {
