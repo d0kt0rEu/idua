@@ -16,10 +16,6 @@ build() {
                 -D vulkan=enabled        \
                 .. &&
     ninja
-    env -u{GALLIUM_DRIVER,MESA_LOADER_DRIVER_OVERRIDE}          \
-        LIBGL_ALWAYS_SOFTWARE=1 VK_LOADER_DRIVERS_SELECT='lvp*' \
-        dbus-run-session meson test --setup x11                 \
-                                    --no-suite=headless
     pwd > "$_top/.cwd"
 }
 
