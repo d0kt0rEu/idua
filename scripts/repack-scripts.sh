@@ -4,6 +4,8 @@
 #
 #   /sources/repack-scripts.sh           show each package's script; changes nothing
 #   /sources/repack-scripts.sh --apply   repack those packages (release + 1) and reinstall
+#   ... --redo NAME                      also redo NAME's script, though it has one
+#                                        (one this script made before a fix)
 #
 # Run inside the chroot. Chapter 8 packed its packages before pack() wrote
 # .pwpm/install.sh: back then pack did these steps by hand after installing,
@@ -30,8 +32,15 @@ STAGE=${STAGE:-$ROOT/sources/pkg}
 DB=$ROOT/var/lib/pwpm/local
 PWPM=(pwpm)
 [ -z "$ROOT" ] || PWPM=(pwpm --root "$ROOT")
-apply=no
-[ "${1:-}" = --apply ] && apply=yes
+apply=no redo=()
+while [ $# -gt 0 ]; do
+    case $1 in
+        --apply) apply=yes ;;
+        --redo)  redo+=("${2:?--redo needs a package name}"); shift ;;
+        *) echo "usage: repack-scripts.sh [--apply] [--redo NAME]..."; exit 1 ;;
+    esac
+    shift
+done
 
 if [ -z "$ROOT" ]; then
     [ "$(id -u)" -eq 0 ] || { echo "Run me as root inside the chroot."; exit 1; }
@@ -43,7 +52,9 @@ trap 'rm -rf "$work"' EXIT
 # Installed packages without an install script whose archive is in $PKGS
 : > "$work/todo"
 while read -r name vr; do
-    [ -f "$DB/$name/install.sh" ] && continue
+    if [ -f "$DB/$name/install.sh" ] && ! printf '%s\n' "${redo[@]}" | grep -qxF "$name"; then
+        continue
+    fi
     [ -f "$PKGS/$name-$vr-x86_64.pkg.tar.zst" ] || continue
     printf '%s\t%s\n' "$name" "$vr" >> "$work/todo"
 done < <("${PWPM[@]}" -l)
@@ -140,7 +151,7 @@ while IFS=$'\t' read -r name vr; do
         cat "$script"
     } > "$dir/.pwpm/install.sh"
     sed -i -e "s/^release = $rel\$/release = $((rel + 1))/" \
-           -e '/^files = "files.tsv"$/a script = "install.sh"' "$dir/.pwpm/pkg.def"
+           -e '/^script = /d' -e '/^files = "files.tsv"$/a script = "install.sh"' "$dir/.pwpm/pkg.def"
     (cd "$PKGS" && "${PWPM[@]:0:1}" -b "$dir/.pwpm/pkg.def" --progress classic)
     "${PWPM[@]}" -i "$PKGS/$name-$ver-$((rel + 1))-x86_64.pkg.tar.zst" --progress classic
     rm -rf "$dir"
