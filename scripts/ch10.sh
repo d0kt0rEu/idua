@@ -25,8 +25,13 @@ SWAP_UUID=6e6a69f5-b139-4b37-95df-e599bbd653a5     # nvme0n1p2, Arch's swap, sha
                                                    # (fine while neither system hibernates)
 
 KVER_BASE=7.1.8
-KVER=$KVER_BASE-idua           # CONFIG_LOCALVERSION="-idua" in base.config
-KREL=7                         # the package release: 7 = linux-headers (for nvidia), 6 = containers (user namespaces, FUSE, nftables)
+# CONFIG_LOCALVERSION="-idua" (base.config), then LOCALVERSION=-$KREL: each
+# build of the kernel has its own name, so its own modules folder. A kernel
+# and modules from two different builds can't be mixed (with one name for
+# all of them, an EFI partition left with an older kernel crashed loading
+# the newer modules).
+KVER=$KVER_BASE-idua-$KREL
+KREL=8                         # the package release: 8 = release in the version name, 7 = linux-headers, 6 = containers
 SBU=21.1
 LOGS=/sources/ch10-logs
 # shellcheck disable=SC2034  # PKGS and STAGE are used by pack() from ch8.sh
@@ -84,6 +89,7 @@ else
         rm -rf "linux-$KVER_BASE"
         tar -xf "linux-$KVER_BASE.tar.xz"
         cd "linux-$KVER_BASE"
+        export LOCALVERSION=-$KREL
         make mrproper
         # The book's menuconfig, as files: defconfig, then Idua's fragments.
         make defconfig

@@ -2,7 +2,7 @@
 # don't support these GPUs): Maxwell (GTX 750, 900), Pascal (GTX 10), Volta.
 # Taken from the .run, built against linux-headers: every new linux release
 # needs a new build of this package (raise release here with it).
-# Built for linux 7.1.8-7.
+# Built for linux 7.1.8-8 (7.1.8-idua-8).
 
 [package]
 name    = "nvidia-580xx"
