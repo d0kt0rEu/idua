@@ -1,0 +1,20 @@
+# noto-fonts: Noto Sans, Serif and Sans Mono (Latin, Greek, Cyrillic), as
+# variable fonts: every weight and width in one file each. The default fonts
+# a desktop needs. Not BLFS's recipe: the Google zip it used is gone; these
+# are the Noto project's own releases.
+
+[package]
+name    = "noto-fonts"
+version = "2.015"
+release = 1
+system  = false
+license = "OFL-1.1"
+
+[[source]]
+url = "https://github.com/notofonts/latin-greek-cyrillic/releases/download/NotoSans-v2.015/NotoSans-v2.015.zip"
+
+[[source]]
+url = "https://github.com/notofonts/latin-greek-cyrillic/releases/download/NotoSerif-v2.015/NotoSerif-v2.015.zip"
+
+[[source]]
+url = "https://github.com/notofonts/latin-greek-cyrillic/releases/download/NotoSansMono-v2.014/NotoSansMono-v2.014.zip"

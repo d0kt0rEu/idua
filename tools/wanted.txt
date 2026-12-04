@@ -79,7 +79,7 @@ gsettings-desktop-schemas
 at-spi2-core
 libnotify
 polkit
-# noto-fonts: BLFS points at a Google zip that is gone; to do by hand
+# noto-fonts: hand-written (BLFS points at a Google zip that is gone)
 qt6
 bluez
 upower
