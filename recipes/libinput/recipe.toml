@@ -1,0 +1,16 @@
+# libinput: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page libinput) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "libinput"
+version = "1.31.3"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["libevdev", "mtdev"]
+
+[[source]]
+url = "https://www.freedesktop.org/software/libinput/libinput-1.31.3.tar.xz"
+md5 = "022aa3838b0cf8b932c0e4a4dbeac150"

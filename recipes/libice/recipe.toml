@@ -1,0 +1,16 @@
+# libice: from BLFS 13.1 (xorg7-lib: one of a list of packages built in turn) by tools/blfs2recipe.py.
+# Each depends on the one before it in the book's list, which is the order they build in.
+
+[package]
+name    = "libice"
+version = "1.1.2"
+release = 1
+system  = false
+license = "MIT"
+
+[depends]
+runtime = ["fontconfig", "libxcb", "libfs"]
+
+[[source]]
+url = "https://www.x.org/pub/individual/lib/libICE-1.1.2.tar.xz"
+md5 = "d1ffde0a07709654b20bada3f9abdd16"

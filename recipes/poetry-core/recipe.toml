@@ -1,0 +1,12 @@
+# poetry-core: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page poetry-core) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "poetry-core"
+version = "2.4.1"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/source/p/poetry_core/poetry_core-2.4.1.tar.gz"

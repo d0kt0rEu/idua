@@ -1,0 +1,16 @@
+# liblxqt: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page liblxqt) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "liblxqt"
+version = "2.4.0"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["libqtxdg", "lxqt-kwindowsystem", "polkit-qt"]
+
+[[source]]
+url = "https://github.com/lxqt/liblxqt/releases/download/2.4.0/liblxqt-2.4.0.tar.xz"
+md5 = "daa81b9deda0ac4c37ab3ec914bae82b"

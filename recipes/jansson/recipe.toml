@@ -1,0 +1,13 @@
+# jansson: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page jansson) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "jansson"
+version = "2.15.1"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://github.com/akheron/jansson/releases/download/v2.15.1/jansson-2.15.1.tar.bz2"
+md5 = "d78dc70210ed2052fe1f97cf3fd3ed72"

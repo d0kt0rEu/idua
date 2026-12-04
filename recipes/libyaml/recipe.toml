@@ -1,0 +1,13 @@
+# libyaml: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page libyaml) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "libyaml"
+version = "0.2.5"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://github.com/yaml/libyaml/releases/download/0.2.5/yaml-0.2.5.tar.gz"
+md5 = "bb15429d8fb787e7d3f1c83ae129a999"

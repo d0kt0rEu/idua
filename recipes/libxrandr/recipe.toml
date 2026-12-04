@@ -1,0 +1,16 @@
+# libxrandr: from BLFS 13.1 (xorg7-lib: one of a list of packages built in turn) by tools/blfs2recipe.py.
+# Each depends on the one before it in the book's list, which is the order they build in.
+
+[package]
+name    = "libxrandr"
+version = "1.5.5"
+release = 1
+system  = false
+license = "MIT"
+
+[depends]
+runtime = ["fontconfig", "libxcb", "libxinerama"]
+
+[[source]]
+url = "https://www.x.org/pub/individual/lib/libXrandr-1.5.5.tar.xz"
+md5 = "b550dfa388292a821aecdd52acecc94c"

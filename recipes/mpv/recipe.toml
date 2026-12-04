@@ -1,0 +1,16 @@
+# mpv: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page mpv) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "mpv"
+version = "0.41.0"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["alsa-lib", "ffmpeg", "libass", "libplacebo", "mesa", "pulseaudio", "libjpeg", "libva", "luajit", "uchardet", "vulkan-loader"]
+
+[[source]]
+url = "https://github.com/mpv-player/mpv/archive/v0.41.0/mpv-0.41.0.tar.gz"
+md5 = "fa40a0fedeaf0a77127e238a39b9d4c4"

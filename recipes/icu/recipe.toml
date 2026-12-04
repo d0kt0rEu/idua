@@ -1,0 +1,13 @@
+# icu: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page icu) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "icu"
+version = "78.3"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://github.com/unicode-org/icu/releases/download/release-78.3/icu4c-78.3-sources.tgz"
+md5 = "a7b736b570ef0e180c96a31715a00c78"

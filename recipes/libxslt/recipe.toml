@@ -1,0 +1,16 @@
+# libxslt: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page libxslt) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "libxslt"
+version = "1.1.45"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["libxml2"]
+
+[[source]]
+url = "https://download.gnome.org/sources/libxslt/1.1/libxslt-1.1.45.tar.xz"
+md5 = "84bb3f6ba7f5ee98af5dcd72e828c73e"

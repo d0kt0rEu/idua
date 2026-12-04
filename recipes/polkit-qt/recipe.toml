@@ -1,0 +1,16 @@
+# polkit-qt: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page polkit-qt) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "polkit-qt"
+version = "0.201.1"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["cmake", "polkit", "qt6"]
+
+[[source]]
+url = "https://download.kde.org/stable/polkit-qt-1/polkit-qt-1-0.201.1.tar.xz"
+md5 = "0b255fb033de543c3010ebec33f4d233"

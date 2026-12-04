@@ -1,0 +1,16 @@
+# spirv-tools: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page spirv-tools) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "spirv-tools"
+version = "1.4.357.0"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["cmake", "spirv-headers"]
+
+[[source]]
+url = "https://github.com/KhronosGroup/SPIRV-Tools/archive/vulkan-sdk-1.4.357.0/SPIRV-Tools-vulkan-sdk-1.4.357.0.tar.gz"
+md5 = "c357eec1e33bc95e650aa4c8efdd3b13"

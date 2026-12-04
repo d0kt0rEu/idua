@@ -1,0 +1,16 @@
+# gdb: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page gdb) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "gdb"
+version = "17.2"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["six"]
+
+[[source]]
+url = "https://ftpmirror.gnu.org/gdb/gdb-17.2.tar.xz"
+md5 = "6137ae4ffa0e7423fce956768835de1f"

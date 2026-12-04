@@ -1,0 +1,16 @@
+# libssh2: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page libssh2) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "libssh2"
+version = "1.11.1"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://www.libssh2.org/download/libssh2-1.11.1.tar.gz"
+md5 = "38857d10b5c5deb198d6989dacace2e6"
+
+[[source]]
+url = "https://www.linuxfromscratch.org/patches/blfs/svn/libssh2-1.11.1-security_fixes-1.patch"

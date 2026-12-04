@@ -1,0 +1,13 @@
+# libevent: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page libevent) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "libevent"
+version = "2.1.13"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://github.com/libevent/libevent/releases/download/release-2.1.13-stable/libevent-2.1.13-stable.tar.gz"
+md5 = "eaa0bd3472b5d6a52ac6b9e0b7418b03"

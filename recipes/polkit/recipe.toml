@@ -1,0 +1,16 @@
+# polkit: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page polkit) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "polkit"
+version = "127"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["duktape", "glib2", "libxslt", "linux-pam"]
+
+[[source]]
+url = "https://github.com/polkit-org/polkit/archive/127/polkit-127.tar.gz"
+md5 = "2cc95f1b02fc1de6c9e52db986642ec4"

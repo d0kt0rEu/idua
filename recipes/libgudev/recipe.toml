@@ -1,0 +1,16 @@
+# libgudev: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page libgudev) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "libgudev"
+version = "238"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["glib2"]
+
+[[source]]
+url = "https://download.gnome.org/sources/libgudev/238/libgudev-238.tar.xz"
+md5 = "46da30a1c69101c3a13fa660d9ab7b73"

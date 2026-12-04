@@ -1,0 +1,17 @@
+# freetype2: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page freetype2) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "freetype2"
+version = "2.14.3"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://downloads.sourceforge.net/freetype/freetype-2.14.3.tar.xz"
+md5 = "5e78e6fdce5a61d3075e4c25e9852f84"
+
+[[source]]
+url = "https://downloads.sourceforge.net/freetype/freetype-doc-2.14.3.tar.xz"
+md5 = "a9a92aa403d7c1b4eed6ee452dc23305"

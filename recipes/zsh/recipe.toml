@@ -1,0 +1,13 @@
+# zsh: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page zsh) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "zsh"
+version = "5.9.2"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://www.zsh.org/pub/zsh-5.9.2.tar.xz"
+md5 = "5c8305ba85166838ef062c5e7b245820"

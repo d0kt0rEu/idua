@@ -1,0 +1,19 @@
+# cargo-c: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page cargo-c) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "cargo-c"
+version = "0.10.24"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["rust"]
+
+[options]
+network = true   # its build downloads its own (locked) dependencies
+
+[[source]]
+url = "https://github.com/lu-zero/cargo-c/archive/v0.10.24/cargo-c-0.10.24.tar.gz"
+md5 = "b6247bf8f5eac962f001ee8a37f1c25f"

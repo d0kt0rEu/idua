@@ -1,0 +1,16 @@
+# libnotify: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page libnotify) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "libnotify"
+version = "0.8.8"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["gdk-pixbuf", "gtk4", "notification-daemon", "xfce4-notifyd", "lxqt-notificationd"]
+
+[[source]]
+url = "https://download.gnome.org/sources/libnotify/0.8/libnotify-0.8.8.tar.xz"
+md5 = "35bef24dc1e9a336394556d09345e078"

@@ -1,0 +1,12 @@
+# pyyaml: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page PyYAML) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "pyyaml"
+version = "6.0.3"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/source/P/PyYAML/pyyaml-6.0.3.tar.gz"

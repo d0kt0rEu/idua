@@ -1,0 +1,16 @@
+# usbutils: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page usbutils) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "usbutils"
+version = "019"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["libusb", "hwdata"]
+
+[[source]]
+url = "https://kernel.org/pub/linux/utils/usb/usbutils/usbutils-019.tar.xz"
+md5 = "67a8eb4782540058d0648f83ecabdf6c"

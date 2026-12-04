@@ -1,0 +1,16 @@
+# lsof: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page lsof) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "lsof"
+version = "4.99.7"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["libtirpc"]
+
+[[source]]
+url = "https://github.com/lsof-org/lsof/releases/download/4.99.7/lsof-4.99.7.tar.gz"
+md5 = "46647a774bb8ba630eb738c3aa1b5275"

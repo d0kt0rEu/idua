@@ -1,0 +1,12 @@
+# trove-classifiers: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page trove-classifiers) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "trove-classifiers"
+version = "2026.6.1.19"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/source/t/trove_classifiers/trove_classifiers-2026.6.1.19.tar.gz"

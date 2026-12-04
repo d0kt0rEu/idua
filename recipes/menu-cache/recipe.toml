@@ -1,0 +1,16 @@
+# menu-cache: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page menu-cache) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "menu-cache"
+version = "1.1.1"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["gtk-doc", "libfm-extra"]
+
+[[source]]
+url = "https://github.com/lxde/menu-cache/archive/1.1.1/menu-cache-1.1.1.tar.gz"
+md5 = "a15e0de38188622a6b9e63433a6d616f"

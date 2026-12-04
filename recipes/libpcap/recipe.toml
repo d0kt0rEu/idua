@@ -1,0 +1,13 @@
+# libpcap: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page libpcap) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "libpcap"
+version = "1.10.6"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://www.tcpdump.org/release/libpcap-1.10.6.tar.gz"
+md5 = "f49b1c1877dcbb3b7f5147429aa047f9"

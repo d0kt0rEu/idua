@@ -1,0 +1,16 @@
+# gtk-doc: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page gtk-doc) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "gtk-doc"
+version = "1.36.1"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["docbook", "docbook-xsl", "glib2", "itstool", "libxslt", "pygments"]
+
+[[source]]
+url = "https://download.gnome.org/sources/gtk-doc/1.36/gtk-doc-1.36.1.tar.xz"
+md5 = "819b11aa730cf5108f1df3f0eec91cf9"

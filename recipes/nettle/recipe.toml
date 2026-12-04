@@ -1,0 +1,13 @@
+# nettle: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page nettle) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "nettle"
+version = "4.0"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://ftpmirror.gnu.org/nettle/nettle-4.0.tar.gz"
+md5 = "144401453f9f35e53938bcacfc59800e"

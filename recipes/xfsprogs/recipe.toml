@@ -1,0 +1,16 @@
+# xfsprogs: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page xfsprogs) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "xfsprogs"
+version = "7.1.1"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["inih", "liburcu"]
+
+[[source]]
+url = "https://www.kernel.org/pub/linux/utils/fs/xfs/xfsprogs/xfsprogs-7.1.1.tar.xz"
+md5 = "befa97b62b635a1817db666806d40411"

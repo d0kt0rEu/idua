@@ -1,0 +1,16 @@
+# libslirp: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page libslirp) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "libslirp"
+version = "4.9.3"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["glib2"]
+
+[[source]]
+url = "https://gitlab.freedesktop.org/slirp/libslirp/-/archive/v4.9.3/libslirp-v4.9.3.tar.bz2"
+md5 = "bf2162cee75eef0faf0eb3fe60ec0da3"

@@ -1,0 +1,16 @@
+# appstream: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page appstream) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "appstream"
+version = "1.1.6"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["itstool", "libfyaml", "libxml2", "libxmlb", "libxslt", "wayland"]
+
+[[source]]
+url = "https://www.freedesktop.org/software/appstream/releases/AppStream-1.1.6.tar.xz"
+md5 = "cc07d222289ec963be208c3757bde6a9"

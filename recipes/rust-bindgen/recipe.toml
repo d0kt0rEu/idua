@@ -1,0 +1,19 @@
+# rust-bindgen: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page rust-bindgen) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "rust-bindgen"
+version = "0.72.1"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["rust", "llvm"]
+
+[options]
+network = true   # its build downloads its own (locked) dependencies
+
+[[source]]
+url = "https://github.com/rust-lang/rust-bindgen/archive/refs/tags/v0.72.1/rust-bindgen-0.72.1.tar.gz"
+md5 = "49be3303557d072ce4c6987b2989be3c"

@@ -1,0 +1,16 @@
+# libxrender: from BLFS 13.1 (xorg7-lib: one of a list of packages built in turn) by tools/blfs2recipe.py.
+# Each depends on the one before it in the book's list, which is the order they build in.
+
+[package]
+name    = "libxrender"
+version = "0.9.12"
+release = 1
+system  = false
+license = "MIT"
+
+[depends]
+runtime = ["fontconfig", "libxcb", "libxcomposite"]
+
+[[source]]
+url = "https://www.x.org/pub/individual/lib/libXrender-0.9.12.tar.xz"
+md5 = "4c54dce455d96e3bdee90823b0869f89"

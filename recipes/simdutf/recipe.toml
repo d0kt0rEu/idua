@@ -1,0 +1,16 @@
+# simdutf: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page simdutf) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "simdutf"
+version = "9.0.0"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["cmake"]
+
+[[source]]
+url = "https://github.com/simdutf/simdutf/archive/v9.0.0/simdutf-9.0.0.tar.gz"
+md5 = "a20af35e2a7c9737d97b7beae96e7146"

@@ -1,0 +1,16 @@
+# xdg-desktop-portal-gnome: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page xdg-desktop-portal-gnome) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "xdg-desktop-portal-gnome"
+version = "50.0"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["gnome-desktop", "gtk4", "libadwaita1", "xdg-desktop-portal", "xdg-desktop-portal-gtk"]
+
+[[source]]
+url = "https://download.gnome.org/sources/xdg-desktop-portal-gnome/50/xdg-desktop-portal-gnome-50.0.tar.xz"
+md5 = "6ef350f31272babbb536cc745746adad"

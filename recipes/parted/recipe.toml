@@ -1,0 +1,16 @@
+# parted: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page parted) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "parted"
+version = "3.7"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["lvm2"]
+
+[[source]]
+url = "https://ftpmirror.gnu.org/parted/parted-3.7.tar.xz"
+md5 = "b56ec0cf7bc89d61da1585f88fc8ef5e"

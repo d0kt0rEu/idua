@@ -1,0 +1,16 @@
+# xdg-desktop-portal-gtk: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page xdg-desktop-portal-gtk) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "xdg-desktop-portal-gtk"
+version = "1.15.3"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["gtk3", "xdg-desktop-portal", "gnome-desktop"]
+
+[[source]]
+url = "https://github.com/flatpak/xdg-desktop-portal-gtk/releases/download/1.15.3/xdg-desktop-portal-gtk-1.15.3.tar.xz"
+md5 = "2d6e2ad2953c386a1db11618fa3803b0"

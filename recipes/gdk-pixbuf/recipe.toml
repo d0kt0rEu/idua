@@ -1,0 +1,16 @@
+# gdk-pixbuf: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page gdk-pixbuf) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "gdk-pixbuf"
+version = "2.44.7"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["glib2", "shared-mime-info"]
+
+[[source]]
+url = "https://download.gnome.org/sources/gdk-pixbuf/2.44/gdk-pixbuf-2.44.7.tar.xz"
+md5 = "2a12da2133476b7b36fbfcadd7133315"

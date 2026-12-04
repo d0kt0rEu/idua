@@ -1,0 +1,16 @@
+# gst10-plugins-good: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page gst10-plugins-good) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "gst10-plugins-good"
+version = "1.28.6"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["gst10-plugins-base"]
+
+[[source]]
+url = "https://gstreamer.freedesktop.org/src/gst-plugins-good/gst-plugins-good-1.28.6.tar.xz"
+md5 = "d84c17388909e98e7f7d81bb2717327c"

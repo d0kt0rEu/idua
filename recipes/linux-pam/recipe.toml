@@ -1,0 +1,17 @@
+# linux-pam: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page linux-pam) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "linux-pam"
+version = "1.7.2"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://github.com/linux-pam/linux-pam/releases/download/v1.7.2/Linux-PAM-1.7.2.tar.xz"
+md5 = "934c26eca3fada956356a30489e86291"
+
+[[source]]
+url = "https://anduin.linuxfromscratch.org/BLFS/Linux-PAM/Linux-PAM-1.7.2-docs.tar.xz"
+md5 = "8b0c69931e4805ee5c297192c46d0e28"

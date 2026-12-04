@@ -1,0 +1,16 @@
+# perl-xml-parser: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page perl-xml-parser) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "perl-xml-parser"
+version = "2.59"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["perl-file-sharedir"]
+
+[[source]]
+url = "https://www.cpan.org/authors/id/T/TO/TODDR/XML-Parser-2.59.tar.gz"
+md5 = "f483e6b8541d60a84e4bf50803e476bc"

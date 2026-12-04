@@ -1,0 +1,16 @@
+# lxqt-build-tools: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page lxqt-build-tools) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "lxqt-build-tools"
+version = "2.4.0"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["cmake", "qt6"]
+
+[[source]]
+url = "https://github.com/lxqt/lxqt-build-tools/releases/download/2.4.0/lxqt-build-tools-2.4.0.tar.xz"
+md5 = "a480ab7ffadf032340d7b0a705585101"

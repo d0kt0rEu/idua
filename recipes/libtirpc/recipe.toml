@@ -1,0 +1,13 @@
+# libtirpc: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page libtirpc) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "libtirpc"
+version = "1.3.7"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://downloads.sourceforge.net/libtirpc/libtirpc-1.3.7.tar.bz2"
+md5 = "74f97df306b8d6149d3d9898a1d44c6e"

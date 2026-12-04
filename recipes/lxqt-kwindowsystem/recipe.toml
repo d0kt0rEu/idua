@@ -1,0 +1,16 @@
+# lxqt-kwindowsystem: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page lxqt-kwindowsystem) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "lxqt-kwindowsystem"
+version = "0"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["extra-cmake-modules", "plasma-wayland-protocols", "qt6", "xtrans", "libx11", "libxext", "libfs", "libice", "libsm", "libxscrnsaver", "libxt", "libxmu", "libxpm", "libxaw", "libxfixes", "libxcomposite", "libxrender", "libxcursor", "libxdamage", "libfontenc", "libxfont2", "libxft", "libxi", "libxinerama", "libxrandr", "libxres", "libxtst", "libxv", "libxvmc", "libxxf86dga", "libxxf86vm", "libpciaccess", "libxkbfile", "libxshmfence", "libxpresent"]
+
+[[source]]
+url = "https://download.kde.org/stable/frameworks/6.29/kwindowsystem-6.29.0.tar.xz"
+md5 = "d996373ba3aeda5299c92d9b9f05244a"

@@ -1,0 +1,16 @@
+# startup-notification: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page startup-notification) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "startup-notification"
+version = "0.12"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["xtrans", "libx11", "libxext", "libfs", "libice", "libsm", "libxscrnsaver", "libxt", "libxmu", "libxpm", "libxaw", "libxfixes", "libxcomposite", "libxrender", "libxcursor", "libxdamage", "libfontenc", "libxfont2", "libxft", "libxi", "libxinerama", "libxrandr", "libxres", "libxtst", "libxv", "libxvmc", "libxxf86dga", "libxxf86vm", "libpciaccess", "libxkbfile", "libxshmfence", "libxpresent", "xcb-util"]
+
+[[source]]
+url = "https://www.freedesktop.org/software/startup-notification/releases/startup-notification-0.12.tar.gz"
+md5 = "2cd77326d4dcaed9a5a23a1232fb38e9"

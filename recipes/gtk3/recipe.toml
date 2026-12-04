@@ -1,0 +1,16 @@
+# gtk3: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page gtk3) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "gtk3"
+version = "3.24.52"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["at-spi2-core", "gdk-pixbuf", "libepoxy", "pango", "adwaita-icon-theme", "docbook-xsl", "hicolor-icon-theme", "iso-codes", "libxkbcommon", "libxslt", "wayland", "wayland-protocols", "glib2"]
+
+[[source]]
+url = "https://download.gnome.org/sources/gtk/3.24/gtk-3.24.52.tar.xz"
+md5 = "4dfad1e56bf8ad25dfab58add17e7146"

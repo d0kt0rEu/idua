@@ -1,0 +1,16 @@
+# iceauth: from BLFS 13.1 (xorg7-app: one of a list of packages built in turn) by tools/blfs2recipe.py.
+# Each depends on the one before it in the book's list, which is the order they build in.
+
+[package]
+name    = "iceauth"
+version = "1.0.11"
+release = 1
+system  = false
+license = "MIT"
+
+[depends]
+runtime = ["libpng", "mesa", "xbitmaps", "xcb-util"]
+
+[[source]]
+url = "https://www.x.org/pub/individual/app/iceauth-1.0.11.tar.xz"
+md5 = "36936e5bcf04b982ea87b4556d082061"

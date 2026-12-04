@@ -1,0 +1,16 @@
+# openldap: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page openldap) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "openldap"
+version = "2.7.0"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://www.openldap.org/software/download/OpenLDAP/openldap-release/openldap-2.7.0.tgz"
+md5 = "fcb40191baba83c1f237d79f85835283"
+
+[[source]]
+url = "https://www.linuxfromscratch.org/patches/blfs/svn/openldap-2.7.0-consolidated-1.patch"

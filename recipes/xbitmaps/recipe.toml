@@ -1,0 +1,16 @@
+# xbitmaps: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page xbitmaps) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "xbitmaps"
+version = "1.1.4"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["util-macros"]
+
+[[source]]
+url = "https://www.x.org/pub/individual/data/xbitmaps-1.1.4.tar.xz"
+md5 = "793992635c45250028eaec226af416fc"

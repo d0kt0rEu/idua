@@ -1,0 +1,16 @@
+# c-ares: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page c-ares) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "c-ares"
+version = "1.34.8"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["cmake"]
+
+[[source]]
+url = "https://github.com/c-ares/c-ares/releases/download/v1.34.8/c-ares-1.34.8.tar.gz"
+md5 = "a0568780ffe1476160a6bbb4b6737261"

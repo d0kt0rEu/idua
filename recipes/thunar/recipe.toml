@@ -1,0 +1,16 @@
+# thunar: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page thunar) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "thunar"
+version = "4.20.9"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["exo", "hicolor-icon-theme", "libgudev", "libnotify"]
+
+[[source]]
+url = "https://archive.xfce.org/src/xfce/thunar/4.20/thunar-4.20.9.tar.bz2"
+md5 = "7d6daadb0c241ebfaed2684950a67f74"

@@ -1,0 +1,16 @@
+# shared-mime-info: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page shared-mime-info) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "shared-mime-info"
+version = "2.5.1"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["glib2", "libxml2"]
+
+[[source]]
+url = "https://gitlab.freedesktop.org/xdg/shared-mime-info/-/archive/2.5.1/shared-mime-info-2.5.1.tar.gz"
+md5 = "5f8baa7bac254ea9e65782f754a2880b"

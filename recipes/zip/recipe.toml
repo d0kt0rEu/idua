@@ -1,0 +1,13 @@
+# zip: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page zip) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "zip"
+version = "3.0"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://downloads.sourceforge.net/infozip/zip30.tar.gz"
+md5 = "7b74551e63f8ee6aab6fbc86676c0d37"

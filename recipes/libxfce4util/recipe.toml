@@ -1,0 +1,16 @@
+# libxfce4util: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page libxfce4util) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "libxfce4util"
+version = "4.20.1"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["glib2"]
+
+[[source]]
+url = "https://archive.xfce.org/src/xfce/libxfce4util/4.20/libxfce4util-4.20.1.tar.bz2"
+md5 = "8e30b7735333f74d80c379e15d9da145"

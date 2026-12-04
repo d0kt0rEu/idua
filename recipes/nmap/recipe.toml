@@ -1,0 +1,16 @@
+# nmap: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page nmap) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "nmap"
+version = "7.991"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["pypa-build", "liblinear", "libpcap", "libssh2", "lua", "pygobject3"]
+
+[[source]]
+url = "https://nmap.org/dist/nmap-7.991.tar.bz2"
+md5 = "a689503c1b7851be8aba804eae414b27"

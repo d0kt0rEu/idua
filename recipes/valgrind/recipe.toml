@@ -1,0 +1,13 @@
+# valgrind: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page valgrind) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "valgrind"
+version = "3.27.1"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://sourceware.org/pub/valgrind/valgrind-3.27.1.tar.bz2"
+md5 = "9b819b1aa88fc5936373fc624aa75723"

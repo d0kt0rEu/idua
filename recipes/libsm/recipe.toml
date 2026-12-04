@@ -1,0 +1,16 @@
+# libsm: from BLFS 13.1 (xorg7-lib: one of a list of packages built in turn) by tools/blfs2recipe.py.
+# Each depends on the one before it in the book's list, which is the order they build in.
+
+[package]
+name    = "libsm"
+version = "1.2.6"
+release = 1
+system  = false
+license = "MIT"
+
+[depends]
+runtime = ["fontconfig", "libxcb", "libice"]
+
+[[source]]
+url = "https://www.x.org/pub/individual/lib/libSM-1.2.6.tar.xz"
+md5 = "3aeeea05091db1c69e6f768e0950a431"

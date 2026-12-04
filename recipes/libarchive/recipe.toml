@@ -1,0 +1,13 @@
+# libarchive: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page libarchive) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "libarchive"
+version = "3.8.9"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://github.com/libarchive/libarchive/releases/download/v3.8.9/libarchive-3.8.9.tar.xz"
+md5 = "535e3afec5f61d493f0b1b9e8bcf7539"

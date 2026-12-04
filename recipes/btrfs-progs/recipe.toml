@@ -1,0 +1,16 @@
+# btrfs-progs: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page btrfs-progs) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "btrfs-progs"
+version = "7.1"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["lzo"]
+
+[[source]]
+url = "https://www.kernel.org/pub/linux/kernel/people/kdave/btrfs-progs/btrfs-progs-v7.1.tar.xz"
+md5 = "5dbaaf17567022405d6fc9d0d185e812"

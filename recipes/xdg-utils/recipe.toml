@@ -1,0 +1,16 @@
+# xdg-utils: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page xdg-utils) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "xdg-utils"
+version = "1.2.1"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["xmlto", "lynx", "links", "iceauth", "mkfontscale", "sessreg", "setxkbmap", "smproxy", "xauth", "xcmsdb", "xcursorgen", "xdpyinfo", "xdriinfo", "xev", "xgamma", "xhost", "xinput", "xkbcomp", "xkbevd", "xkbutils", "xkill", "xlsatoms", "xlsclients", "xmessage", "xmodmap", "xpr", "xprop", "xrandr", "xrdb", "xrefresh", "xset", "xsetroot", "xvinfo", "xwd", "xwininfo", "xwud"]
+
+[[source]]
+url = "http://people.freedesktop.org/~rdieter/xdg-utils/xdg-utils-1.2.1.tar.gz"
+md5 = "4c72585a98ba8f775cb9e72b066cc0df"

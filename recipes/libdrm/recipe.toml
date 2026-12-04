@@ -1,0 +1,13 @@
+# libdrm: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page libdrm) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "libdrm"
+version = "2.4.134"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://dri.freedesktop.org/libdrm/libdrm-2.4.134.tar.xz"
+md5 = "0e70607bb5c2f7ecbc411e6a2fab8b22"

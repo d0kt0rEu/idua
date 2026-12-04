@@ -1,0 +1,16 @@
+# gstreamer10: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page gstreamer10) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "gstreamer10"
+version = "1.28.6"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["glib2"]
+
+[[source]]
+url = "https://gstreamer.freedesktop.org/src/gstreamer/gstreamer-1.28.6.tar.xz"
+md5 = "3d16d7912727ea85ab90b9e5f3bc6e8a"

@@ -1,0 +1,13 @@
+# hwdata: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page hwdata) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "hwdata"
+version = "0.410"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://github.com/vcrhonek/hwdata/archive/v0.410/hwdata-0.410.tar.gz"
+md5 = "07f1de937ff5b830280f6157221164eb"

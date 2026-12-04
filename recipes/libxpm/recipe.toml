@@ -1,0 +1,16 @@
+# libxpm: from BLFS 13.1 (xorg7-lib: one of a list of packages built in turn) by tools/blfs2recipe.py.
+# Each depends on the one before it in the book's list, which is the order they build in.
+
+[package]
+name    = "libxpm"
+version = "3.5.19"
+release = 1
+system  = false
+license = "MIT"
+
+[depends]
+runtime = ["fontconfig", "libxcb", "libxmu"]
+
+[[source]]
+url = "https://www.x.org/pub/individual/lib/libXpm-3.5.19.tar.xz"
+md5 = "cdc7a83243dba674b1ea3c365a1deab1"

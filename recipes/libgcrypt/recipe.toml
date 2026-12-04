@@ -1,0 +1,16 @@
+# libgcrypt: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page libgcrypt) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "libgcrypt"
+version = "1.12.2"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["libgpg-error"]
+
+[[source]]
+url = "https://www.gnupg.org/ftp/gcrypt/libgcrypt/libgcrypt-1.12.2.tar.bz2"
+md5 = "4e98430cfc16d842a7231026c32418da"

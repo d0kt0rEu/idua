@@ -1,0 +1,13 @@
+# libpng: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page libpng) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "libpng"
+version = "1.6.58"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://downloads.sourceforge.net/libpng/libpng-1.6.58.tar.xz"
+md5 = "c6c372a9d7754c66e0b77a8d34987a3b"

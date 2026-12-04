@@ -1,0 +1,16 @@
+# nftables: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page nftables) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "nftables"
+version = "0"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["libnftnl", "jansson"]
+
+[[source]]
+url = "https://netfilter.org/projects/nftables/files/nftables-.tar.bz2"
+md5 = "9913b2b46864394d41916b74638e0875"

@@ -1,0 +1,17 @@
+# sassc: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page sassc) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "sassc"
+version = "3.6.2"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://github.com/sass/sassc/archive/3.6.2/sassc-3.6.2.tar.gz"
+md5 = "4c3b06ce2979f2a9f0a35093e501d8bb"
+
+[[source]]
+url = "https://github.com/sass/libsass/archive/3.6.6/libsass-3.6.6.tar.gz"
+md5 = "afda97284d75a030cabadf5b9f998a3b"

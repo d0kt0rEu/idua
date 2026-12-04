@@ -1,0 +1,16 @@
+# libepoxy: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page libepoxy) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "libepoxy"
+version = "1.5.10"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["mesa"]
+
+[[source]]
+url = "https://download.gnome.org/sources/libepoxy/1.5/libepoxy-1.5.10.tar.xz"
+md5 = "10c635557904aed5239a4885a7c4efb7"

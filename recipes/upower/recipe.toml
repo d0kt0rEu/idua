@@ -1,0 +1,16 @@
+# upower: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page upower) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "upower"
+version = "1.91.3"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["libgudev", "libusb", "polkit"]
+
+[[source]]
+url = "https://gitlab.freedesktop.org/upower/upower/-/archive/v1.91.3/upower-v1.91.3.tar.bz2"
+md5 = "bf09da2eb695224e249e38077460414c"

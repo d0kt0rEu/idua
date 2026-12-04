@@ -1,0 +1,15 @@
+# lxml: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page lxml) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "lxml"
+version = "6.1.1"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["libxslt"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/source/l/lxml/lxml-6.1.1.tar.gz"

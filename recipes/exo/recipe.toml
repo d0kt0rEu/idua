@@ -1,0 +1,16 @@
+# exo: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page exo) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "exo"
+version = "4.20.0"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["gtk3", "libxfce4ui", "libxfce4util"]
+
+[[source]]
+url = "https://archive.xfce.org/src/xfce/exo/4.20/exo-4.20.0.tar.bz2"
+md5 = "f059ec3d8686d4b322c42d19ebec0366"

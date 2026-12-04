@@ -1,0 +1,13 @@
+# links: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page Links) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "links"
+version = "2.30"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "http://links.twibright.com/download/links-2.30.tar.bz2"
+md5 = "dc56041551980c74dd354cd7c2882539"

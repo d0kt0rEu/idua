@@ -1,0 +1,16 @@
+# lvm2: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page lvm2) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "lvm2"
+version = "2.03.42"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["libaio"]
+
+[[source]]
+url = "https://sourceware.org/ftp/lvm2/LVM2.2.03.42.tgz"
+md5 = "1cfc17fcbdc5103492b4504c5ddaa274"

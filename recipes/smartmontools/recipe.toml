@@ -1,0 +1,13 @@
+# smartmontools: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page smartmontools) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "smartmontools"
+version = "7.5"
+release = 1
+system  = false
+license = "TODO"
+
+[[source]]
+url = "https://downloads.sourceforge.net/smartmontools/smartmontools-7.5.tar.gz"
+md5 = "38c38b0b82db7fc4906cdd50d15a7931"

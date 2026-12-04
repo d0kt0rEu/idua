@@ -1,0 +1,16 @@
+# alsa-utils: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page alsa-utils) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "alsa-utils"
+version = "1.2.15.3"
+release = 1
+system  = false
+license = "TODO"
+
+[depends]
+runtime = ["alsa-lib"]
+
+[[source]]
+url = "https://www.alsa-project.org/files/pub/utils/alsa-utils-1.2.15.3.tar.bz2"
+md5 = "570a1627d47b70ad683ef9f2429ddfca"
