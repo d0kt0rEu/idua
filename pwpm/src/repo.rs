@@ -214,10 +214,23 @@ pub fn fetch(root: &Path, index: &Index, e: &Entry, ui: &mut Ui) -> Result<PathB
     }
     let url = format!("{}/{}", index.files.trim_end_matches('/'), e.file);
     let part = dir.join(format!("{}.part", e.file));
-    let result = download(&url, &part, e, ui);
-    if let Err(err) = result {
-        let _ = fs::remove_file(&part);
-        return Err(err);
+    // A connection that drops (GitHub's CDN does now and then) is tried
+    // again, twice; a wrong size or checksum isn't.
+    let mut attempt = 1;
+    loop {
+        match download(&url, &part, e, ui) {
+            Ok(()) => break,
+            Err(err) => {
+                let _ = fs::remove_file(&part);
+                let transient = err.starts_with("can't download") || err.contains("broke off");
+                if !transient || attempt == 3 {
+                    return Err(err);
+                }
+                ui.spin(&format!("downloading {}", e.file), &format!("connection lost, trying again ({}/3)", attempt + 1));
+                std::thread::sleep(std::time::Duration::from_secs(2 * attempt));
+                attempt += 1;
+            }
+        }
     }
     fs::rename(&part, &path).map_err(|err| err.to_string())?;
     ui.done(&format!("downloaded {}", e.file), &ui::size(e.size));
