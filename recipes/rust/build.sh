@@ -8,8 +8,17 @@
 _top=$PWD   # the work folder: install-recipe.sh starts each step there
 
 build() {
+    # The compiler that builds this one (stage0: rust 1.96.0, the version
+    # src/stage0 names), from the recipe's sources, checked by their
+    # sha256, instead of x.py downloading it during the build: that
+    # download failed its own verification on a PC (a cut-off transfer).
+    local c
+    for c in rustc rust-std cargo; do
+        tar -xf "$SOURCES/$c-1.96.0-x86_64-unknown-linux-gnu.tar.xz"
+        "./$c-1.96.0-x86_64-unknown-linux-gnu/install.sh" --prefix="$_top/stage0" --disable-ldconfig > /dev/null
+    done
     tar -xf "$SOURCES/rustc-1.97.1-src.tar.xz"
-    cd "$(find . -mindepth 1 -maxdepth 1 -type d | head -n1)"
+    cd rustc-1.97.1-src
     cat << EOF > bootstrap.toml
 # See bootstrap.toml.example for more possible options,
 # and see src/bootstrap/defaults/bootstrap.dist.toml for a few options
@@ -31,6 +40,8 @@ targets = "X86"
 
 [build]
 description = "for Idua"
+rustc = "$_top/stage0/bin/rustc"
+cargo = "$_top/stage0/bin/cargo"
 
 # Omit the documentation to save time and space (the default is to build them).
 docs = false
