@@ -6,7 +6,7 @@ name    = "cpio"
 version = "2.15"
 release = 1
 system  = false
-license = "TODO"
+license = "GPL-3.0-or-later"
 
 [[source]]
 url = "https://ftpmirror.gnu.org/cpio/cpio-2.15.tar.bz2"

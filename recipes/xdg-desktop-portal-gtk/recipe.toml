@@ -6,7 +6,7 @@ name    = "xdg-desktop-portal-gtk"
 version = "1.15.3"
 release = 1
 system  = false
-license = "TODO"
+license = "LGPL-2.1-or-later"
 
 [depends]
 runtime = ["gtk3", "xdg-desktop-portal", "gnome-desktop"]

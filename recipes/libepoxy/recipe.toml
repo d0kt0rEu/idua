@@ -6,7 +6,7 @@ name    = "libepoxy"
 version = "1.5.10"
 release = 1
 system  = false
-license = "TODO"
+license = "MIT"
 
 [depends]
 runtime = ["mesa"]

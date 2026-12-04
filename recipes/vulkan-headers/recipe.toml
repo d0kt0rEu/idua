@@ -6,7 +6,7 @@ name    = "vulkan-headers"
 version = "1.4.357.0"
 release = 1
 system  = false
-license = "TODO"
+license = "Apache-2.0 OR MIT"
 
 [depends]
 runtime = ["cmake"]

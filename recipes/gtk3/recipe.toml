@@ -6,7 +6,7 @@ name    = "gtk3"
 version = "3.24.52"
 release = 1
 system  = false
-license = "TODO"
+license = "LGPL-2.1-or-later"
 
 [depends]
 runtime = ["at-spi2-core", "gdk-pixbuf", "libepoxy", "pango", "docbook-xsl", "iso-codes", "libxkbcommon", "libxslt", "wayland", "wayland-protocols", "glib2"]

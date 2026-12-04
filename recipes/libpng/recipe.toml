@@ -6,7 +6,7 @@ name    = "libpng"
 version = "1.6.58"
 release = 1
 system  = false
-license = "TODO"
+license = "libpng-2.0"
 
 [[source]]
 url = "https://downloads.sourceforge.net/libpng/libpng-1.6.58.tar.xz"

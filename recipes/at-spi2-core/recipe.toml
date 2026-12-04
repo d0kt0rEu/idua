@@ -6,7 +6,7 @@ name    = "at-spi2-core"
 version = "2.60.6"
 release = 1
 system  = false
-license = "TODO"
+license = "LGPL-2.1-or-later"
 
 [depends]
 runtime = ["glib2", "xtrans", "libx11", "libxext", "libfs", "libice", "libsm", "libxscrnsaver", "libxt", "libxmu", "libxpm", "libxaw", "libxfixes", "libxcomposite", "libxrender", "libxcursor", "libxdamage", "libfontenc", "libxfont2", "libxft", "libxi", "libxinerama", "libxrandr", "libxres", "libxtst", "libxv", "libxvmc", "libxxf86dga", "libxxf86vm", "libpciaccess", "libxkbfile", "libxshmfence", "libxpresent"]

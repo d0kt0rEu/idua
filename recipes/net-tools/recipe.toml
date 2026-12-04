@@ -6,7 +6,7 @@ name    = "net-tools"
 version = "2.10"
 release = 1
 system  = false
-license = "TODO"
+license = "GPL-2.0-or-later"
 
 [[source]]
 url = "https://downloads.sourceforge.net/project/net-tools/net-tools-2.10.tar.xz"

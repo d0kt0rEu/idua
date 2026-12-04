@@ -6,7 +6,7 @@ name    = "vulkan-loader"
 version = "1.4.357.0"
 release = 1
 system  = false
-license = "TODO"
+license = "Apache-2.0"
 
 [depends]
 runtime = ["cmake", "vulkan-headers", "xtrans", "libx11", "libxext", "libfs", "libice", "libsm", "libxscrnsaver", "libxt", "libxmu", "libxpm", "libxaw", "libxfixes", "libxcomposite", "libxrender", "libxcursor", "libxdamage", "libfontenc", "libxfont2", "libxft", "libxi", "libxinerama", "libxrandr", "libxres", "libxtst", "libxv", "libxvmc", "libxxf86dga", "libxxf86vm", "libpciaccess", "libxkbfile", "libxshmfence", "libxpresent", "wayland"]

@@ -6,7 +6,7 @@ name    = "ntfs-3g"
 version = "2026.7.7"
 release = 1
 system  = false
-license = "TODO"
+license = "GPL-2.0-or-later AND LGPL-2.0-or-later"
 
 [[source]]
 url = "https://github.com/tuxera/ntfs-3g/archive/2026.7.7/ntfs-3g-2026.7.7.tar.gz"

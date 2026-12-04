@@ -6,7 +6,7 @@ name    = "duktape"
 version = "2.7.0"
 release = 1
 system  = false
-license = "TODO"
+license = "MIT"
 
 [[source]]
 url = "https://duktape.org/duktape-2.7.0.tar.xz"

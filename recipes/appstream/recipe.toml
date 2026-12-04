@@ -6,7 +6,7 @@ name    = "appstream"
 version = "1.1.6"
 release = 1
 system  = false
-license = "TODO"
+license = "LGPL-2.1-or-later AND GPL-2.0-or-later"
 
 [depends]
 runtime = ["itstool", "libfyaml", "libxml2", "libxmlb", "libxslt", "wayland", "docbook-xsl-ns"]

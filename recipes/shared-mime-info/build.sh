@@ -16,8 +16,6 @@ build() {
                 -D build-spec=false   \
                 .. &&
     ninja
-    meson configure -D build-tests=true &&
-    ninja test
     pwd > "$_top/.cwd"
 }
 

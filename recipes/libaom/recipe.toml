@@ -6,7 +6,7 @@ name    = "libaom"
 version = "3.14.1"
 release = 1
 system  = false
-license = "TODO"
+license = "BSD-2-Clause"
 
 [[source]]
 url = "https://storage.googleapis.com/aom-releases/libaom-3.14.1.tar.gz"

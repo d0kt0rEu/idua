@@ -6,7 +6,7 @@ name    = "libplacebo"
 version = "7.360.1"
 release = 1
 system  = false
-license = "TODO"
+license = "LGPL-2.1-or-later"
 
 [depends]
 runtime = ["glad"]

@@ -6,7 +6,7 @@ name    = "lzo"
 version = "2.10"
 release = 1
 system  = false
-license = "TODO"
+license = "GPL-2.0-or-later"
 
 [[source]]
 url = "https://www.oberhumer.com/opensource/lzo/download/lzo-2.10.tar.gz"

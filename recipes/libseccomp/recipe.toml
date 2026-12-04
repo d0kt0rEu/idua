@@ -6,7 +6,7 @@ name    = "libseccomp"
 version = "2.6.1"
 release = 1
 system  = false
-license = "TODO"
+license = "LGPL-2.1-only"
 
 [[source]]
 url = "https://github.com/seccomp/libseccomp/releases/download/v2.6.1/libseccomp-2.6.1.tar.gz"

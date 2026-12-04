@@ -1,4 +1,5 @@
-# ffmpeg 9.0.1, as in BLFS (page ffmpeg)
+# ffmpeg 9.0.1, as in BLFS (page ffmpeg), without --enable-nonfree and fdk-aac: a nonfree
+# build can't be redistributed. GnuTLS instead of OpenSSL for HTTPS. FATE tests left out (need a download).
 # shellcheck shell=bash disable=SC2154,SC2164
 
 _top=$PWD   # the work folder: install-recipe.sh starts each step there
@@ -10,13 +11,11 @@ build() {
     ./configure --prefix=/usr        \
                 --enable-gpl         \
                 --enable-version3    \
-                --enable-nonfree     \
                 --disable-static     \
                 --enable-shared      \
                 --disable-debug      \
                 --enable-libaom      \
                 --enable-libass      \
-                --enable-libfdk-aac  \
                 --enable-libfreetype \
                 --enable-libmp3lame  \
                 --enable-libopus     \
@@ -24,7 +23,7 @@ build() {
                 --enable-libvpx      \
                 --enable-libx264     \
                 --enable-libx265     \
-                --enable-openssl     \
+                --enable-gnutls      \
                 --enable-libdav1d    \
                 --enable-libsvtav1   \
                 --ignore-tests=enhanced-flv-av1,enhanced-flv-multitrack \
@@ -33,9 +32,6 @@ build() {
     make &&
 
     gcc tools/qt-faststart.c -o tools/qt-faststart
-    make fate-rsync SAMPLES=fate-suite/
-    make fate THREADS=N SAMPLES=fate-suite/ | tee ../fate.log &&
-    grep ^TEST ../fate.log | wc -l
     pwd > "$_top/.cwd"
 }
 
@@ -47,8 +43,4 @@ package() {
     install -v -m755 -d "$pkgdir"/usr/share/doc/ffmpeg-9.0.1
     mkdir -p "$pkgdir/usr/share/doc"
     install -v -m644 doc/*.txt "$pkgdir"/usr/share/doc/ffmpeg-9.0.1
-    mkdir -p "$pkgdir/usr/share/doc"
-    install -v -m644 doc/*.pdf "$pkgdir"/usr/share/doc/ffmpeg-9.0.1
-    mkdir -p "$pkgdir/usr/share/doc"
-    install -v -m644 doc/*.ps "$pkgdir"/usr/share/doc/ffmpeg-9.0.1
 }

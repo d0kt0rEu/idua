@@ -6,7 +6,7 @@ name    = "libsndfile"
 version = "1.2.2"
 release = 1
 system  = false
-license = "TODO"
+license = "LGPL-2.1-or-later"
 
 [[source]]
 url = "https://github.com/libsndfile/libsndfile/releases/download/1.2.2/libsndfile-1.2.2.tar.xz"

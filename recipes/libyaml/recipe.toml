@@ -6,7 +6,7 @@ name    = "libyaml"
 version = "0.2.5"
 release = 1
 system  = false
-license = "TODO"
+license = "MIT"
 
 [[source]]
 url = "https://github.com/yaml/libyaml/releases/download/0.2.5/yaml-0.2.5.tar.gz"

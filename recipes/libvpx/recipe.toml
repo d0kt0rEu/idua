@@ -6,7 +6,7 @@ name    = "libvpx"
 version = "1.16.0"
 release = 1
 system  = false
-license = "TODO"
+license = "BSD-3-Clause"
 
 [[source]]
 url = "https://github.com/webmproject/libvpx/archive/v1.16.0/libvpx-1.16.0.tar.gz"

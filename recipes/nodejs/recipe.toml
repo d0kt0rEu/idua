@@ -6,7 +6,7 @@ name    = "nodejs"
 version = "24.19.0"
 release = 1
 system  = false
-license = "TODO"
+license = "MIT"
 
 [depends]
 runtime = ["which", "brotli", "c-ares", "icu", "libuv", "simdutf"]

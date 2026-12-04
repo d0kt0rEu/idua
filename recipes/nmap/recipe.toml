@@ -6,7 +6,7 @@ name    = "nmap"
 version = "7.991"
 release = 1
 system  = false
-license = "TODO"
+license = "LicenseRef-NPSL"
 
 [depends]
 runtime = ["pypa-build", "liblinear", "libpcap", "libssh2", "lua", "pygobject3"]

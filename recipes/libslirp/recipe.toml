@@ -6,7 +6,7 @@ name    = "libslirp"
 version = "4.9.3"
 release = 1
 system  = false
-license = "TODO"
+license = "BSD-3-Clause"
 
 [depends]
 runtime = ["glib2"]

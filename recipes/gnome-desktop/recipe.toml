@@ -6,7 +6,7 @@ name    = "gnome-desktop"
 version = "44.5"
 release = 1
 system  = false
-license = "TODO"
+license = "GPL-2.0-or-later AND LGPL-2.0-or-later"
 
 [depends]
 runtime = ["gsettings-desktop-schemas", "iso-codes", "libseccomp", "xkeyboard-config"]

@@ -6,7 +6,7 @@ name    = "libwebp"
 version = "1.6.0"
 release = 1
 system  = false
-license = "TODO"
+license = "BSD-3-Clause"
 
 [[source]]
 url = "https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-1.6.0.tar.gz"

@@ -6,7 +6,7 @@ name    = "polkit"
 version = "127"
 release = 1
 system  = false
-license = "TODO"
+license = "LGPL-2.0-or-later"
 
 [depends]
 runtime = ["duktape", "glib2", "libxslt", "linux-pam"]

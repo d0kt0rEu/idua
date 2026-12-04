@@ -6,7 +6,7 @@ name    = "firefox"
 version = "153.2.0"
 release = 1
 system  = false
-license = "TODO"
+license = "MPL-2.0"
 
 [depends]
 runtime = ["cbindgen", "gtk3", "libnotify", "libarchive", "llvm", "nodejs", "pulseaudio", "alsa-lib", "startup-notification", "dav1d", "icu", "libaom", "libevent", "libvpx", "libwebp", "nasm", "nss"]

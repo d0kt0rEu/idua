@@ -6,7 +6,7 @@ name    = "sdl3"
 version = "3.4.14"
 release = 1
 system  = false
-license = "TODO"
+license = "Zlib"
 
 [depends]
 runtime = ["cmake"]

@@ -6,7 +6,7 @@ name    = "hicolor-icon-theme"
 version = "0.18"
 release = 1
 system  = false
-license = "TODO"
+license = "GPL-2.0-only"
 
 [[source]]
 url = "https://icon-theme.freedesktop.org/releases/hicolor-icon-theme-0.18.tar.xz"

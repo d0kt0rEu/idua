@@ -6,7 +6,7 @@ name    = "openjpeg2"
 version = "2.5.4"
 release = 1
 system  = false
-license = "TODO"
+license = "BSD-2-Clause"
 
 [depends]
 runtime = ["cmake"]

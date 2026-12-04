@@ -6,7 +6,7 @@ name    = "doxygen"
 version = "1.18.0"
 release = 1
 system  = false
-license = "TODO"
+license = "GPL-2.0-only"
 
 [depends]
 runtime = ["cmake", "git", "qt6"]

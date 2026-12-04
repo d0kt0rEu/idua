@@ -32,6 +32,14 @@ import shlex
 import sys
 import xml.etree.ElementTree as ET
 
+# name|SPDX expression, one per line (tools/licenses.txt)
+LICENSES = {}
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "licenses.txt")) as _f:
+    for _l in _f:
+        if _l.strip() and not _l.startswith("#"):
+            _n, _, _e = _l.rstrip("\n").partition("|")
+            LICENSES[_n] = _e
+
 BLFS_VERSION = "13.1"
 BOOK_URL = "https://www.linuxfromscratch.org/blfs/view/{v}-systemd/"
 
@@ -509,7 +517,7 @@ def write_list_page(page, outdir, force, page_deps):
         lines = [f"# {name}: from BLFS {BLFS_VERSION} ({page.id}: one of a list of packages built in turn) by tools/blfs2recipe.py.",
                  "# Each depends on the one before it in the book's list, which is the order they build in.", "",
                  "[package]", f'name    = "{name}"', f'version = "{ver}"', "release = 1", "system  = false",
-                 'license = "MIT"', ""]
+                 f'license = "{LICENSES.get(name, "MIT")}"', ""]
         if deps:
             lines += ["[depends]", "runtime = [" + ", ".join(f'"{x}"' for x in deps) + "]", ""]
         lines += ["[[source]]", f'url = "{url}"', f'md5 = "{md5}"', ""]
@@ -564,7 +572,7 @@ def write_recipe(page, outdir, force, deps_names):
     lines = [f"# {name}: drafted from BLFS {BLFS_VERSION} ({url}, page {page.id}) by tools/blfs2recipe.py.",
              "# Not reviewed yet: check build.sh (its TODO lines) before relying on it.", "",
              "[package]", f'name    = "{name}"', f'version = "{ver}"', "release = 1", "system  = false",
-             'license = "TODO"', ""]
+             f'license = "{LICENSES.get(name, "TODO")}"', ""]
     if deps_names:
         lines += ["[depends]", "runtime = [" + ", ".join(f'"{x}"' for x in deps_names) + "]", ""]
     if heavy or network:

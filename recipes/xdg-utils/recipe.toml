@@ -6,7 +6,7 @@ name    = "xdg-utils"
 version = "1.2.1"
 release = 1
 system  = false
-license = "TODO"
+license = "MIT"
 
 [depends]
 runtime = ["xmlto", "lynx"]

@@ -6,7 +6,7 @@ name    = "bind-utils"
 version = "9.20.27"
 release = 1
 system  = false
-license = "TODO"
+license = "MPL-2.0"
 
 [depends]
 runtime = ["liburcu", "libuv", "json-c"]

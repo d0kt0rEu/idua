@@ -6,7 +6,7 @@ name    = "libxfce4ui"
 version = "4.20.2"
 release = 1
 system  = false
-license = "TODO"
+license = "LGPL-2.0-or-later"
 
 [depends]
 runtime = ["gtk3", "xfconf"]

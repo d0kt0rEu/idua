@@ -6,7 +6,7 @@ name    = "liblinear"
 version = "250"
 release = 1
 system  = false
-license = "TODO"
+license = "BSD-3-Clause"
 
 [[source]]
 url = "https://github.com/cjlin1/liblinear/archive/v250/liblinear-250.tar.gz"

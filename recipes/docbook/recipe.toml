@@ -6,7 +6,7 @@ name    = "docbook"
 version = "4.5"
 release = 1
 system  = false
-license = "TODO"
+license = "LicenseRef-DocBook-XML"
 
 [depends]
 runtime = ["libxml2"]

@@ -6,7 +6,7 @@ name    = "libgpg-error"
 version = "1.61"
 release = 1
 system  = false
-license = "TODO"
+license = "LGPL-2.1-or-later"
 
 [[source]]
 url = "https://www.gnupg.org/ftp/gcrypt/libgpg-error/libgpg-error-1.61.tar.bz2"

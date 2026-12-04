@@ -6,7 +6,7 @@ name    = "qemu"
 version = "11.1.1"
 release = 1
 system  = false
-license = "TODO"
+license = "GPL-2.0-only"
 
 [depends]
 runtime = ["glib2", "pixman", "alsa-lib", "dtc", "libslirp", "sdl2"]

@@ -6,7 +6,7 @@ name    = "libnotify"
 version = "0.8.8"
 release = 1
 system  = false
-license = "TODO"
+license = "LGPL-2.1-or-later"
 
 [depends]
 runtime = ["gdk-pixbuf"]

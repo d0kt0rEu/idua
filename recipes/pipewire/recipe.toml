@@ -6,7 +6,7 @@ name    = "pipewire"
 version = "1.6.8"
 release = 1
 system  = false
-license = "TODO"
+license = "MIT AND LGPL-2.1-or-later"
 
 [depends]
 runtime = ["bluez", "gstreamer10", "gst10-plugins-base", "pulseaudio", "sbc", "v4l-utils"]

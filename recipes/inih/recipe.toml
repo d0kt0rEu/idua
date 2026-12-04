@@ -6,7 +6,7 @@ name    = "inih"
 version = "62"
 release = 1
 system  = false
-license = "TODO"
+license = "BSD-3-Clause"
 
 [[source]]
 url = "https://github.com/benhoyt/inih/archive/r62/inih-r62.tar.gz"

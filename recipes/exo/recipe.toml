@@ -6,7 +6,7 @@ name    = "exo"
 version = "4.20.0"
 release = 1
 system  = false
-license = "TODO"
+license = "GPL-2.0-or-later AND LGPL-2.0-or-later"
 
 [depends]
 runtime = ["gtk3", "libxfce4ui", "libxfce4util"]

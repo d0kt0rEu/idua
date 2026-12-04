@@ -6,7 +6,7 @@ name    = "btrfs-progs"
 version = "7.1"
 release = 1
 system  = false
-license = "TODO"
+license = "GPL-2.0-only AND LGPL-2.1-or-later"
 
 [depends]
 runtime = ["lzo"]

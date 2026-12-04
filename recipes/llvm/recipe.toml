@@ -6,7 +6,7 @@ name    = "llvm"
 version = "22.1.8"
 release = 1
 system  = false
-license = "TODO"
+license = "Apache-2.0 WITH LLVM-exception"
 
 [depends]
 runtime = ["cmake"]

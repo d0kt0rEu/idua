@@ -6,7 +6,7 @@ name    = "rust"
 version = "1.97.1"
 release = 1
 system  = false
-license = "TODO"
+license = "MIT OR Apache-2.0"
 
 [depends]
 runtime = ["cmake", "libssh2", "llvm"]

@@ -6,7 +6,7 @@ name    = "xcb-proto"
 version = "1.17.0"
 release = 1
 system  = false
-license = "TODO"
+license = "MIT"
 
 [[source]]
 url = "https://xorg.freedesktop.org/archive/individual/proto/xcb-proto-1.17.0.tar.xz"

@@ -6,7 +6,7 @@ name    = "glslc"
 version = "2026.3"
 release = 1
 system  = false
-license = "TODO"
+license = "Apache-2.0"
 
 [depends]
 runtime = ["cmake", "glslang", "spirv-tools"]

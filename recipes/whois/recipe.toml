@@ -6,7 +6,7 @@ name    = "whois"
 version = "5.6.6"
 release = 1
 system  = false
-license = "TODO"
+license = "GPL-2.0-or-later"
 
 [[source]]
 url = "https://github.com/rfc1036/whois/archive/v5.6.6/whois-5.6.6.tar.gz"

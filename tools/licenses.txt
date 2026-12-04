@@ -1,0 +1,210 @@
+# SPDX license expression per generated recipe: name|expression. blfs2recipe.py fills
+# recipe.toml's license from here (TODO when a name is missing). LicenseRef-* = no SPDX id.
+adwaita-icon-theme|LGPL-3.0-only OR CC-BY-SA-3.0
+alsa-lib|LGPL-2.1-or-later
+alsa-utils|GPL-2.0-or-later
+appstream|LGPL-2.1-or-later AND GPL-2.0-or-later
+at-spi2-core|LGPL-2.1-or-later
+bind-utils|MPL-2.0
+bluez|GPL-2.0-or-later AND LGPL-2.1-or-later
+brotli|MIT
+btrfs-progs|GPL-2.0-only AND LGPL-2.1-or-later
+bubblewrap|LGPL-2.0-or-later
+c-ares|MIT
+cairo|LGPL-2.1-only OR MPL-1.1
+cargo-c|MIT
+cbindgen|MPL-2.0
+cpio|GPL-3.0-or-later
+dav1d|BSD-2-Clause
+desktop-file-utils|GPL-2.0-or-later
+docbook|LicenseRef-DocBook-XML
+docbook-xsl|LicenseRef-DocBook-XSL
+docbook-xsl-ns|LicenseRef-DocBook-XSL
+docutils|LicenseRef-Public-Domain AND BSD-2-Clause
+dosfstools|GPL-3.0-or-later
+doxygen|GPL-2.0-only
+dtc|GPL-2.0-or-later AND (GPL-2.0-or-later OR BSD-2-Clause)
+duktape|MIT
+exo|GPL-2.0-or-later AND LGPL-2.0-or-later
+ffmpeg|GPL-3.0-or-later
+firefox|MPL-2.0
+fontconfig|MIT
+freeglut|MIT
+freetype2|FTL OR GPL-2.0-or-later
+fribidi|LGPL-2.1-or-later
+fuse3|LGPL-2.1-only AND GPL-2.0-only
+gdb|GPL-3.0-or-later
+gdk-pixbuf|LGPL-2.1-or-later
+glad|MIT
+glib2|LGPL-2.1-or-later
+glslang|BSD-3-Clause AND BSD-2-Clause AND MIT AND Apache-2.0
+glslc|Apache-2.0
+gnome-desktop|GPL-2.0-or-later AND LGPL-2.0-or-later
+gnupg2|GPL-3.0-or-later
+gnutls|LGPL-2.1-or-later AND GPL-3.0-or-later
+gpgme|LGPL-2.1-or-later AND GPL-3.0-or-later
+graphene|MIT
+graphite2|LGPL-2.1-or-later OR MPL-2.0 OR GPL-2.0-or-later
+gsettings-desktop-schemas|LGPL-2.1-or-later
+gst10-plugins-bad|LGPL-2.1-or-later
+gst10-plugins-base|LGPL-2.1-or-later
+gstreamer10|LGPL-2.1-or-later
+gtk3|LGPL-2.1-or-later
+gtk4|LGPL-2.1-or-later
+harfbuzz|MIT
+hdparm|LicenseRef-hdparm
+hicolor-icon-theme|GPL-2.0-only
+hwdata|GPL-2.0-or-later OR XFree86-1.1
+icu|Unicode-3.0
+inih|BSD-3-Clause
+iso-codes|LGPL-2.1-or-later
+itstool|GPL-3.0-or-later
+jansson|MIT
+json-c|MIT
+json-glib|LGPL-2.1-or-later
+libaio|LGPL-2.1-or-later
+libaom|BSD-2-Clause
+libarchive|BSD-2-Clause
+libass|ISC
+libassuan|LGPL-2.1-or-later
+libdisplay-info|MIT
+libdrm|MIT
+libepoxy|MIT
+libevdev|MIT
+libevent|BSD-3-Clause
+libfyaml|MIT
+libgcrypt|LGPL-2.1-or-later AND GPL-2.0-or-later
+libgpg-error|LGPL-2.1-or-later
+libgudev|LGPL-2.1-or-later
+libical|LGPL-2.1-only OR MPL-2.0
+libinput|MIT
+libjpeg|IJG AND BSD-3-Clause AND Zlib
+libksba|LGPL-3.0-or-later OR GPL-2.0-or-later
+liblinear|BSD-3-Clause
+libmnl|LGPL-2.1-or-later
+libnftnl|GPL-2.0-or-later
+libnotify|LGPL-2.1-or-later
+libpcap|BSD-3-Clause
+libplacebo|LGPL-2.1-or-later
+libpng|libpng-2.0
+librsvg|LGPL-2.1-or-later
+libseccomp|LGPL-2.1-only
+libslirp|BSD-3-Clause
+libsndfile|LGPL-2.1-or-later
+libssh2|BSD-3-Clause
+libtirpc|BSD-3-Clause
+liburcu|LGPL-2.1-or-later AND MIT
+libusb|LGPL-2.1-or-later
+libuv|MIT
+libva|MIT
+libvpx|BSD-3-Clause
+libwebp|BSD-3-Clause
+libxau|MIT
+libxcb|MIT
+libxcvt|MIT
+libxfce4ui|LGPL-2.0-or-later
+libxfce4util|LGPL-2.0-or-later
+libxkbcommon|MIT
+libxml2|MIT
+libxmlb|LGPL-2.1-or-later
+libxslt|MIT
+libyaml|MIT
+linux-pam|BSD-3-Clause OR GPL-2.0-or-later
+llvm|Apache-2.0 WITH LLVM-exception
+lm_sensors|GPL-2.0-or-later AND LGPL-2.1-or-later
+lsof|lsof
+lua|MIT
+luajit|MIT
+lvm2|GPL-2.0-only AND LGPL-2.1-only
+lxml|BSD-3-Clause
+lynx|GPL-2.0-only
+lzo|GPL-2.0-or-later
+mako|MIT
+mesa|MIT
+mpv|GPL-2.0-or-later
+mtdev|MIT
+mupdf|AGPL-3.0-or-later
+nano|GPL-3.0-or-later
+net-tools|GPL-2.0-or-later
+nettle|LGPL-3.0-or-later OR GPL-2.0-or-later
+nftables|GPL-2.0-only
+nmap|LicenseRef-NPSL
+nodejs|MIT
+noto-fonts|OFL-1.1
+npth|LGPL-2.1-or-later
+nspr|MPL-2.0
+nss|MPL-2.0
+ntfs-3g|GPL-2.0-or-later AND LGPL-2.0-or-later
+openjpeg2|BSD-2-Clause
+openldap|OLDAP-2.8
+pango|LGPL-2.0-or-later
+parted|GPL-3.0-or-later
+pciutils|GPL-2.0-or-later
+pinentry|GPL-2.0-or-later
+pipewire|MIT AND LGPL-2.1-or-later
+pixman|MIT
+polkit|LGPL-2.0-or-later
+pulseaudio|LGPL-2.1-or-later
+pygobject3|LGPL-2.1-or-later
+pypa-build|MIT
+pyproject-hooks|MIT
+pyyaml|MIT
+qemu|GPL-2.0-only
+qt6|LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+rsync|GPL-3.0-or-later
+ruby|Ruby OR BSD-2-Clause
+rust|MIT OR Apache-2.0
+rust-bindgen|BSD-3-Clause
+sbc|GPL-2.0-or-later AND LGPL-2.1-or-later
+screen|GPL-3.0-or-later
+sdl2|Zlib
+sdl3|Zlib
+seven-zip|LGPL-2.1-or-later AND BSD-3-Clause AND LicenseRef-unRAR
+shared-mime-info|GPL-2.0-or-later
+simdutf|Apache-2.0 OR MIT
+six|MIT
+smartmontools|GPL-2.0-or-later
+spirv-headers|MIT
+spirv-llvm-translator|NCSA
+spirv-tools|Apache-2.0
+startup-notification|LGPL-2.0-or-later
+thunar|GPL-2.0-or-later AND LGPL-2.0-or-later
+traceroute|GPL-2.0-or-later
+tree|GPL-2.0-or-later
+uchardet|MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later
+unzip|Info-ZIP
+upower|GPL-2.0-or-later
+usbutils|GPL-2.0-or-later
+util-macros|MIT
+v4l-utils|GPL-2.0-or-later AND LGPL-2.1-or-later
+valgrind|GPL-2.0-or-later
+vulkan-headers|Apache-2.0 OR MIT
+vulkan-loader|Apache-2.0
+wayland|MIT
+wayland-protocols|MIT
+wget|GPL-3.0-or-later
+which|GPL-3.0-or-later
+whois|GPL-2.0-or-later
+wireplumber|MIT
+xbitmaps|MIT
+xcb-proto|MIT
+xcb-util|MIT
+xcursor-themes|MIT
+xdg-desktop-portal|LGPL-2.1-or-later
+xdg-desktop-portal-gtk|LGPL-2.1-or-later
+xdg-utils|MIT
+xfconf|GPL-2.0-or-later AND LGPL-2.0-or-later
+xfsprogs|GPL-2.0-only
+xkeyboard-config|MIT
+xmlto|GPL-2.0-or-later
+xorgproto|MIT
+xwayland|MIT
+zip|Info-ZIP
+zsh|MIT-Modern-Variant
+lame|LGPL-2.0-or-later
+libogg|BSD-3-Clause
+libvorbis|BSD-3-Clause
+opus|BSD-3-Clause
+x264|GPL-2.0-or-later
+x265|GPL-2.0-or-later
+svt-av1|BSD-3-Clause-Clear

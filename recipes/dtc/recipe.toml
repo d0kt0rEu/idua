@@ -6,7 +6,7 @@ name    = "dtc"
 version = "1.8.1"
 release = 1
 system  = false
-license = "TODO"
+license = "GPL-2.0-or-later AND (GPL-2.0-or-later OR BSD-2-Clause)"
 
 [[source]]
 url = "https://kernel.org/pub/software/utils/dtc/dtc-1.8.1.tar.xz"
