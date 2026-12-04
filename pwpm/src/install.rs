@@ -170,6 +170,9 @@ pub fn run_pending(root: &Path, pending: &[Pending], ui: &mut Ui) -> Result<(), 
     first_err.map_or(Ok(()), Err)
 }
 
+/// The PATH an install script gets inside another system (--root)
+const STD_PATH: &str = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin";
+
 /// Run a package's install script with bash, inside the system it belongs
 /// to: straight away for /, through chroot for --root (which needs root).
 /// It gets PWPM_VERSION (and PWPM_OLD_VERSION on an upgrade).
@@ -183,13 +186,20 @@ fn run_script(root: &Path, name: &str, new: &str, old: Option<&str>) -> Result<(
     } else {
         let mut c = Command::new("chroot");
         c.arg(root).arg("/bin/bash").arg(&inside);
+        // The PATH of the system it runs in, not the caller's: Arch's sudo,
+        // for one, has no /usr/sbin, where Idua keeps ldconfig
+        c.env("PATH", STD_PATH);
         c
     };
     cmd.current_dir("/").env("PWPM_VERSION", new).env("PWPM_OLD_VERSION", old.unwrap_or(""));
     let status = cmd.status().map_err(|e| format!("can't run {name}'s install script: {e}"))?;
     if !status.success() {
         let code = status.code().map(|c| format!(" (exit {c})")).unwrap_or_default();
-        let again = if is_slash { format!("bash {inside}") } else { format!("chroot {} /bin/bash {inside}", root.display()) };
+        let again = if is_slash {
+            format!("bash {inside}")
+        } else {
+            format!("chroot {} /usr/bin/env PATH={STD_PATH} /bin/bash {inside}", root.display())
+        };
         return Err(format!("{name} is installed, but its install script failed{code}; once fixed, run it again with:  {again}"));
     }
     Ok(())

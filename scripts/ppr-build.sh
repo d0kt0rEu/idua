@@ -33,6 +33,9 @@
 # Cargo's downloads are shared by every build (<work>/cargo, as CARGO_HOME):
 # the COSMIC crates, fetched once.
 set -euo pipefail
+# Install scripts run in chroots with this PATH (pwpm before 0.2.4 passes its
+# own on): /usr/sbin, where ldconfig is, isn't in Arch's sudo PATH
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:$PATH
 
 here=$(dirname "$(readlink -f "$0")")
 # shellcheck source=scripts/idua-lib.sh

@@ -14,6 +14,9 @@
 #   and Rust's musl target:  rustup target add x86_64-unknown-linux-musl  (rustup)
 #                       or:  sudo pacman -S rust-musl                     (Arch's rust)
 set -euo pipefail
+# Install scripts run in chroots with this PATH (pwpm before 0.2.4 passes its
+# own on): /usr/sbin, where ldconfig is, isn't in Arch's sudo PATH
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:$PATH
 
 here=$(dirname "$(readlink -f "$0")")
 LFS=${LFS:-/mnt/lfs}

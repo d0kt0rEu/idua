@@ -44,6 +44,9 @@
 # UEFI only. Nothing outside /mnt is changed except the EFI partition (Limine
 # and its config, kept as limine.conf.bak) and the firmware's boot entries.
 set -euo pipefail
+# Install scripts run in chroots with this PATH (pwpm before 0.2.4 passes its
+# own on): /usr/sbin, where ldconfig is, isn't in Arch's sudo PATH
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:$PATH
 
 here=$(dirname "$(readlink -f "$0")")
 # shellcheck source=scripts/idua-lib.sh
