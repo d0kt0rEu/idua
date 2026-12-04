@@ -8,6 +8,9 @@ release = 1
 system  = false
 license = "MIT"
 
+[depends]
+runtime = ["icu"]   # its build enables ICU (-D icu=enabled)
+
 [[source]]
 url = "https://download.gnome.org/sources/libxml2/2.15/libxml2-2.15.3.tar.xz"
 mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libxml/libxml2-2.15.3.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/libxml2/libxml2-2.15.3.tar.xz"]

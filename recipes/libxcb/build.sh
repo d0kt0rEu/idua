@@ -19,5 +19,5 @@ build() {
 package() {
     cd "$(cat "$_top/.cwd")"
     make DESTDIR="$pkgdir" install
-    chown -Rv root:root $XORG_PREFIX/share/doc/libxcb-1.17.0
+    chown -Rv root:root "$pkgdir"/usr/share/doc/libxcb-1.17.0
 }

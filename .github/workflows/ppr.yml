@@ -20,6 +20,11 @@ on:
   schedule:
     - cron: '23 3 * * *'        # daily: anything a failed or cut-short run left
   workflow_dispatch:
+    inputs:
+      recipes:
+        description: 'Only these recipes and what they need (space-separated, e.g. "distrobox"). Empty: everything'
+        required: false
+        default: ''
 
 concurrency:
   group: ppr
@@ -54,7 +59,13 @@ jobs:
       - name: Build
         id: build
         continue-on-error: true
-        run: sudo --preserve-env=GITHUB_ACTIONS scripts/ppr-build.sh --light --budget 290 --work "$WORK"
+        env:
+          ONLY: ${{ inputs.recipes }}
+        run: |
+          # recipe names only (letters, digits, . _ + -), split on spaces
+          case $ONLY in *[!a-z0-9._+\ -]*) echo "not recipe names: $ONLY"; exit 1 ;; esac
+          # shellcheck disable=SC2086
+          sudo --preserve-env=GITHUB_ACTIONS scripts/ppr-build.sh --light --budget 290 --work "$WORK" $ONLY
 
       - name: Publish
         if: always()
@@ -77,14 +88,15 @@ jobs:
           path: /mnt/ppr-build/logs
           if-no-files-found: ignore
 
-      - name: Next run, if this one ran out of time
+      - name: Next run, if this one ran out of time or built only some recipes
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
+          ONLY: ${{ inputs.recipes }}
         run: |
           left=$(cat "$WORK/out/remaining" 2>/dev/null || echo 0)
-          if [ "$left" -gt 0 ]; then
-            echo "$left recipe(s) left: starting the next run"
+          if [ "$left" -gt 0 ] || [ -n "$ONLY" ]; then
+            echo "$left recipe(s) left${ONLY:+ (this run built only: $ONLY)}: starting a run for everything"
             gh workflow run ppr.yml --ref main -R "$GITHUB_REPOSITORY"
           fi
 

@@ -1,4 +1,5 @@
-# glib2 2.88.3, as in BLFS (page glib2)
+# glib2 2.88.3 with gobject-introspection 1.86.0, as in BLFS (page glib2).
+# Edited by hand: the book's two installs in the middle of the build kept.
 # shellcheck shell=bash disable=SC2154,SC2164
 
 _top=$PWD   # the work folder: install-recipe.sh starts each step there
@@ -18,11 +19,16 @@ build() {
           -D man-pages=enabled      \
           -D sysprof=disabled       &&
     ninja
-    tar xf ../../gobject-introspection-1.86.0.tar.xz &&
+    # BLFS installs this first glib (no introspection) to build
+    # gobject-introspection against it, then glib again with introspection.
+    # The build root is thrown away; the package gets both, below.
+    ninja install
+    tar xf "$SOURCES/gobject-introspection-1.86.0.tar.xz" &&
 
     meson setup gobject-introspection-1.86.0 gi-build \
                 --prefix=/usr --buildtype=release     &&
     ninja -C gi-build
+    ninja -C gi-build install
     meson configure -D introspection=enabled &&
     ninja
     pwd > "$_top/.cwd"
@@ -30,11 +36,6 @@ build() {
 
 package() {
     cd "$(cat "$_top/.cwd")"
-    if [ -e /usr/include/glib-2.0 ]; then
-    rm -rf "$pkgdir"/usr/include/glib-2.0.old
-    mkdir -p "$pkgdir/usr/include"
-    mv -vf "$pkgdir"/usr/include/glib-2.0{,.old}
-    fi
     DESTDIR="$pkgdir" ninja install
     DESTDIR="$pkgdir" ninja -C gi-build install
 }

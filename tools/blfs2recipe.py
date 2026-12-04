@@ -163,7 +163,9 @@ class Book:
                 read_entities(open(p, encoding="utf-8").read(), self.ents)
         # page id -> file (sect1 pages, and sect2 pages such as python modules)
         self.files = {}
-        for dp, _, fs in os.walk(root):
+        for dp, dirs, fs in os.walk(root):
+            # archive/: pages the book dropped (old versions, dead links)
+            dirs[:] = [d for d in dirs if not (dp == root and d == "archive")]
             for f in fs:
                 if f.endswith(".xml"):
                     p = os.path.join(dp, f)
@@ -346,6 +348,8 @@ def prefix(tok):
 
 def convert_root(cmd, todo):
     """One root command -> (package lines, post_install lines)"""
+    # Xorg pages write paths as $XORG_PREFIX/...: /usr here, so it gets $pkgdir
+    cmd = re.sub(r'\$\{?XORG_PREFIX\}?(?=/)', "/usr", cmd)
     lines, post = _convert_root(cmd, todo)
     return [prefix_redirects(l) if "<<" not in l else l for l in lines], post
 
@@ -617,7 +621,7 @@ def write_recipe(page, outdir, force, deps_names):
     open(os.path.join(d, "recipe.toml"), "w").write("\n".join(lines))
 
     main = tarball(srcs[0][0])
-    patches = [tarball(u) for u, _ in srcs[1:] if u.endswith(".patch")]
+    extras = [tarball(u) for u, _ in srcs[1:]]   # patches, doc tarballs: ../name in the book
     b = [f"# {name} {ver}, as in BLFS (page {page.id})", "# shellcheck shell=bash disable=SC2154,SC2164", ""]
     if xorg:
         b += ['XORG_PREFIX=/usr', 'XORG_CONFIG="--prefix=/usr --sysconfdir=/etc --localstatedir=/var --disable-static"', ""]
@@ -626,8 +630,8 @@ def write_recipe(page, outdir, force, deps_names):
           '    cd "$(find . -mindepth 1 -maxdepth 1 -type d | head -n1)"']
     for text in build:
         t = text.replace("../" + "PATCHES", "")
-        for pt in patches:
-            t = t.replace(f"../{pt}", f'"$SOURCES/{pt}"')
+        for pt in extras:
+            t = re.sub(r"(?:\.\./)+" + re.escape(pt), f'"$SOURCES/{pt}"', t)
         b += indent(t)
     b += ['    pwd > "$_top/.cwd"', "}", "", "package() {", '    cd "$(cat "$_top/.cwd")"']
     b += indent("\n".join(package))

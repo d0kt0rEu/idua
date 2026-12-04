@@ -19,10 +19,10 @@ build() {
 
 package() {
     cd "$(cat "$_top/.cwd")"
-    if [ -d $XORG_PREFIX/share/X11/xkb ]; then
-    rm -rf $XORG_PREFIX/share/X11/xkb
-    rm -f $XORG_PREFIX/share/man/man7/xkeyboard-config.7
-    rm -f $XORG_PREFIX/share/pkgconfig/xkeyboard-config.pc
+    if [ -d /usr/share/X11/xkb ]; then
+    rm -rf "$pkgdir"/usr/share/X11/xkb
+    rm -f "$pkgdir"/usr/share/man/man7/xkeyboard-config.7
+    rm -f "$pkgdir"/usr/share/pkgconfig/xkeyboard-config.pc
     fi
     DESTDIR="$pkgdir" ninja install
 }

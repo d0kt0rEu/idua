@@ -87,9 +87,20 @@ while read -r n v r; do have[$n]="$v-$r"; done < <(awk -F'"' '
 # ---------- what to build ----------
 todo=()
 if [ ${#only[@]} -gt 0 ]; then
-    for n in "${only[@]}"; do
+    # the recipes named, and what they need that ppr doesn't have at the
+    # recipe's version (heavy or not: they were asked for)
+    declare -A picked
+    queue=("${only[@]}")
+    while [ ${#queue[@]} -gt 0 ]; do
+        n=${queue[0]}; queue=("${queue[@]:1}")
+        [ -n "${picked[$n]:-}" ] && continue
         [ -n "${ver[$n]:-}" ] || { echo "no recipe called $n"; exit 1; }
+        picked[$n]=1
+        [ "${have[$n]:-}" = "${ver[$n]}-${rel[$n]}" ] && continue   # ppr has it already
         todo+=("$n")
+        for d in $(deps "$(toml "$n")" runtime; deps "$(toml "$n")" build); do
+            [ -n "${ver[$d]:-}" ] && [ "${have[$d]:-}" != "${ver[$d]}-${rel[$d]}" ] && queue+=("$d")
+        done
     done
 else
     for n in "${!ver[@]}"; do
