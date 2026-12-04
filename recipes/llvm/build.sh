@@ -24,6 +24,7 @@ build() {
           -D LLVM_ENABLE_RUNTIMES=compiler-rt    \
           -D LLVM_BINUTILS_INCDIR=/usr/include   \
           -D LLVM_INCLUDE_BENCHMARKS=OFF         \
+          -D LLVM_PARALLEL_LINK_JOBS=2           \
           -D CLANG_DEFAULT_PIE_ON_LINUX=ON       \
           -D CLANG_CONFIG_FILE_SYSTEM_DIR=/etc/clang \
           -W no-author -G Ninja ..               &&

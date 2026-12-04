@@ -283,6 +283,13 @@ build_one() {
 # from this run is built, and is skipped when something it needs failed.
 rm -f "$work/results"/*
 declare -A st pid_of
+# A package an earlier run built into --out at the recipe's version (and
+# not published yet) is used, not built again: a run stopped halfway
+# continues where it was.
+for n in "${order[@]}"; do
+    f=$out/$n-${ver[$n]}-${rel[$n]}-x86_64.pkg.tar.zst
+    if [ -f "$f" ]; then built[$n]=$f st[$n]=done; log "✓ $n (built before: $f)"; fi
+done
 running=0 stop=no
 while :; do
     launched=no
@@ -307,7 +314,9 @@ while :; do
             stop=yes
             break
         fi
-        { read -r remote; read -r local_files; } < <(needs "$n")
+        # (not "< <(needs ...)": wait -n below would also catch that
+        # process substitution ending, which isn't a build)
+        nd=$(needs "$n"); remote=${nd%%$'\n'*} local_files=${nd#*$'\n'}
         log "▶ $n ${ver[$n]}-${rel[$n]}"
         build_one "$n" "$remote" "$local_files" &
         pid_of[$!]=$n st[$n]=running
@@ -317,7 +326,9 @@ while :; do
         [ $launched = yes ] && [ $stop = no ] && continue
         break
     fi
+    done_pid=""
     wait -n -p done_pid || true
+    [ -n "$done_pid" ] && [ -n "${pid_of[$done_pid]:-}" ] || continue   # not one of the builds
     n=${pid_of[$done_pid]}
     unset "pid_of[$done_pid]"
     running=$((running - 1)) st[$n]=done
