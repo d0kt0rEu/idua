@@ -20,5 +20,6 @@ build() {
 package() {
     cd "$(cat "$_top/.cwd")"
     DESTDIR="$pkgdir" ninja install
-    mv -v $XORG_PREFIX/share/doc/xorgproto{,-2025.1}
+    mkdir -p "$pkgdir/usr/share/doc"
+    mv -v "$pkgdir"/usr/share/doc/xorgproto{,-2025.1}
 }

@@ -6,7 +6,7 @@ _top=$PWD   # the work folder: install-recipe.sh starts each step there
 build() {
     tar -xf "$SOURCES/freetype-2.14.3.tar.xz"
     cd "$(find . -mindepth 1 -maxdepth 1 -type d | head -n1)"
-    tar -xf ../freetype-doc-2.14.3.tar.xz --strip-components=2 -C docs
+    tar -xf "$SOURCES/freetype-doc-2.14.3.tar.xz" --strip-components=2 -C docs
     sed -ri "s:.*(AUX_MODULES.*valid):\1:" modules.cfg &&
 
     sed -r "s:.*(#.*SUBPIXEL_RENDERING) .*:\1:" \
