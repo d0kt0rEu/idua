@@ -194,7 +194,7 @@ cp -L /etc/resolv.conf "$base/etc/resolv.conf"
 idua_umount_api "$base"
 
 # ---------- sources ----------
-log "sources"
+log "sources: downloading (several at once; progress in $work/logs/sources.log)"
 RECIPES=$RECIPES SOURCES=$work/sources "$here/fetch-sources.sh" "${order[@]}" > "$work/logs/sources.log" 2>&1 ||
     { grep '✗' "$work/logs/sources.log"; log "some sources failed: their recipes will fail"; }
 

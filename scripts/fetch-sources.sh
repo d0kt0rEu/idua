@@ -15,7 +15,8 @@
 #            v1.2.3.tar.gz, like GitHub's archives)
 #   mirrors  optional list of other URLs for the same file, tried in order
 #            when url fails (the checksum makes any mirror as good as url)
-# A file already there is checked again, not downloaded again.
+# A file already there is checked again, not downloaded again. A download
+# that stalls (under 1 KB/s for 30 s) moves on to the next mirror.
 set -euo pipefail
 
 here=$(dirname "$(readlink -f "$0")")
@@ -30,15 +31,15 @@ if [ $# -eq 0 ]; then
     done
 fi
 
-failed=0
 check() { # $1: a downloaded file; true if it matches the recipe's checksum (or there is none)
     if [ -n "$sha" ]; then echo "$sha  $1" | sha256sum -c --quiet >/dev/null 2>&1
     elif [ -n "$md5" ]; then echo "$md5  $1" | md5sum -c --quiet >/dev/null 2>&1
     else true; fi
 }
-for name in "$@"; do
+fetch_one() { # one recipe's sources; returns 1 if any failed
+    local name=$1 toml url sha md5 fname mirrors file u failed=0
     toml=$RECIPES/$name/recipe.toml
-    [ -f "$toml" ] || { echo "✗ no recipe $name"; failed=1; continue; }
+    [ -f "$toml" ] || { echo "✗ no recipe $name"; return 1; }
     while IFS='|' read -r url sha md5 fname mirrors; do
         fname=${fname:-${url##*/}}
         file=$SOURCES/$fname
@@ -50,11 +51,11 @@ for name in "$@"; do
             # answer with an error page, or block a build server)
             for u in "$url" $mirrors; do
                 echo "↓ $name: $u"
-                if curl -fL --retry 2 --connect-timeout 15 -o "$file.part" "$u"; then
-                    check "$file.part" && { mv "$file.part" "$file"; break; }
+                if curl -fsSL --retry 2 --connect-timeout 15 --speed-limit 1024 --speed-time 30 -o "$file.part.$BASHPID" "$u"; then
+                    check "$file.part.$BASHPID" && { mv "$file.part.$BASHPID" "$file"; break; }
                     echo "  ✗ not the right file (checksum): trying the next URL"
                 fi
-                rm -f "$file.part"
+                rm -f "$file.part.$BASHPID"
             done
             [ -f "$file" ] || { echo "✗ $name: download failed ($fname)"; failed=1; continue; }
         fi
@@ -77,5 +78,29 @@ for name in "$@"; do
                   t && /^sha256 *=/ { s = $0; sub(/^[^"]*"/, "", s); sub(/".*$/, "", s) }
                   t && /^md5 *=/ { m = $0; sub(/^[^"]*"/, "", m); sub(/".*$/, "", m) }
                   END { if (u != "") print u "|" s "|" m "|" f "|" r }' "$toml")
+    return $failed
+}
+
+# Several recipes' downloads at once (FETCH_JOBS, default 6): one slow
+# server doesn't hold up the rest. Each recipe's lines come out together
+# when it's done.
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+jobs=${FETCH_JOBS:-6} running=0 failed=0
+declare -A who
+finish() {
+    local pid n
+    wait -n -p pid && : || true
+    n=${who[$pid]}
+    cat "$tmp/$n.out"
+    [ -e "$tmp/$n.failed" ] && failed=1
+    running=$((running - 1))
+}
+for name in "$@"; do
+    [ $running -lt "$jobs" ] || finish
+    { fetch_one "$name" || touch "$tmp/$name.failed"; } > "$tmp/$name.out" 2>&1 &
+    who[$!]=$name
+    running=$((running + 1))
 done
+while [ $running -gt 0 ]; do finish; done
 exit $failed
