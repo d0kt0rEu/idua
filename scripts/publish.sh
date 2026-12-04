@@ -112,6 +112,9 @@ new=()
 for arg in "$@"; do
     if [ -f "$arg" ]; then
         src=$arg
+    elif [[ $arg == */* ]]; then
+        # a path that isn't there: usually a *.pkg.tar.zst that matched nothing
+        echo "✗ $arg: no such file (nothing was built?)"; exit 1
     else
         f=$(newest "$arg")
         [ -n "$f" ] || { echo "✗ no build of $arg in $PKGS"; exit 1; }

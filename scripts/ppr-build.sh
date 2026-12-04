@@ -117,7 +117,11 @@ visit() {
 }
 for n in $(printf '%s\n' "${todo[@]}" | sort); do visit "$n"; done
 if [ ${#order[@]} -eq 0 ]; then
-    log "nothing to build: ppr has every recipe at its version"
+    case $mode in
+        heavy) log "nothing to build: no recipe marked heavy needs a new build" ;;
+        light) log "nothing to build: every recipe not marked heavy is in ppr at its version" ;;
+        *)     log "nothing to build: ppr has every recipe at its version" ;;
+    esac
     echo 0 > "$out/remaining"
     exit 0
 fi
