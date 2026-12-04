@@ -10,4 +10,5 @@ license = "GPL-2.0-or-later AND (GPL-2.0-or-later OR BSD-2-Clause)"
 
 [[source]]
 url = "https://kernel.org/pub/software/utils/dtc/dtc-1.8.1.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/dtc/dtc-1.8.1.tar.xz"]
 md5 = "9753bdbf18763efef1f5ae8c0cecb5f6"

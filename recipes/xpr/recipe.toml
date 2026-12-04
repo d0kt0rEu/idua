@@ -13,4 +13,5 @@ runtime = ["libpng", "mesa", "xbitmaps", "xcb-util", "xmodmap"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/app/xpr-1.2.0.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/xpr/xpr-1.2.0.tar.xz"]
 md5 = "ab6c9d17eb1940afcfb80a72319270ae"

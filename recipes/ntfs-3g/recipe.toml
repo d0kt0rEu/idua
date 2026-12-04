@@ -10,4 +10,5 @@ license = "GPL-2.0-or-later AND LGPL-2.0-or-later"
 
 [[source]]
 url = "https://github.com/tuxera/ntfs-3g/archive/2026.7.7/ntfs-3g-2026.7.7.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/ntfs/ntfs-3g-2026.7.7.tar.gz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/ntfs-3g/ntfs-3g-2026.7.7.tar.gz"]
 md5 = "254f0eae638ae2f1f0e24f0b76dd1dfc"

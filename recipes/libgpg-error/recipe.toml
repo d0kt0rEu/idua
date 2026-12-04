@@ -10,4 +10,5 @@ license = "LGPL-2.1-or-later"
 
 [[source]]
 url = "https://www.gnupg.org/ftp/gcrypt/libgpg-error/libgpg-error-1.61.tar.bz2"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libgpg-error/libgpg-error-1.61.tar.bz2"]
 md5 = "c89a8c6825cb64c527d5c1c0fb36f245"

@@ -10,7 +10,9 @@ license = "BSD-3-Clause"
 
 [[source]]
 url = "https://github.com/webmproject/libvpx/archive/v1.16.0/libvpx-1.16.0.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libvpx/libvpx-1.16.0.tar.gz"]
 md5 = "fb51551487ecfdec93f3d243b7fb1a67"
 
 [[source]]
-url = "https://www.linuxfromscratch.org/patches/blfs/svn/libvpx-1.16.0-security_fix-1.patch"
+url = "https://www.linuxfromscratch.org/patches/blfs/13.1/libvpx-1.16.0-security_fix-1.patch"
+mirrors = ["https://www.linuxfromscratch.org/patches/blfs/svn/libvpx-1.16.0-security_fix-1.patch"]

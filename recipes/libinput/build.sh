@@ -7,7 +7,7 @@ XORG_CONFIG="--prefix=/usr --sysconfdir=/etc --localstatedir=/var --disable-stat
 _top=$PWD   # the work folder: install-recipe.sh starts each step there
 
 build() {
-    tar -xf "$SOURCES/libinput-1.31.3.tar.xz"
+    tar -xf "$SOURCES/libinput-1.31.3.tar.gz"
     cd "$(find . -mindepth 1 -maxdepth 1 -type d | head -n1)"
     mkdir build &&
     cd    build &&

@@ -13,4 +13,5 @@ runtime = ["util-macros"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/data/xbitmaps-1.1.4.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/xbitmaps/xbitmaps-1.1.4.tar.xz"]
 md5 = "793992635c45250028eaec226af416fc"

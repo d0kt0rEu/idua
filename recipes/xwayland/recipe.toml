@@ -13,4 +13,5 @@ runtime = ["libxcvt", "pixman", "wayland-protocols", "font-util", "encodings", "
 
 [[source]]
 url = "https://www.x.org/pub/individual/xserver/xwayland-24.1.13.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/xwayland/xwayland-24.1.13.tar.xz"]
 md5 = "f84a91c4d3aee2b18b1864fe2bbe78c3"

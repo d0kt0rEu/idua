@@ -13,4 +13,5 @@ runtime = ["fontconfig", "libxcb", "libxpm"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/lib/libXaw-1.0.16.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libXaw/libXaw-1.0.16.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/libxaw/libXaw-1.0.16.tar.xz"]
 md5 = "2a9793533224f92ddad256492265dd82"

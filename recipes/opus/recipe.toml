@@ -10,4 +10,5 @@ license = "BSD-3-Clause"
 
 [[source]]
 url = "https://downloads.xiph.org/releases/opus/opus-1.6.1.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/opus/opus-1.6.1.tar.gz"]
 md5 = "67cafc438c430aa74eeb605eef670886"

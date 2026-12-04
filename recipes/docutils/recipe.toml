@@ -10,4 +10,5 @@ license = "LicenseRef-Public-Domain AND BSD-2-Clause"
 
 [[source]]
 url = "https://files.pythonhosted.org/packages/source/d/docutils/docutils-0.23.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/docutils/docutils-0.23.tar.gz"]
 md5 = "39d10acfd1fc81b87f5de84418b88be9"

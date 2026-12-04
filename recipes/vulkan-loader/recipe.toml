@@ -13,4 +13,5 @@ runtime = ["cmake", "vulkan-headers", "xtrans", "libx11", "libxext", "libfs", "l
 
 [[source]]
 url = "https://github.com/KhronosGroup/Vulkan-Loader/archive/vulkan-sdk-1.4.357.0/Vulkan-Loader-vulkan-sdk-1.4.357.0.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/Vulkan-Loader-vulkan-sdk/Vulkan-Loader-vulkan-sdk-1.4.357.0.tar.gz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/vulkan-loader/Vulkan-Loader-vulkan-sdk-1.4.357.0.tar.gz"]
 md5 = "ce35f16bee47e9faf0a50d682a2db77d"

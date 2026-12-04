@@ -10,4 +10,5 @@ license = "GPL-2.0-or-later OR XFree86-1.1"
 
 [[source]]
 url = "https://github.com/vcrhonek/hwdata/archive/v0.410/hwdata-0.410.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/hwdata/hwdata-0.410.tar.gz"]
 md5 = "07f1de937ff5b830280f6157221164eb"

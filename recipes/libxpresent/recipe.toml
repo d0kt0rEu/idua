@@ -13,4 +13,5 @@ runtime = ["fontconfig", "libxcb", "libxshmfence"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/lib/libXpresent-1.0.2.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libXpresent/libXpresent-1.0.2.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/libxpresent/libXpresent-1.0.2.tar.xz"]
 md5 = "53b72ce969745f8d3e41175d6549ce0b"

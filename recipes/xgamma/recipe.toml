@@ -13,4 +13,5 @@ runtime = ["libpng", "mesa", "xbitmaps", "xcb-util", "xev"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/app/xgamma-1.0.8.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/xgamma/xgamma-1.0.8.tar.xz"]
 md5 = "687e42aa5afaec37f14da3072651c635"

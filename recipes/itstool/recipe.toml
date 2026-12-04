@@ -13,7 +13,9 @@ runtime = ["docbook", "lxml"]
 
 [[source]]
 url = "https://github.com/itstool/itstool/archive/2.0.7/itstool-2.0.7.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/itstool/itstool-2.0.7.tar.gz"]
 md5 = "e759b258617a912acce630de3fa43957"
 
 [[source]]
-url = "https://www.linuxfromscratch.org/patches/blfs/svn/itstool-2.0.7-lxml-1.patch"
+url = "https://www.linuxfromscratch.org/patches/blfs/13.1/itstool-2.0.7-lxml-1.patch"
+mirrors = ["https://www.linuxfromscratch.org/patches/blfs/svn/itstool-2.0.7-lxml-1.patch"]

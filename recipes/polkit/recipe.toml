@@ -13,4 +13,5 @@ runtime = ["duktape", "glib2", "libxslt", "linux-pam"]
 
 [[source]]
 url = "https://github.com/polkit-org/polkit/archive/127/polkit-127.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/polkit/polkit-127.tar.gz"]
 md5 = "2cc95f1b02fc1de6c9e52db986642ec4"

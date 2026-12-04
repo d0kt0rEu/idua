@@ -10,4 +10,5 @@ license = "GPL-2.0-or-later"
 
 [[source]]
 url = "https://gitlab.com/OldManProgrammer/unix-tree/-/archive/2.3.2/unix-tree-2.3.2.tar.bz2"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/unix-tree/unix-tree-2.3.2.tar.bz2", "https://ftp2.osuosl.org/pub/blfs/conglomeration/tree/unix-tree-2.3.2.tar.bz2"]
 md5 = "1f87820af612c03bfcc0fe7800ce0c71"

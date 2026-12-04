@@ -13,4 +13,5 @@ runtime = ["libgpg-error"]
 
 [[source]]
 url = "https://www.gnupg.org/ftp/gcrypt/libassuan/libassuan-3.0.2.tar.bz2"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libassuan/libassuan-3.0.2.tar.bz2"]
 md5 = "c6f1bf4bd2aaa79cd1635dcc070ba51a"

@@ -10,3 +10,4 @@ license = "MIT"
 
 [[source]]
 url = "https://files.pythonhosted.org/packages/source/P/PyYAML/pyyaml-6.0.3.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/pyyaml/pyyaml-6.0.3.tar.gz"]

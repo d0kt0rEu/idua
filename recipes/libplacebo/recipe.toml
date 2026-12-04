@@ -13,4 +13,5 @@ runtime = ["glad"]
 
 [[source]]
 url = "https://github.com/haasn/libplacebo/archive/v7.360.1/libplacebo-7.360.1.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libplacebo/libplacebo-7.360.1.tar.gz"]
 md5 = "e0fa1b52f8d7b7ba51373e9a639ca966"

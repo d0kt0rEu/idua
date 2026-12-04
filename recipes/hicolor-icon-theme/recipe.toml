@@ -10,4 +10,5 @@ license = "GPL-2.0-only"
 
 [[source]]
 url = "https://icon-theme.freedesktop.org/releases/hicolor-icon-theme-0.18.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/hicolor-icon-theme/hicolor-icon-theme-0.18.tar.xz"]
 md5 = "ef14f3af03bcde9ed134aad626bdbaad"

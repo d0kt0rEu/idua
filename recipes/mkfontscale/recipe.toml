@@ -13,4 +13,5 @@ runtime = ["libpng", "mesa", "xbitmaps", "xcb-util", "iceauth"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/app/mkfontscale-1.2.4.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/mkfontscale/mkfontscale-1.2.4.tar.xz"]
 md5 = "83d943bbb0e3ab868cb0a7438e135544"

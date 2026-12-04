@@ -13,4 +13,5 @@ runtime = ["exo", "libgudev", "libnotify"]
 
 [[source]]
 url = "https://archive.xfce.org/src/xfce/thunar/4.20/thunar-4.20.9.tar.bz2"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/thunar/thunar-4.20.9.tar.bz2"]
 md5 = "7d6daadb0c241ebfaed2684950a67f74"

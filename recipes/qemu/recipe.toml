@@ -13,4 +13,5 @@ runtime = ["glib2", "pixman", "alsa-lib", "dtc", "libslirp", "sdl2"]
 
 [[source]]
 url = "https://download.qemu.org/qemu-11.1.1.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/qemu/qemu-11.1.1.tar.xz"]
 md5 = "184466ea9d0a59e0da2c9a728e91aac1"

@@ -13,4 +13,5 @@ runtime = ["libassuan", "gnupg2"]
 
 [[source]]
 url = "https://www.gnupg.org/ftp/gcrypt/gpgme/gpgme-2.1.2.tar.bz2"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/gpgme/gpgme-2.1.2.tar.bz2"]
 md5 = "58448073da13a22e878adfb22a988d4d"

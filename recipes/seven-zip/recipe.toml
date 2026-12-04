@@ -10,4 +10,5 @@ license = "LGPL-2.1-or-later AND BSD-3-Clause AND LicenseRef-unRAR"
 
 [[source]]
 url = "https://github.com/ip7z/7zip/archive/26.02/7zip-26.02.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/7zip/7zip-26.02.tar.gz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/seven-zip/7zip-26.02.tar.gz"]
 md5 = "29f692dc18d150acbbd31a86e3ffe610"

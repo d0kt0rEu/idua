@@ -13,4 +13,5 @@ runtime = ["fontconfig", "libxcb", "libpciaccess"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/lib/libxkbfile-1.2.0.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libxkbfile/libxkbfile-1.2.0.tar.xz"]
 md5 = "fa0faa5b6a8e726186c535d73712ccea"

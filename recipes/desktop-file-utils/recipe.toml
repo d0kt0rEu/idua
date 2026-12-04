@@ -13,4 +13,5 @@ runtime = ["glib2"]
 
 [[source]]
 url = "https://www.freedesktop.org/software/desktop-file-utils/releases/desktop-file-utils-0.28.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/desktop-file-utils/desktop-file-utils-0.28.tar.xz"]
 md5 = "dec5d7265c802db1fde3980356931b7b"

@@ -13,4 +13,5 @@ runtime = ["xcursor-themes", "font-misc-ethiopic"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/font/font-xfree86-type1-1.0.5.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/font-xfree/font-xfree86-type1-1.0.5.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/font-xfree86-type1/font-xfree86-type1-1.0.5.tar.xz"]
 md5 = "3b47fed2c032af3a32aad9acc1d25150"

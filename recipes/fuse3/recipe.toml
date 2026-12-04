@@ -10,4 +10,5 @@ license = "LGPL-2.1-only AND GPL-2.0-only"
 
 [[source]]
 url = "https://github.com/libfuse/libfuse/releases/download/fuse-3.18.2/fuse-3.18.2.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/fuse/fuse-3.18.2.tar.gz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/fuse3/fuse-3.18.2.tar.gz"]
 md5 = "43c6f6cd2c1368d916f6fb080eb39cbb"

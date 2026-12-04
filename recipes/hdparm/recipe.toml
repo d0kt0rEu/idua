@@ -10,4 +10,5 @@ license = "LicenseRef-hdparm"
 
 [[source]]
 url = "https://downloads.sourceforge.net/hdparm/hdparm-9.65.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/hdparm/hdparm-9.65.tar.gz"]
 md5 = "6d6d039d61ec995b1ec72ddce0b1853b"

@@ -10,4 +10,5 @@ license = "MIT"
 
 [[source]]
 url = "https://github.com/pantoniou/libfyaml/releases/download/v0.9.6/libfyaml-0.9.6.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libfyaml/libfyaml-0.9.6.tar.gz"]
 md5 = "f6d3756a80cb1ff99714e510cf4ce13d"

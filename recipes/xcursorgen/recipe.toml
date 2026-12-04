@@ -13,4 +13,5 @@ runtime = ["libpng", "mesa", "xbitmaps", "xcb-util", "xcmsdb"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/app/xcursorgen-1.0.9.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/xcursorgen/xcursorgen-1.0.9.tar.xz"]
 md5 = "f97e81b2c063f6ae9b18d4b4be7543f6"

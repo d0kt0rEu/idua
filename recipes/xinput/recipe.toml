@@ -13,4 +13,5 @@ runtime = ["libpng", "mesa", "xbitmaps", "xcb-util", "xhost"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/app/xinput-1.6.4.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/xinput/xinput-1.6.4.tar.xz"]
 md5 = "8e4d14823b7cbefe1581c398c6ab0035"

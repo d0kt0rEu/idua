@@ -13,4 +13,5 @@ runtime = ["cmake"]
 
 [[source]]
 url = "https://github.com/google/brotli/archive/v1.2.0/brotli-1.2.0.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/brotli/brotli-1.2.0.tar.gz"]
 md5 = "8fbfae9a5ecbc278ae7f761ecb6d1285"

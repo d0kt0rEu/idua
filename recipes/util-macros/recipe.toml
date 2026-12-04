@@ -10,4 +10,5 @@ license = "MIT"
 
 [[source]]
 url = "https://www.x.org/pub/individual/util/util-macros-1.20.2.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/util-macros/util-macros-1.20.2.tar.xz"]
 md5 = "5f683a1966834b0a6ae07b3680bcb863"

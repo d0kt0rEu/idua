@@ -13,4 +13,5 @@ runtime = ["libpng", "mesa", "xbitmaps", "xcb-util", "xrandr"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/app/xrdb-1.2.3.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/xrdb/xrdb-1.2.3.tar.xz"]
 md5 = "44894ebd60a40c54ccc44c67ad3b7de8"

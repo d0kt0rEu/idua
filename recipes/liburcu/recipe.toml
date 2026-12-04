@@ -10,4 +10,5 @@ license = "LGPL-2.1-or-later AND MIT"
 
 [[source]]
 url = "https://lttng.org/files/urcu/userspace-rcu-0.15.6.tar.bz2"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/userspace-rcu/userspace-rcu-0.15.6.tar.bz2", "https://ftp2.osuosl.org/pub/blfs/conglomeration/liburcu/userspace-rcu-0.15.6.tar.bz2"]
 md5 = "08ad35d135f3797d572bc2aa9129abf5"

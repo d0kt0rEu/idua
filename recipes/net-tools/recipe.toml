@@ -10,4 +10,5 @@ license = "GPL-2.0-or-later"
 
 [[source]]
 url = "https://downloads.sourceforge.net/project/net-tools/net-tools-2.10.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/net-tools/net-tools-2.10.tar.xz"]
 md5 = "78aae762c95e2d731faf88d482e4cde5"

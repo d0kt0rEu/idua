@@ -10,4 +10,5 @@ license = "GPL-3.0-or-later"
 
 [[source]]
 url = "https://ftpmirror.gnu.org/cpio/cpio-2.15.tar.bz2"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/cpio/cpio-2.15.tar.bz2"]
 md5 = "3394d444ca1905ea56c94b628b706a0b"

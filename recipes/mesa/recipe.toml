@@ -13,7 +13,9 @@ runtime = ["xtrans", "libx11", "libxext", "libfs", "libice", "libsm", "libxscrns
 
 [[source]]
 url = "https://mesa.freedesktop.org/archive/mesa-26.1.7.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/mesa/mesa-26.1.7.tar.xz"]
 md5 = "1a3ea044abc823e2db8c6041e5adcc4f"
 
 [[source]]
-url = "https://www.linuxfromscratch.org/patches/blfs/svn/mesa-add_xdemos-5.patch"
+url = "https://www.linuxfromscratch.org/patches/blfs/13.1/mesa-add_xdemos-5.patch"
+mirrors = ["https://www.linuxfromscratch.org/patches/blfs/svn/mesa-add_xdemos-5.patch"]

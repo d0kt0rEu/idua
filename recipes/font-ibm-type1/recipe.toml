@@ -13,4 +13,5 @@ runtime = ["xcursor-themes", "font-bh-type1"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/font/font-ibm-type1-1.0.4.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/font-ibm-type/font-ibm-type1-1.0.4.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/font-ibm-type1/font-ibm-type1-1.0.4.tar.xz"]
 md5 = "00f64a84b6c9886040241e081347a853"

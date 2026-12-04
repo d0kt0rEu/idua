@@ -13,4 +13,5 @@ runtime = ["fontconfig", "libxcb", "libsm"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/lib/libXScrnSaver-1.2.5.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libXScrnSaver/libXScrnSaver-1.2.5.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/libxscrnsaver/libXScrnSaver-1.2.5.tar.xz"]
 md5 = "ec09c90a1cfd2c0630321d366a5e7203"

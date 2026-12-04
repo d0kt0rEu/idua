@@ -13,4 +13,5 @@ runtime = ["liburcu", "libuv", "json-c"]
 
 [[source]]
 url = "https://ftp.isc.org/isc/bind9/9.20.27/bind-9.20.27.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/bind/bind-9.20.27.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/bind-utils/bind-9.20.27.tar.xz"]
 md5 = "0a05c630261429e9da8b012314507b05"

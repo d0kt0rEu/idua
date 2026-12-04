@@ -13,4 +13,5 @@ runtime = ["lvm2"]
 
 [[source]]
 url = "https://ftpmirror.gnu.org/parted/parted-3.7.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/parted/parted-3.7.tar.xz"]
 md5 = "b56ec0cf7bc89d61da1585f88fc8ef5e"

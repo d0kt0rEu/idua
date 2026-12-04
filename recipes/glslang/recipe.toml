@@ -13,4 +13,5 @@ runtime = ["cmake", "spirv-tools"]
 
 [[source]]
 url = "https://github.com/KhronosGroup/glslang/archive/16.5.0/glslang-16.5.0.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/glslang/glslang-16.5.0.tar.gz"]
 md5 = "79e949d6d50cc167e7d5307afb04c41a"

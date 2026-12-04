@@ -13,4 +13,5 @@ runtime = ["fontconfig", "libxcb", "libxcomposite"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/lib/libXrender-0.9.12.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libXrender/libXrender-0.9.12.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/libxrender/libXrender-0.9.12.tar.xz"]
 md5 = "4c54dce455d96e3bdee90823b0869f89"

@@ -13,4 +13,5 @@ runtime = ["fontconfig", "libxcb", "libxxf86vm"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/lib/libpciaccess-0.19.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libpciaccess/libpciaccess-0.19.tar.xz"]
 md5 = "0c11ea502b531e59563a9aa7979146fc"

@@ -10,4 +10,5 @@ license = "LGPL-2.0-or-later"
 
 [[source]]
 url = "https://github.com/containers/bubblewrap/releases/download/v0.11.2/bubblewrap-0.11.2.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/bubblewrap/bubblewrap-0.11.2.tar.xz"]
 md5 = "6376255e2e505100e01b20c2dafa7faf"

@@ -13,4 +13,5 @@ runtime = ["libpng", "mesa", "xbitmaps", "xcb-util", "xwd"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/app/xwininfo-1.1.7.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/xwininfo/xwininfo-1.1.7.tar.xz"]
 md5 = "e24406c671ab09a7ab0e13a7d1ef2752"

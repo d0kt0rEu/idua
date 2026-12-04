@@ -16,4 +16,5 @@ network = true   # its build downloads its own (locked) dependencies
 
 [[source]]
 url = "https://github.com/lu-zero/cargo-c/archive/v0.10.24/cargo-c-0.10.24.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/cargo-c/cargo-c-0.10.24.tar.gz"]
 md5 = "b6247bf8f5eac962f001ee8a37f1c25f"

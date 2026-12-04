@@ -13,4 +13,5 @@ runtime = ["freetype2", "fribidi"]
 
 [[source]]
 url = "https://github.com/libass/libass/releases/download/0.17.5/libass-0.17.5.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libass/libass-0.17.5.tar.xz"]
 md5 = "d9aeb9dac0ca97acbaae96c35af4013b"

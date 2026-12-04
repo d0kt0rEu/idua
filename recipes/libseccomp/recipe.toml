@@ -10,4 +10,5 @@ license = "LGPL-2.1-only"
 
 [[source]]
 url = "https://github.com/seccomp/libseccomp/releases/download/v2.6.1/libseccomp-2.6.1.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libseccomp/libseccomp-2.6.1.tar.gz"]
 md5 = "33a3a5d4c526a739515ff4dc53cdc192"

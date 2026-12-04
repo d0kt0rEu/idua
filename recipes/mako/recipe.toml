@@ -10,4 +10,5 @@ license = "MIT"
 
 [[source]]
 url = "https://files.pythonhosted.org/packages/source/M/Mako/mako-1.4.1.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/mako/mako-1.4.1.tar.gz"]
 md5 = "9c09a897c23a34df7ba614ec2d7229e1"

@@ -13,4 +13,5 @@ runtime = ["libassuan", "libgpg-error"]
 
 [[source]]
 url = "https://www.gnupg.org/ftp/gcrypt/pinentry/pinentry-1.3.3.tar.bz2"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/pinentry/pinentry-1.3.3.tar.bz2"]
 md5 = "59a65644180ac2a43a1235d698515b36"

@@ -10,4 +10,5 @@ license = "MIT"
 
 [[source]]
 url = "https://dri.freedesktop.org/libdrm/libdrm-2.4.134.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libdrm/libdrm-2.4.134.tar.xz"]
 md5 = "0e70607bb5c2f7ecbc411e6a2fab8b22"

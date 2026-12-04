@@ -10,10 +10,13 @@ license = "Info-ZIP"
 
 [[source]]
 url = "https://downloads.sourceforge.net/infozip/unzip60.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/unzip/unzip60.tar.gz"]
 md5 = "62b490407489521db863b523a7f86375"
 
 [[source]]
-url = "https://www.linuxfromscratch.org/patches/blfs/svn/unzip-6.0-consolidated_fixes-1.patch"
+url = "https://www.linuxfromscratch.org/patches/blfs/13.1/unzip-6.0-consolidated_fixes-1.patch"
+mirrors = ["https://www.linuxfromscratch.org/patches/blfs/svn/unzip-6.0-consolidated_fixes-1.patch"]
 
 [[source]]
-url = "https://www.linuxfromscratch.org/patches/blfs/svn/unzip-6.0-gcc14-1.patch"
+url = "https://www.linuxfromscratch.org/patches/blfs/13.1/unzip-6.0-gcc14-1.patch"
+mirrors = ["https://www.linuxfromscratch.org/patches/blfs/svn/unzip-6.0-gcc14-1.patch"]

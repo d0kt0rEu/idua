@@ -13,4 +13,5 @@ runtime = ["libpng", "mesa", "xbitmaps", "xcb-util", "smproxy"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/app/xauth-1.1.5.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/xauth/xauth-1.1.5.tar.xz"]
 md5 = "9cfdec89ad7bd86bcdfda150ae995955"

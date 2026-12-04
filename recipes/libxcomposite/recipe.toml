@@ -13,4 +13,5 @@ runtime = ["fontconfig", "libxcb", "libxfixes"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/lib/libXcomposite-0.4.7.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libXcomposite/libXcomposite-0.4.7.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/libxcomposite/libXcomposite-0.4.7.tar.xz"]
 md5 = "132816d5efccb883bbc2bf45eb905770"

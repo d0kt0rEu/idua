@@ -13,4 +13,5 @@ runtime = ["cmake"]
 
 [[source]]
 url = "https://github.com/silnrsi/graphite/releases/download/1.3.14/graphite2-1.3.14.tgz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/graphite/graphite2-1.3.14.tgz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/graphite2/graphite2-1.3.14.tgz"]
 md5 = "1bccb985a7da01092bfb53bb5041e836"

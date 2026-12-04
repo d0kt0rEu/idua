@@ -13,4 +13,5 @@ runtime = ["popt"]
 
 [[source]]
 url = "https://www.samba.org/ftp/rsync/src/rsync-3.5.0.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/rsync/rsync-3.5.0.tar.gz"]
 md5 = "418db7651d1acf55364b0834234dbbfb"

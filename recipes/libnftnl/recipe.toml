@@ -1,9 +1,10 @@
-# libnftnl: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page libnftnl) by tools/blfs2recipe.py.
-# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+# libnftnl: netlink library for nftables. Hand-written: BLFS 13.1 dropped its
+# page (the generator read the archived one). https://netfilter.org/projects/libnftnl/
+# No checksum yet: fetch-sources prints the sha256 to record.
 
 [package]
 name    = "libnftnl"
-version = "0"
+version = "1.3.2"
 release = 1
 system  = false
 license = "GPL-2.0-or-later"
@@ -12,5 +13,4 @@ license = "GPL-2.0-or-later"
 runtime = ["libmnl"]
 
 [[source]]
-url = "https://netfilter.org/projects/libnftnl/files/libnftnl-.tar.bz2"
-md5 = "a72ae260f7da9c223ad5d4fa036a8f84"
+url = "https://netfilter.org/projects/libnftnl/files/libnftnl-1.3.2.tar.xz"

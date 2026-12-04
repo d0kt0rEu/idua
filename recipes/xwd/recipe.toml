@@ -13,4 +13,5 @@ runtime = ["libpng", "mesa", "xbitmaps", "xcb-util", "xvinfo"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/app/xwd-1.0.10.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/xwd/xwd-1.0.10.tar.xz"]
 md5 = "ee94a7722c8b9e37a28f1ac0fc371454"

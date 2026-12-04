@@ -13,4 +13,5 @@ runtime = ["libpng", "mesa", "xbitmaps", "xcb-util", "xmessage"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/app/xmodmap-1.0.12.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/xmodmap/xmodmap-1.0.12.tar.xz"]
 md5 = "4e6b8655260cca88252e86f5431041c0"

@@ -10,4 +10,5 @@ license = "LGPL-2.0-or-later"
 
 [[source]]
 url = "https://downloads.sourceforge.net/lame/lame-3.100.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/lame/lame-3.100.tar.gz"]
 md5 = "83e260acbe4389b54fe08e0bdbf7cddb"

@@ -13,4 +13,5 @@ runtime = ["cmake", "mesa"]
 
 [[source]]
 url = "https://downloads.sourceforge.net/freeglut/freeglut-3.8.0.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/freeglut/freeglut-3.8.0.tar.gz"]
 md5 = "ca8361b5b6a64b07795b41bd24f6a23e"

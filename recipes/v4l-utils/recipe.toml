@@ -10,4 +10,5 @@ license = "GPL-2.0-or-later AND LGPL-2.1-or-later"
 
 [[source]]
 url = "https://www.linuxtv.org/downloads/v4l-utils/v4l-utils-1.32.0.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/v/v4l-utils-1.32.0.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/v4l-utils/v4l-utils-1.32.0.tar.xz"]
 md5 = "c484b0320a757bd08a785cad7b32147a"

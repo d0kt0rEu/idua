@@ -13,4 +13,5 @@ runtime = ["fontconfig", "libxcb", "xtrans"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/lib/libX11-1.8.13.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libX/libX11-1.8.13.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/libx11/libX11-1.8.13.tar.xz"]
 md5 = "b617a053d2003cc81309f4e13d01379c"

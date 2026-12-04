@@ -10,4 +10,5 @@ license = "MIT"
 
 [[source]]
 url = "https://github.com/akheron/jansson/releases/download/v2.15.1/jansson-2.15.1.tar.bz2"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/jansson/jansson-2.15.1.tar.bz2"]
 md5 = "d78dc70210ed2052fe1f97cf3fd3ed72"

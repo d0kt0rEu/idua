@@ -16,4 +16,5 @@ network = true   # its build downloads its own (locked) dependencies
 
 [[source]]
 url = "https://github.com/mozilla/cbindgen/archive/v0.29.4/cbindgen-0.29.4.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/cbindgen/cbindgen-0.29.4.tar.gz"]
 md5 = "7e790e024bc678ad1b4431b0350679e9"

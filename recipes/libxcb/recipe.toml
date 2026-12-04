@@ -13,4 +13,5 @@ runtime = ["libxau", "xcb-proto"]
 
 [[source]]
 url = "https://xorg.freedesktop.org/archive/individual/lib/libxcb-1.17.0.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libxcb/libxcb-1.17.0.tar.xz"]
 md5 = "96565523e9f9b701fcb35d31f1d4086e"

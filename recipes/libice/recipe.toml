@@ -13,4 +13,5 @@ runtime = ["fontconfig", "libxcb", "libfs"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/lib/libICE-1.1.2.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libICE/libICE-1.1.2.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/libice/libICE-1.1.2.tar.xz"]
 md5 = "d1ffde0a07709654b20bada3f9abdd16"

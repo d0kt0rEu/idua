@@ -13,4 +13,5 @@ runtime = ["cmake"]
 
 [[source]]
 url = "https://s3.amazonaws.com/json-c_releases/releases/json-c-0.19.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/json-c/json-c-0.19.tar.gz"]
 md5 = "5678f1373ba51e0041b574c0411c696b"

@@ -10,4 +10,5 @@ license = "GPL-2.0-or-later"
 
 [[source]]
 url = "https://downloads.sourceforge.net/traceroute/traceroute-2.1.6.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/traceroute/traceroute-2.1.6.tar.gz"]
 md5 = "94b41044978f4f57c373adc5a32c42d7"

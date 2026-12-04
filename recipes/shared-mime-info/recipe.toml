@@ -13,4 +13,5 @@ runtime = ["glib2", "libxml2"]
 
 [[source]]
 url = "https://gitlab.freedesktop.org/xdg/shared-mime-info/-/archive/2.5.1/shared-mime-info-2.5.1.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/shared-mime-info/shared-mime-info-2.5.1.tar.gz"]
 md5 = "5f8baa7bac254ea9e65782f754a2880b"

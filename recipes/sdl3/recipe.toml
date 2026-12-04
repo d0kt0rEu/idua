@@ -13,7 +13,9 @@ runtime = ["cmake"]
 
 [[source]]
 url = "https://www.libsdl.org/release/SDL3-3.4.14.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/SDL/SDL3-3.4.14.tar.gz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/sdl3/SDL3-3.4.14.tar.gz"]
 md5 = "32968d1180d29903e70cd3f7fc38470b"
 
 [[source]]
-url = "https://www.linuxfromscratch.org/patches/blfs/svn/SDL3-3.4.14-upstream_fixes-1.patch"
+url = "https://www.linuxfromscratch.org/patches/blfs/13.1/SDL3-3.4.14-upstream_fixes-1.patch"
+mirrors = ["https://www.linuxfromscratch.org/patches/blfs/svn/SDL3-3.4.14-upstream_fixes-1.patch"]

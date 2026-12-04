@@ -13,4 +13,5 @@ runtime = ["fontconfig", "libxcb", "libfontenc"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/lib/libXfont2-2.0.9.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libXfont/libXfont2-2.0.9.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/libxfont2/libXfont2-2.0.9.tar.xz"]
 md5 = "134b3f673f6ecd3e67c0e892dd1a89e8"

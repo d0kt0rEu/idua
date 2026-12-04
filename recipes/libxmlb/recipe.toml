@@ -13,4 +13,5 @@ runtime = ["glib2"]
 
 [[source]]
 url = "https://github.com/hughsie/libxmlb/releases/download/0.3.29/libxmlb-0.3.29.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libxmlb/libxmlb-0.3.29.tar.xz"]
 md5 = "83f87e2ce1fd6b34b25e7f5e1443293c"

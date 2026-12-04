@@ -13,4 +13,5 @@ runtime = ["glib2"]
 
 [[source]]
 url = "https://download.gnome.org/sources/pygobject/3.56/pygobject-3.56.3.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/pygobject/pygobject-3.56.3.tar.gz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/pygobject3/pygobject-3.56.3.tar.gz"]
 md5 = "7fe8fa9ff801a010eca0f0c79f59232b"

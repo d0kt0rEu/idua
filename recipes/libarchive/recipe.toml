@@ -10,4 +10,5 @@ license = "BSD-2-Clause"
 
 [[source]]
 url = "https://github.com/libarchive/libarchive/releases/download/v3.8.9/libarchive-3.8.9.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libarchive/libarchive-3.8.9.tar.xz"]
 md5 = "535e3afec5f61d493f0b1b9e8bcf7539"

@@ -13,4 +13,5 @@ runtime = ["fontconfig", "libxcb", "libxft"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/lib/libXi-1.8.3.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libXi/libXi-1.8.3.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/libxi/libXi-1.8.3.tar.xz"]
 md5 = "2b1cde310bc361464df43276fb969adf"

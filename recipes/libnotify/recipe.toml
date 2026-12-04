@@ -13,4 +13,5 @@ runtime = ["gdk-pixbuf"]
 
 [[source]]
 url = "https://download.gnome.org/sources/libnotify/0.8/libnotify-0.8.8.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libnotify/libnotify-0.8.8.tar.xz"]
 md5 = "35bef24dc1e9a336394556d09345e078"

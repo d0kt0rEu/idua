@@ -13,4 +13,5 @@ runtime = ["cbindgen", "gtk3", "libnotify", "libarchive", "llvm", "nodejs", "pul
 
 [[source]]
 url = "https://archive.mozilla.org/pub/firefox/releases/153.2.0esr/source/firefox-153.2.0esr.source.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/firefox/firefox-153.2.0esr.source.tar.xz"]
 md5 = "127f9c7fe72cf8cc9a47f35a051303f0"

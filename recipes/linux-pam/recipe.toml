@@ -10,8 +10,10 @@ license = "BSD-3-Clause OR GPL-2.0-or-later"
 
 [[source]]
 url = "https://github.com/linux-pam/linux-pam/releases/download/v1.7.2/Linux-PAM-1.7.2.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/Linux-PAM/Linux-PAM-1.7.2.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/linux-pam/Linux-PAM-1.7.2.tar.xz"]
 md5 = "934c26eca3fada956356a30489e86291"
 
 [[source]]
 url = "https://anduin.linuxfromscratch.org/BLFS/Linux-PAM/Linux-PAM-1.7.2-docs.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/Linux-PAM/Linux-PAM-1.7.2-docs.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/linux-pam/Linux-PAM-1.7.2-docs.tar.xz"]
 md5 = "8b0c69931e4805ee5c297192c46d0e28"

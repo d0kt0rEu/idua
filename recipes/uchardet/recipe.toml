@@ -13,4 +13,5 @@ runtime = ["cmake"]
 
 [[source]]
 url = "https://www.freedesktop.org/software/uchardet/releases/uchardet-0.0.8.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/uchardet/uchardet-0.0.8.tar.xz"]
 md5 = "9e267be7aee81417e5875086dd9d44fd"

@@ -10,4 +10,5 @@ license = "GPL-2.0-or-later AND LGPL-2.1-or-later"
 
 [[source]]
 url = "https://github.com/hramrach/lm-sensors/archive/V3-6-2/lm-sensors-3-6-2.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/lm-sensors/lm-sensors-3-6-2.tar.gz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/lm_sensors/lm-sensors-3-6-2.tar.gz"]
 md5 = "44c733f509cd4a31494fd3e355152b0a"

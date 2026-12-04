@@ -13,4 +13,5 @@ runtime = ["xcursor-themes", "font-alias"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/font/font-adobe-utopia-type1-1.0.5.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/font-adobe-utopia-type/font-adobe-utopia-type1-1.0.5.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/font-adobe-utopia-type1/font-adobe-utopia-type1-1.0.5.tar.xz"]
 md5 = "546d17feab30d4e3abcf332b454f58ed"

@@ -13,4 +13,5 @@ runtime = ["libusb"]
 
 [[source]]
 url = "https://kernel.org/pub/linux/utils/usb/usbutils/usbutils-019.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/usbutils/usbutils-019.tar.xz"]
 md5 = "67a8eb4782540058d0648f83ecabdf6c"

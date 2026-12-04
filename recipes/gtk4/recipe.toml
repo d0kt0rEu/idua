@@ -13,4 +13,5 @@ runtime = ["gdk-pixbuf", "graphene", "iso-codes", "libepoxy", "librsvg", "libxkb
 
 [[source]]
 url = "https://download.gnome.org/sources/gtk/4.22/gtk-4.22.4.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/gtk/gtk-4.22.4.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/gtk4/gtk-4.22.4.tar.xz"]
 md5 = "2420b9b289937c1c9f97332470db1889"

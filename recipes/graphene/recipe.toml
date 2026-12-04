@@ -13,4 +13,5 @@ runtime = ["glib2"]
 
 [[source]]
 url = "https://download.gnome.org/sources/graphene/1.10/graphene-1.10.8.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/graphene/graphene-1.10.8.tar.xz"]
 md5 = "169e3c507b5a5c26e9af492412070b81"

@@ -10,4 +10,5 @@ license = "GPL-3.0-or-later"
 
 [[source]]
 url = "https://github.com/dosfstools/dosfstools/releases/download/v4.2/dosfstools-4.2.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/dosfstools/dosfstools-4.2.tar.gz"]
 md5 = "49c8e457327dc61efab5b115a27b087a"

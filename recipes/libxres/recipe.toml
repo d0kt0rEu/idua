@@ -13,4 +13,5 @@ runtime = ["fontconfig", "libxcb", "libxrandr"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/lib/libXres-1.2.3.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libXres/libXres-1.2.3.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/libxres/libXres-1.2.3.tar.xz"]
 md5 = "5014282a08b54ec0edfa73c5cf9ae2c1"

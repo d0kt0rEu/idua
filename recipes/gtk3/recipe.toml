@@ -13,4 +13,5 @@ runtime = ["at-spi2-core", "gdk-pixbuf", "libepoxy", "pango", "docbook-xsl", "is
 
 [[source]]
 url = "https://download.gnome.org/sources/gtk/3.24/gtk-3.24.52.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/gtk/gtk-3.24.52.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/gtk3/gtk-3.24.52.tar.xz"]
 md5 = "4dfad1e56bf8ad25dfab58add17e7146"

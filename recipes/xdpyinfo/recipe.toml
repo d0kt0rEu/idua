@@ -13,4 +13,5 @@ runtime = ["libpng", "mesa", "xbitmaps", "xcb-util", "xcursorgen"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/app/xdpyinfo-1.4.0.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/xdpyinfo/xdpyinfo-1.4.0.tar.xz"]
 md5 = "700556957773d378fa16a65a4406be0a"

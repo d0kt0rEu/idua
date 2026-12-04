@@ -13,4 +13,5 @@ runtime = ["xcursor-themes", "font-adobe-utopia-type1"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/font/font-bh-ttf-1.0.4.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/font-bh-ttf/font-bh-ttf-1.0.4.tar.xz"]
 md5 = "063bfa1456c8a68208bf96a33f472bb1"

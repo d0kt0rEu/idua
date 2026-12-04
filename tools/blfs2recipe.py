@@ -101,12 +101,42 @@ NETWORK_RE = re.compile(r"\bcargo (build|install|fetch|vendor)|\./x\.py|\bx\.py 
                         r"\bgo (build|mod)|meson subprojects download|\bgit clone|\bcurl |\bwget ")
 
 
+# ---------- download places ----------
+PATCHES_SVN = "https://www.linuxfromscratch.org/patches/blfs/svn/"
+CONGLOMERATION = "https://ftp2.osuosl.org/pub/blfs/conglomeration/"
+
+
+def source_lines(url, md5, name):
+    """[[source]] lines: the book's development (svn) patch folder becomes the
+    release's, and every download gets mirrors (svn for a patch, the BLFS
+    source mirror for the rest): a site can be down or block build servers."""
+    mirrors = []
+    if url.startswith(PATCHES_SVN):
+        mirrors = [url]
+        url = url.replace("/blfs/svn/", f"/blfs/{BLFS_VERSION}/", 1)
+    elif "linuxfromscratch.org/patches" not in url:
+        fname = url.rsplit("/", 1)[1]
+        m = re.match(r"^(.+?)[-_]?v?\d", fname)
+        for c in ([m.group(1)] if m else []) + [name]:
+            u = CONGLOMERATION + c + "/" + fname
+            if u not in mirrors:
+                mirrors.append(u)
+    out = ["[[source]]", f'url = "{url}"']
+    if mirrors:
+        out.append("mirrors = [" + ", ".join(f'"{u}"' for u in mirrors) + "]")
+    if md5:
+        out.append(f'md5 = "{md5}"')
+    return out + [""]
+
+
 # ---------- entities ----------
 
 ENTITY_RE = re.compile(r'<!ENTITY\s+(?!%)(\S+)\s+"([^"]*)"\s*>', re.S)
 
 
 def read_entities(text, into):
+    # a page keeps old URLs commented out above the current ones: not those
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
     for name, value in ENTITY_RE.findall(text):
         into.setdefault(name, value)
 
@@ -520,7 +550,7 @@ def write_list_page(page, outdir, force, page_deps):
                  f'license = "{LICENSES.get(name, "MIT")}"', ""]
         if deps:
             lines += ["[depends]", "runtime = [" + ", ".join(f'"{x}"' for x in deps) + "]", ""]
-        lines += ["[[source]]", f'url = "{url}"', f'md5 = "{md5}"', ""]
+        lines += source_lines(url, md5, name)
         open(os.path.join(d, "recipe.toml"), "w").write("\n".join(lines))
         b = [f"# {name} {ver}, as in BLFS ({page.id})", "# shellcheck shell=bash disable=SC2154,SC2164", "",
              'XORG_PREFIX=/usr', 'XORG_CONFIG="--prefix=/usr --sysconfdir=/etc --localstatedir=/var --disable-static"', "",
@@ -583,11 +613,7 @@ def write_recipe(page, outdir, force, deps_names):
             lines += ["network = true   # its build downloads its own (locked) dependencies"]
         lines += [""]
     for u, md5 in srcs:
-        lines.append("[[source]]")
-        lines.append(f'url = "{u}"')
-        if md5:
-            lines.append(f'md5 = "{md5}"')
-        lines.append("")
+        lines += source_lines(u, md5, name)
     open(os.path.join(d, "recipe.toml"), "w").write("\n".join(lines))
 
     main = tarball(srcs[0][0])

@@ -10,4 +10,5 @@ license = "BSD-3-Clause"
 
 [[source]]
 url = "https://github.com/benhoyt/inih/archive/r62/inih-r62.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/inih-r/inih-r62.tar.gz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/inih/inih-r62.tar.gz"]
 md5 = "c0c6982525958a0376a3cb5bfbee14a0"

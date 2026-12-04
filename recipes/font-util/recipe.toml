@@ -13,4 +13,5 @@ runtime = ["xcursor-themes"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/font/font-util-1.4.2.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/font-util/font-util-1.4.2.tar.xz"]
 md5 = "42ea8cc91549e43e9251ccbd664e7864"

@@ -9,5 +9,6 @@ system  = false
 license = "GPL-3.0-or-later"
 
 [[source]]
-url = "http://www.xs4all.nl/~carlo17/which/which-2.25.tar.gz"
+url = "https://ftpmirror.gnu.org/which/which-2.25.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/which/which-2.25.tar.gz"]
 md5 = "60140cb2637634e4f4e68c2e98c6a07b"

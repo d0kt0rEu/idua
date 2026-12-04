@@ -13,4 +13,5 @@ runtime = ["libgudev", "libusb", "polkit"]
 
 [[source]]
 url = "https://gitlab.freedesktop.org/upower/upower/-/archive/v1.91.3/upower-v1.91.3.tar.bz2"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/upower/upower-v1.91.3.tar.bz2"]
 md5 = "bf09da2eb695224e249e38077460414c"

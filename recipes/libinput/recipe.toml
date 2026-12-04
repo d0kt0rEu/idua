@@ -12,5 +12,6 @@ license = "MIT"
 runtime = ["libevdev", "mtdev"]
 
 [[source]]
-url = "https://www.freedesktop.org/software/libinput/libinput-1.31.3.tar.xz"
+url = "https://gitlab.freedesktop.org/libinput/libinput/-/archive/1.31.3/libinput-1.31.3.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libinput/libinput-1.31.3.tar.gz"]
 md5 = "022aa3838b0cf8b932c0e4a4dbeac150"

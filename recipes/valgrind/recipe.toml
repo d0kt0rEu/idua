@@ -10,4 +10,5 @@ license = "GPL-2.0-or-later"
 
 [[source]]
 url = "https://sourceware.org/pub/valgrind/valgrind-3.27.1.tar.bz2"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/valgrind/valgrind-3.27.1.tar.bz2"]
 md5 = "9b819b1aa88fc5936373fc624aa75723"

@@ -10,4 +10,5 @@ license = "GPL-3.0-or-later"
 
 [[source]]
 url = "https://www.nano-editor.org/dist/v9/nano-9.2.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/nano/nano-9.2.tar.xz"]
 md5 = "9bb0f37945afa964d16bffd9e4da3106"

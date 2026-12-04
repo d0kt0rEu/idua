@@ -13,4 +13,5 @@ runtime = ["fontconfig", "libxcb", "libxres"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/lib/libXtst-1.2.5.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libXtst/libXtst-1.2.5.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/libxtst/libXtst-1.2.5.tar.xz"]
 md5 = "b62dc44d8e63a67bb10230d54c44dcb7"

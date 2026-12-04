@@ -13,4 +13,5 @@ runtime = ["fontconfig", "libxcb", "libxmu"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/lib/libXpm-3.5.19.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/libXpm/libXpm-3.5.19.tar.xz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/libxpm/libXpm-3.5.19.tar.xz"]
 md5 = "cdc7a83243dba674b1ea3c365a1deab1"

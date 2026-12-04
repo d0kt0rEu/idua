@@ -13,4 +13,5 @@ runtime = ["libpng", "mesa", "xbitmaps", "xcb-util", "mkfontscale"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/app/sessreg-1.1.4.tar.xz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/sessreg/sessreg-1.1.4.tar.xz"]
 md5 = "b9efe1d21615c474b22439d41981beef"
