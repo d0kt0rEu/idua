@@ -9,8 +9,7 @@ system  = false
 license = "GPL-3.0-or-later"
 
 [depends]
-runtime = ["dav1d", "libaom", "libass", "freetype2", "libvpx", "nasm", "alsa-lib", "libva", "sdl2",
-           "gnutls", "lame", "opus", "libvorbis", "x264", "x265", "svt-av1"]
+runtime = ["dav1d", "libaom", "libass", "freetype2", "libvpx", "nasm", "alsa-lib", "libva", "sdl2", "gnutls", "lame", "opus", "libvorbis", "x264", "x265", "svt-av1"]
 
 [[source]]
 url = "https://ffmpeg.org/releases/ffmpeg-9.0.1.tar.xz"

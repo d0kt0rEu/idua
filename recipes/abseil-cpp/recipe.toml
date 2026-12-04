@@ -1,0 +1,17 @@
+# abseil-cpp: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page abseil-cpp) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "abseil-cpp"
+version = "20260526.0"
+release = 1
+system  = false
+license = "Apache-2.0"
+
+[depends]
+runtime = ["cmake"]
+
+[[source]]
+url = "https://github.com/abseil/abseil-cpp/releases/download/20260526.0/abseil-cpp-20260526.0.tar.gz"
+mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/abseil-cpp/abseil-cpp-20260526.0.tar.gz"]
+md5 = "a8a8a3de136df18dbe87b47c174e7c16"

@@ -23,6 +23,7 @@ stops if any line didn't make it into the final config):
 | `boot.config` | built in, so any machine reaches its root without an initramfs: NVMe, Intel VMD, SATA, USB storage, virtio, ext4, a USB keyboard |
 | `hw.config` | common hardware as modules: AMD/NVIDIA/Intel GPUs, Realtek/Intel Ethernet, Intel/MediaTek/Realtek Wi-Fi, Bluetooth, HD and USB audio, sensors |
 | `perf.config` | generic desktop settings: 1000 Hz, full preemption (`preempt=lazy` to compare), amd-pstate/intel_pstate + schedutil, THP on madvise |
+| `containers.config` | user namespaces, FUSE, overlayfs, veth/bridge/tun and nftables: rootless podman, flatpak/bubblewrap, distrobox |
 
 Generic on purpose: no `-march=native`, nothing only this PC needs. Machine-specific bits
 (root PARTUUID, extra options from `/etc/kernel/cmdline`) live in the Limine entry that

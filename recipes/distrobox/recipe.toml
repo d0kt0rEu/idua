@@ -1,0 +1,18 @@
+# distrobox: another distro in a podman container, sharing your home, display
+# and devices: "distrobox create -i archlinux" and Arch's packages (pacman,
+# the AUR) run on Idua, with apps exported to the menu.
+# Not in BLFS: written by hand (shell scripts, nothing to compile).
+
+[package]
+name    = "distrobox"
+version = "1.8.2.6"
+release = 1
+system  = false
+license = "GPL-3.0-only"
+
+[depends]
+runtime = ["podman"]
+
+[[source]]
+url  = "https://github.com/89luca89/distrobox/archive/1.8.2.6.tar.gz"
+file = "distrobox-1.8.2.6.tar.gz"
