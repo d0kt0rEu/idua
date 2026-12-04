@@ -843,6 +843,7 @@ b_gcc() {
     # would ask the old compiler (chapter 6) here, so they're spelled out.
     local triplet=x86_64-pc-linux-gnu ver=16.2.0
     ln -svr $PKG/usr/bin/cpp $PKG/usr/lib
+    ln -sv gcc $PKG/usr/bin/cc              # LFS makes it in chapter 6 (gcc pass 2)
     ln -sv gcc.1 $PKG/usr/share/man/man1/cc.1
     mkdir -pv $PKG/usr/lib/bfd-plugins
     ln -sfvr $PKG/usr/libexec/gcc/$triplet/$ver/liblto_plugin.so $PKG/usr/lib/bfd-plugins/
