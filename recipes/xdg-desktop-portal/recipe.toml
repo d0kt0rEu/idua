@@ -6,7 +6,7 @@ name    = "xdg-desktop-portal"
 version = "1.22.1"
 release = 1
 system  = false
-license = "TODO"
+license = "LGPL-2.1-or-later"
 
 [depends]
 runtime = ["fuse3", "gdk-pixbuf", "json-glib", "pipewire", "bubblewrap", "docutils"]

@@ -6,7 +6,7 @@ name    = "luajit"
 version = "20260213"
 release = 1
 system  = false
-license = "TODO"
+license = "MIT"
 
 [[source]]
 url = "https://anduin.linuxfromscratch.org/BLFS/luajit/luajit-20260213.tar.xz"

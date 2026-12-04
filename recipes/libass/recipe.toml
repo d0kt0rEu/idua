@@ -6,7 +6,7 @@ name    = "libass"
 version = "0.17.5"
 release = 1
 system  = false
-license = "TODO"
+license = "ISC"
 
 [depends]
 runtime = ["freetype2", "fribidi"]

@@ -6,7 +6,7 @@ name    = "screen"
 version = "5.0.2"
 release = 1
 system  = false
-license = "TODO"
+license = "GPL-3.0-or-later"
 
 [[source]]
 url = "https://ftpmirror.gnu.org/screen/screen-5.0.2.tar.gz"

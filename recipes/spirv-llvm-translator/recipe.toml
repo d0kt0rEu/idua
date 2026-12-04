@@ -6,7 +6,7 @@ name    = "spirv-llvm-translator"
 version = "22.1.5"
 release = 1
 system  = false
-license = "TODO"
+license = "NCSA"
 
 [depends]
 runtime = ["libxml2", "llvm", "spirv-tools"]

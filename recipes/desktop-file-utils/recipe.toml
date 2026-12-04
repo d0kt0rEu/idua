@@ -6,7 +6,7 @@ name    = "desktop-file-utils"
 version = "0.28"
 release = 1
 system  = false
-license = "TODO"
+license = "GPL-2.0-or-later"
 
 [depends]
 runtime = ["glib2"]

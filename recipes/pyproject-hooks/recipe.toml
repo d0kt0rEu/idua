@@ -6,7 +6,7 @@ name    = "pyproject-hooks"
 version = "1.2.0"
 release = 1
 system  = false
-license = "TODO"
+license = "MIT"
 
 [[source]]
 url = "https://files.pythonhosted.org/packages/source/p/pyproject-hooks/pyproject_hooks-1.2.0.tar.gz"

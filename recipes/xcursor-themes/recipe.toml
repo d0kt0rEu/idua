@@ -6,7 +6,7 @@ name    = "xcursor-themes"
 version = "1.0.7"
 release = 1
 system  = false
-license = "TODO"
+license = "MIT"
 
 [depends]
 runtime = ["iceauth", "mkfontscale", "sessreg", "setxkbmap", "smproxy", "xauth", "xcmsdb", "xcursorgen", "xdpyinfo", "xdriinfo", "xev", "xgamma", "xhost", "xinput", "xkbcomp", "xkbevd", "xkbutils", "xkill", "xlsatoms", "xlsclients", "xmessage", "xmodmap", "xpr", "xprop", "xrandr", "xrdb", "xrefresh", "xset", "xsetroot", "xvinfo", "xwd", "xwininfo", "xwud"]

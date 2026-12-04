@@ -6,7 +6,7 @@ name    = "gdk-pixbuf"
 version = "2.44.7"
 release = 1
 system  = false
-license = "TODO"
+license = "LGPL-2.1-or-later"
 
 [depends]
 runtime = ["glib2", "shared-mime-info", "docutils"]

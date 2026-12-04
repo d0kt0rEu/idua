@@ -93,6 +93,13 @@ fuse3
 firefox
 mpv
 ffmpeg
+# ffmpeg's codecs (its recipe is edited: no nonfree fdk-aac)
+lame
+libvorbis
+opus
+x264
+x265
+svt-av1
 mupdf
 thunar
 

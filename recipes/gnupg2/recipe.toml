@@ -6,7 +6,7 @@ name    = "gnupg2"
 version = "2.5.21"
 release = 1
 system  = false
-license = "TODO"
+license = "GPL-3.0-or-later"
 
 [depends]
 runtime = ["libassuan", "libgcrypt", "libksba", "npth", "openldap", "gnutls", "pinentry"]

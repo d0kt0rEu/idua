@@ -6,7 +6,7 @@ name    = "zip"
 version = "3.0"
 release = 1
 system  = false
-license = "TODO"
+license = "Info-ZIP"
 
 [[source]]
 url = "https://downloads.sourceforge.net/infozip/zip30.tar.gz"

@@ -6,7 +6,7 @@ name    = "libpcap"
 version = "1.10.6"
 release = 1
 system  = false
-license = "TODO"
+license = "BSD-3-Clause"
 
 [[source]]
 url = "https://www.tcpdump.org/release/libpcap-1.10.6.tar.gz"

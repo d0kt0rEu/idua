@@ -6,7 +6,7 @@ name    = "lm_sensors"
 version = "3-6-2"
 release = 1
 system  = false
-license = "TODO"
+license = "GPL-2.0-or-later AND LGPL-2.1-or-later"
 
 [[source]]
 url = "https://github.com/hramrach/lm-sensors/archive/V3-6-2/lm-sensors-3-6-2.tar.gz"

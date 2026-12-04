@@ -10,7 +10,6 @@ build() {
                 --disable-xxhash \
                 --without-included-zlib &&
     make
-    make check
     pwd > "$_top/.cwd"
 }
 

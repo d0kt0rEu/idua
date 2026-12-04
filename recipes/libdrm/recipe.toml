@@ -6,7 +6,7 @@ name    = "libdrm"
 version = "2.4.134"
 release = 1
 system  = false
-license = "TODO"
+license = "MIT"
 
 [[source]]
 url = "https://dri.freedesktop.org/libdrm/libdrm-2.4.134.tar.xz"

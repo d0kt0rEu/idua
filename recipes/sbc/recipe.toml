@@ -6,7 +6,7 @@ name    = "sbc"
 version = "2.2"
 release = 1
 system  = false
-license = "TODO"
+license = "GPL-2.0-or-later AND LGPL-2.1-or-later"
 
 [[source]]
 url = "https://www.kernel.org/pub/linux/bluetooth/sbc-2.2.tar.xz"

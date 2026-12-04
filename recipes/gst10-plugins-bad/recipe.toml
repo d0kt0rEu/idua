@@ -6,7 +6,7 @@ name    = "gst10-plugins-bad"
 version = "1.28.6"
 release = 1
 system  = false
-license = "TODO"
+license = "LGPL-2.1-or-later"
 
 [depends]
 runtime = ["gst10-plugins-base"]

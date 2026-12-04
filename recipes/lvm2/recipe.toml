@@ -6,7 +6,7 @@ name    = "lvm2"
 version = "2.03.42"
 release = 1
 system  = false
-license = "TODO"
+license = "GPL-2.0-only AND LGPL-2.1-only"
 
 [depends]
 runtime = ["libaio"]

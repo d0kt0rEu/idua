@@ -6,7 +6,7 @@ name    = "glib2"
 version = "2.88.3"
 release = 1
 system  = false
-license = "TODO"
+license = "LGPL-2.1-or-later"
 
 [depends]
 runtime = ["docutils", "libxslt"]

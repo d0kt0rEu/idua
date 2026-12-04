@@ -6,7 +6,7 @@ name    = "valgrind"
 version = "3.27.1"
 release = 1
 system  = false
-license = "TODO"
+license = "GPL-2.0-or-later"
 
 [[source]]
 url = "https://sourceware.org/pub/valgrind/valgrind-3.27.1.tar.bz2"

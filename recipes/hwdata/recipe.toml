@@ -6,7 +6,7 @@ name    = "hwdata"
 version = "0.410"
 release = 1
 system  = false
-license = "TODO"
+license = "GPL-2.0-or-later OR XFree86-1.1"
 
 [[source]]
 url = "https://github.com/vcrhonek/hwdata/archive/v0.410/hwdata-0.410.tar.gz"

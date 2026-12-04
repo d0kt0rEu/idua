@@ -6,7 +6,7 @@ name    = "cbindgen"
 version = "0.29.4"
 release = 1
 system  = false
-license = "TODO"
+license = "MPL-2.0"
 
 [depends]
 runtime = ["rust"]

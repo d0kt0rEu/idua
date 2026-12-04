@@ -6,7 +6,7 @@ name    = "wireplumber"
 version = "0.5.15"
 release = 1
 system  = false
-license = "TODO"
+license = "MIT"
 
 [depends]
 runtime = ["glib2", "pipewire", "lua"]

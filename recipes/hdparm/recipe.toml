@@ -6,7 +6,7 @@ name    = "hdparm"
 version = "9.65"
 release = 1
 system  = false
-license = "TODO"
+license = "LicenseRef-hdparm"
 
 [[source]]
 url = "https://downloads.sourceforge.net/hdparm/hdparm-9.65.tar.gz"

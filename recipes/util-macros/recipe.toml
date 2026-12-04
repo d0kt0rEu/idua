@@ -6,7 +6,7 @@ name    = "util-macros"
 version = "1.20.2"
 release = 1
 system  = false
-license = "TODO"
+license = "MIT"
 
 [[source]]
 url = "https://www.x.org/pub/individual/util/util-macros-1.20.2.tar.xz"

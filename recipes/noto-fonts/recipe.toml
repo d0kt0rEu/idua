@@ -6,7 +6,7 @@ name    = "noto-fonts"
 version = "0"
 release = 1
 system  = false
-license = "TODO"
+license = "OFL-1.1"
 
 [depends]
 runtime = ["unzip"]

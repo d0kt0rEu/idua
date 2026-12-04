@@ -6,7 +6,7 @@ name    = "parted"
 version = "3.7"
 release = 1
 system  = false
-license = "TODO"
+license = "GPL-3.0-or-later"
 
 [depends]
 runtime = ["lvm2"]

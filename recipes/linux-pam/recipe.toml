@@ -6,7 +6,7 @@ name    = "linux-pam"
 version = "1.7.2"
 release = 1
 system  = false
-license = "TODO"
+license = "BSD-3-Clause OR GPL-2.0-or-later"
 
 [[source]]
 url = "https://github.com/linux-pam/linux-pam/releases/download/v1.7.2/Linux-PAM-1.7.2.tar.xz"

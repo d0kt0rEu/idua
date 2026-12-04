@@ -6,7 +6,7 @@ name    = "mako"
 version = "1.4.1"
 release = 1
 system  = false
-license = "TODO"
+license = "MIT"
 
 [[source]]
 url = "https://files.pythonhosted.org/packages/source/M/Mako/mako-1.4.1.tar.gz"

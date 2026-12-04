@@ -6,7 +6,7 @@ name    = "xmlto"
 version = "0.0.29"
 release = 1
 system  = false
-license = "TODO"
+license = "GPL-2.0-or-later"
 
 [depends]
 runtime = ["docbook", "docbook-xsl", "libxslt"]

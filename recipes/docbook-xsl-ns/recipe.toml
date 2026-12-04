@@ -6,7 +6,7 @@ name    = "docbook-xsl-ns"
 version = "1.79.2"
 release = 1
 system  = false
-license = "TODO"
+license = "LicenseRef-DocBook-XSL"
 
 [[source]]
 url = "https://github.com/docbook/xslt10-stylesheets/releases/download/release/1.79.2/docbook-xsl-1.79.2.tar.bz2"

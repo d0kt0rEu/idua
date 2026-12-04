@@ -1,0 +1,13 @@
+# opus: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page opus) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "opus"
+version = "1.6.1"
+release = 1
+system  = false
+license = "BSD-3-Clause"
+
+[[source]]
+url = "https://downloads.xiph.org/releases/opus/opus-1.6.1.tar.gz"
+md5 = "67cafc438c430aa74eeb605eef670886"

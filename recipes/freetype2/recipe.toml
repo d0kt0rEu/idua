@@ -6,7 +6,7 @@ name    = "freetype2"
 version = "2.14.3"
 release = 1
 system  = false
-license = "TODO"
+license = "FTL OR GPL-2.0-or-later"
 
 [[source]]
 url = "https://downloads.sourceforge.net/freetype/freetype-2.14.3.tar.xz"

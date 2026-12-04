@@ -6,7 +6,7 @@ name    = "mupdf"
 version = "1.26.12"
 release = 1
 system  = false
-license = "TODO"
+license = "AGPL-3.0-or-later"
 
 [depends]
 runtime = ["xtrans", "libx11", "libxext", "libfs", "libice", "libsm", "libxscrnsaver", "libxt", "libxmu", "libxpm", "libxaw", "libxfixes", "libxcomposite", "libxrender", "libxcursor", "libxdamage", "libfontenc", "libxfont2", "libxft", "libxi", "libxinerama", "libxrandr", "libxres", "libxtst", "libxv", "libxvmc", "libxxf86dga", "libxxf86vm", "libpciaccess", "libxkbfile", "libxshmfence", "libxpresent", "brotli", "freeglut", "harfbuzz", "libjpeg", "openjpeg2"]

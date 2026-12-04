@@ -6,7 +6,7 @@ name    = "librsvg"
 version = "2.62.3"
 release = 1
 system  = false
-license = "TODO"
+license = "LGPL-2.1-or-later"
 
 [depends]
 runtime = ["cairo", "cargo-c", "pango", "gdk-pixbuf", "glib2"]

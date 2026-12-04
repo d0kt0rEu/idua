@@ -6,7 +6,7 @@ name    = "gpgme"
 version = "2.1.2"
 release = 1
 system  = false
-license = "TODO"
+license = "LGPL-2.1-or-later AND GPL-3.0-or-later"
 
 [depends]
 runtime = ["libassuan", "gnupg2"]

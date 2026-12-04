@@ -1,0 +1,16 @@
+# x265: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page x265) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "x265"
+version = "4.2"
+release = 1
+system  = false
+license = "GPL-2.0-or-later"
+
+[depends]
+runtime = ["cmake", "nasm"]
+
+[[source]]
+url = "https://bitbucket.org/multicoreware/x265_git/downloads/x265_4.2.tar.gz"
+md5 = "0a7edcf495aba9f320047d61647d610b"

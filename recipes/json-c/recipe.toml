@@ -6,7 +6,7 @@ name    = "json-c"
 version = "0.19"
 release = 1
 system  = false
-license = "TODO"
+license = "MIT"
 
 [depends]
 runtime = ["cmake"]

@@ -6,7 +6,7 @@ name    = "dosfstools"
 version = "4.2"
 release = 1
 system  = false
-license = "TODO"
+license = "GPL-3.0-or-later"
 
 [[source]]
 url = "https://github.com/dosfstools/dosfstools/releases/download/v4.2/dosfstools-4.2.tar.gz"

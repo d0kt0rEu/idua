@@ -6,7 +6,7 @@ name    = "libssh2"
 version = "1.11.1"
 release = 1
 system  = false
-license = "TODO"
+license = "BSD-3-Clause"
 
 [[source]]
 url = "https://www.libssh2.org/download/libssh2-1.11.1.tar.gz"

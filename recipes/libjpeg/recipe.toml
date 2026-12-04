@@ -6,7 +6,7 @@ name    = "libjpeg"
 version = "3.2.0"
 release = 1
 system  = false
-license = "TODO"
+license = "IJG AND BSD-3-Clause AND Zlib"
 
 [depends]
 runtime = ["cmake"]

@@ -6,7 +6,7 @@ name    = "seven-zip"
 version = "26.02"
 release = 1
 system  = false
-license = "TODO"
+license = "LGPL-2.1-or-later AND BSD-3-Clause AND LicenseRef-unRAR"
 
 [[source]]
 url = "https://github.com/ip7z/7zip/archive/26.02/7zip-26.02.tar.gz"

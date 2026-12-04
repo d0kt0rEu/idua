@@ -6,7 +6,7 @@ name    = "shared-mime-info"
 version = "2.5.1"
 release = 1
 system  = false
-license = "TODO"
+license = "GPL-2.0-or-later"
 
 [depends]
 runtime = ["glib2", "libxml2"]

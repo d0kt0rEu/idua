@@ -6,7 +6,7 @@ name    = "lynx"
 version = "2.9.3"
 release = 1
 system  = false
-license = "TODO"
+license = "GPL-2.0-only"
 
 [[source]]
 url = "https://invisible-mirror.net/archives/lynx/tarballs/lynx2.9.3.tar.bz2"

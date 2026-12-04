@@ -6,7 +6,7 @@ name    = "v4l-utils"
 version = "1.32.0"
 release = 1
 system  = false
-license = "TODO"
+license = "GPL-2.0-or-later AND LGPL-2.1-or-later"
 
 [[source]]
 url = "https://www.linuxtv.org/downloads/v4l-utils/v4l-utils-1.32.0.tar.xz"

@@ -6,7 +6,7 @@ name    = "thunar"
 version = "4.20.9"
 release = 1
 system  = false
-license = "TODO"
+license = "GPL-2.0-or-later AND LGPL-2.0-or-later"
 
 [depends]
 runtime = ["exo", "libgudev", "libnotify"]

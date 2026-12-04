@@ -6,7 +6,7 @@ name    = "libmnl"
 version = "1.0.5"
 release = 1
 system  = false
-license = "TODO"
+license = "LGPL-2.1-or-later"
 
 [[source]]
 url = "https://netfilter.org/projects/libmnl/files/libmnl-1.0.5.tar.bz2"

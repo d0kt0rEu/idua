@@ -6,7 +6,7 @@ name    = "gtk4"
 version = "4.22.4"
 release = 1
 system  = false
-license = "TODO"
+license = "LGPL-2.1-or-later"
 
 [depends]
 runtime = ["gdk-pixbuf", "graphene", "iso-codes", "libepoxy", "librsvg", "libxkbcommon", "pango", "pygobject3", "wayland-protocols", "gst10-plugins-bad", "glslc", "vulkan-loader", "glib2"]

@@ -1,0 +1,13 @@
+# lame: drafted from BLFS 13.1 (https://www.linuxfromscratch.org/blfs/view/13.1-systemd/, page lame) by tools/blfs2recipe.py.
+# Not reviewed yet: check build.sh (its TODO lines) before relying on it.
+
+[package]
+name    = "lame"
+version = "3.100"
+release = 1
+system  = false
+license = "LGPL-2.0-or-later"
+
+[[source]]
+url = "https://downloads.sourceforge.net/lame/lame-3.100.tar.gz"
+md5 = "83e260acbe4389b54fe08e0bdbf7cddb"

@@ -6,7 +6,7 @@ name    = "libxkbcommon"
 version = "1.13.2"
 release = 1
 system  = false
-license = "TODO"
+license = "MIT"
 
 [depends]
 runtime = ["libxcb", "wayland", "wayland-protocols"]

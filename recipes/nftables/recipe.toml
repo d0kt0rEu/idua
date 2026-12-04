@@ -6,7 +6,7 @@ name    = "nftables"
 version = "0"
 release = 1
 system  = false
-license = "TODO"
+license = "GPL-2.0-only"
 
 [depends]
 runtime = ["libnftnl", "jansson"]

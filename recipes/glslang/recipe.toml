@@ -6,7 +6,7 @@ name    = "glslang"
 version = "16.5.0"
 release = 1
 system  = false
-license = "TODO"
+license = "BSD-3-Clause AND BSD-2-Clause AND MIT AND Apache-2.0"
 
 [depends]
 runtime = ["cmake", "spirv-tools"]

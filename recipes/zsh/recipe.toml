@@ -6,7 +6,7 @@ name    = "zsh"
 version = "5.9.2"
 release = 1
 system  = false
-license = "TODO"
+license = "MIT-Modern-Variant"
 
 [[source]]
 url = "https://www.zsh.org/pub/zsh-5.9.2.tar.xz"

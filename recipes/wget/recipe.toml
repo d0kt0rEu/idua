@@ -6,7 +6,7 @@ name    = "wget"
 version = "1.25.0"
 release = 1
 system  = false
-license = "TODO"
+license = "GPL-3.0-or-later"
 
 [[source]]
 url = "https://ftpmirror.gnu.org/wget/wget-1.25.0.tar.gz"

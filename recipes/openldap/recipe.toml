@@ -6,7 +6,7 @@ name    = "openldap"
 version = "2.7.0"
 release = 1
 system  = false
-license = "TODO"
+license = "OLDAP-2.8"
 
 [[source]]
 url = "https://www.openldap.org/software/download/OpenLDAP/openldap-release/openldap-2.7.0.tgz"

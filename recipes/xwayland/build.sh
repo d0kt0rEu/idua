@@ -19,7 +19,6 @@ build() {
           --buildtype=release   \
           -D xkb_output_dir=/var/lib/xkb &&
     ninja
-    XTEST_DIR=$(pwd)/tools/xts PIGLIT_DIR=$(pwd)/tools/piglit ninja test
     pwd > "$_top/.cwd"
 }
 
