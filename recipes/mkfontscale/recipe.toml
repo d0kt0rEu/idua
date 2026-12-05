@@ -1,5 +1,5 @@
 # mkfontscale: from BLFS 13.1 (xorg7-app: one of a list of packages built in turn) by tools/blfs2recipe.py.
-# Each depends on the one before it in the book's list, which is the order they build in.
+# Built independently of the others in the book's list.
 
 [package]
 name    = "mkfontscale"
@@ -9,7 +9,7 @@ system  = false
 license = "MIT"
 
 [depends]
-runtime = ["libpng", "mesa", "xbitmaps", "xcb-util", "iceauth"]
+runtime = ["libpng", "mesa", "xbitmaps", "xcb-util"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/app/mkfontscale-1.2.4.tar.xz"

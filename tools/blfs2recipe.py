@@ -543,14 +543,24 @@ def write_list_page(page, outdir, force, page_deps):
         name, _, ver = pdir.rpartition("-")
         name = name.lower()
         d = os.path.join(outdir, name)
-        deps = list(page_deps) + ([prev] if prev else [])
+        # Libraries build on the ones before them in the book's list; the
+        # applications and fonts don't need each other (a chain would make
+        # them build one at a time), only fonts need font-util and mkfontscale
+        if page.id == "xorg7-app":
+            deps = list(page_deps)
+        elif page.id == "xorg7-font":
+            deps = ["mkfontscale"] + (["font-util"] if name != "font-util" else [])
+        else:
+            deps = list(page_deps) + ([prev] if prev else [])
         prev = name
         if os.path.exists(os.path.join(d, "recipe.toml")) and not force:
             out.append((name, "kept (exists)"))
             continue
         os.makedirs(d, exist_ok=True)
         lines = [f"# {name}: from BLFS {BLFS_VERSION} ({page.id}: one of a list of packages built in turn) by tools/blfs2recipe.py.",
-                 "# Each depends on the one before it in the book's list, which is the order they build in.", "",
+                 ("# Each depends on the one before it in the book's list, which is the order they build in."
+                  if page.id not in ("xorg7-app", "xorg7-font") else
+                  "# Built independently of the others in the book's list."), "",
                  "[package]", f'name    = "{name}"', f'version = "{ver}"', "release = 1", "system  = false",
                  f'license = "{LICENSES.get(name, "MIT")}"', ""]
         if deps:
