@@ -19,5 +19,4 @@ build() {
 package() {
     cd "$(cat "$_top/.cwd")"
     DESTDIR="$pkgdir" ninja install
-    pip3 install --root="$pkgdir" --ignore-installed --no-deps --no-index --find-links dist --no-user Brotli
 }

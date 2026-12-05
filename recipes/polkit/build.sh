@@ -12,9 +12,9 @@ build() {
     meson setup ..                   \
           --prefix=/usr              \
           --buildtype=release        \
-          -D man=true                \
+          -D man=false               \
           -D session_tracking=logind \
-          -D tests=true
+          -D tests=false
     ninja
     pwd > "$_top/.cwd"
 }

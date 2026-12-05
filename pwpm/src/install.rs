@@ -77,7 +77,15 @@ pub fn install(pkg: &Path, root: &Path, overwrite: bool, ui: &mut Ui) -> Result<
     payload::hash_all(&stage.0, &mut entries, ui, &mut work)?;
     let tsv: String = entries.iter().map(|e| e.to_tsv() + "\n").collect();
     if tsv != list {
-        return Err(format!("the package is damaged: its contents don't match .pwpm/{}", def.meta.files));
+        // the first line that differs, to see what (a mode, a size, a file)
+        let (mut a, mut b) = (list.lines(), tsv.lines());
+        let first = loop {
+            match (a.next(), b.next()) {
+                (Some(x), Some(y)) if x == y => continue,
+                (x, y) => break format!("\n  list says:   {}\n  archive has: {}", x.unwrap_or("(nothing)"), y.unwrap_or("(nothing)")),
+            }
+        };
+        return Err(format!("the package is damaged: its contents don't match .pwpm/{}{first}", def.meta.files));
     }
     let configs = check_configs(&def, &entries)?;
     let name = def.package.name.clone();

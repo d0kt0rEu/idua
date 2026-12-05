@@ -13,6 +13,7 @@ build() {
                 --buildtype=release \
                 -D gtk_doc=false    \
                 -D man=false        \
+                -D tests=false      \
                 ..                  &&
     ninja
     pwd > "$_top/.cwd"

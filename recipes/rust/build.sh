@@ -59,6 +59,8 @@ docdir = "share/doc/rustc-1.97.1"
 
 [rust]
 channel = "stable"
+# codegen tests need LLVM's FileCheck; there are no tests here
+codegen-tests = false
 
 # Enable the same optimizations as the official upstream build.
 

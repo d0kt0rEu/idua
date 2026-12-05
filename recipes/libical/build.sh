@@ -13,7 +13,7 @@ build() {
           -D CMAKE_BUILD_TYPE=Release   \
           -D LIBICAL_STATIC=NO          \
           -D LIBICAL_BUILD_DOCS=false   \
-          -D LIBICAL_GLIB_VAPI=true     \
+          -D LIBICAL_GLIB_VAPI=false     \
           -D LIBICAL_JAVA_BINDINGS=OFF  \
           -D LIBICAL_GOBJECT_INTROSPECTION=true \
           .. &&

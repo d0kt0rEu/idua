@@ -9,7 +9,7 @@ lsof
 valgrind
 gdb
 rsync
-unzip
+# unzip: libarchive's bsdunzip (BLFS 13.1 dropped Info-ZIP unzip)
 zip
 seven-zip
 tree
@@ -31,7 +31,7 @@ protobuf
 bind-utils
 net-tools
 whois
-traceroute
+# traceroute: inetutils (LFS) has it
 usbutils
 pciutils
 hdparm

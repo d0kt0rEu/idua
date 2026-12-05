@@ -9,7 +9,7 @@ system  = false
 license = "LGPL-2.1-or-later"
 
 [depends]
-runtime = ["glad"]
+runtime = ["glad", "vulkan-headers", "vulkan-loader", "glslang"]
 
 [[source]]
 url = "https://github.com/haasn/libplacebo/archive/v7.360.1/libplacebo-7.360.1.tar.gz"

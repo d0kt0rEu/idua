@@ -12,5 +12,5 @@ build() {
 
 package() {
     cd "$(cat "$_top/.cwd")"
-    make DESTDIR="$pkgdir" prefix=/usr MANDIR=/usr/share/man/man1 -f unix/Makefile install
+    make prefix="$pkgdir/usr" MANDIR="$pkgdir/usr/share/man/man1" -f unix/Makefile install
 }

@@ -4,8 +4,10 @@
 _top=$PWD   # the work folder: install-recipe.sh starts each step there
 
 build() {
-    tar -xf "$SOURCES/docbook-xml-4.5.zip"
-    cd "$(find . -mindepth 1 -maxdepth 1 -type d | head -n1)"
+    # a zip with no top folder (BLFS unzips it into one)
+    mkdir docbook-xml-4.5
+    cd docbook-xml-4.5
+    python3 -m zipfile -e "$SOURCES/docbook-xml-4.5.zip" .
     pwd > "$_top/.cwd"
 }
 

@@ -8,6 +8,9 @@ release = 1
 system  = false
 license = "GPL-2.0-or-later AND LGPL-2.0-or-later"
 
+[depends]
+runtime = ["libgcrypt"]
+
 [[source]]
 url = "https://github.com/tuxera/ntfs-3g/archive/2026.7.7/ntfs-3g-2026.7.7.tar.gz"
 mirrors = ["https://ftp2.osuosl.org/pub/blfs/conglomeration/ntfs/ntfs-3g-2026.7.7.tar.gz", "https://ftp2.osuosl.org/pub/blfs/conglomeration/ntfs-3g/ntfs-3g-2026.7.7.tar.gz"]

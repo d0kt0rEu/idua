@@ -22,9 +22,4 @@ build() {
 package() {
     cd "$(cat "$_top/.cwd")"
     DESTDIR="$pkgdir" ninja install
-    for prog in v4l2gl v4l2grab
-    do
-    mkdir -p "$pkgdir"/usr/bin
-    cp -v contrib/test/$prog "$pkgdir"/usr/bin
-    done
 }

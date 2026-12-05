@@ -24,5 +24,5 @@ build() {
 package() {
     cd "$(cat "$_top/.cwd")"
     chown -R root:root install
-    cp -a install/* /
+    cp -a install/* "$pkgdir"/
 }
