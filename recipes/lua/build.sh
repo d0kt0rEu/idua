@@ -35,7 +35,8 @@ EOF
 
 package() {
     cd "$(cat "$_top/.cwd")"
-    make DESTDIR="$pkgdir" INSTALL_TOP=/usr INSTALL_DATA="cp -d" INSTALL_MAN=/usr/share/man/man1 TO_LIB="liblua.so liblua.so.5.4 liblua.so.5.4.8" install
+    # lua's Makefile has no DESTDIR: the prefix itself points into the package
+    make INSTALL_TOP="$pkgdir"/usr INSTALL_DATA="cp -d" INSTALL_MAN="$pkgdir"/usr/share/man/man1 TO_LIB="liblua.so liblua.so.5.4 liblua.so.5.4.8" install
     mkdir -pv "$pkgdir"/usr/share/doc/lua-5.4.8
     mkdir -p "$pkgdir/usr/share/doc"
     cp -v doc/*.{html,css,gif,png} "$pkgdir"/usr/share/doc/lua-5.4.8

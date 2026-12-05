@@ -230,7 +230,7 @@ needs() {
 # One recipe, in the background: its system, its build, its package. Leaves
 # the package's path in <work>/results/<name> if it built.
 build_one() {
-    local n=$1 remote=$2 local_files=$3 run r logf pkg ok cores
+    local n=$1 remote=$2 local_files=$3 run r logf pkg ok cores deps_ok
     run=$work/runs/$n
     rm -rf --one-file-system "$run"
     mkdir -p "$run"/{upper,ovl,root}
@@ -246,16 +246,20 @@ build_one() {
     cores=$(nproc)
     {
         # shellcheck disable=SC2086
-        [ -z "$remote" ] || "$pwpm" -i $remote --root "$r" --progress classic
+        deps_ok=yes
+        [ -z "$remote" ] || "$pwpm" -i $remote --root "$r" --progress classic || deps_ok=no
         # shellcheck disable=SC2086
-        [ -z "$local_files" ] || "$pwpm" -i $local_files --root "$r" --progress classic
+        [ $deps_ok = no ] || [ -z "$local_files" ] ||
+            "$pwpm" -i $local_files --root "$r" --progress classic || deps_ok=no
         # -l: with several builds at once, make starts no new job while the
         # machine is already busy
         cmd=(chroot "$r" /usr/bin/env -i HOME=/root TERM=dumb PATH=/usr/bin:/usr/sbin
              MAKEFLAGS="-j$cores -l$cores" SOURCES=/sources/src PKGS=/sources/packages
              RECIPES=/sources/idua-recipes CH8=/sources/ch8.sh CARGO_HOME=/sources/cargo
              /bin/bash /sources/install-recipe.sh "$n")
-        if [ "${net[$n]}" = true ]; then "${cmd[@]}"; else unshare -n "${cmd[@]}"; fi
+        # (building without them only fails later, with a less clear error)
+        if [ $deps_ok = no ]; then echo "✗ $n: its dependencies didn't install (see above)"; false
+        elif [ "${net[$n]}" = true ]; then "${cmd[@]}"; else unshare -n "${cmd[@]}"; fi
     } > "$logf" 2>&1 && ok=yes || ok=no
     pkg=$r/sources/packages/$n-${ver[$n]}-${rel[$n]}-x86_64.pkg.tar.zst
     if [ $ok = yes ] && [ -f "$pkg" ]; then
@@ -266,7 +270,7 @@ build_one() {
             "$r"/var/lib/pwpm/local/*/files.tsv | sort -u > "$run/owned"
         (cd "$run/upper" && find usr etc opt -xdev -type f 2>/dev/null) | sort |
             grep -vxF -f "$run/owned" |
-            grep -vE '^(etc/ld\.so\.cache|usr/share/info/dir|etc/resolv\.conf|usr/lib/locale/|usr/share/mime/|etc/pwpm/|etc/ssl/|etc/pki/|.*/__pycache__/)' \
+            grep -vE '^(etc/ld\.so\.cache|usr/share/info/dir|etc/resolv\.conf|usr/lib/locale/|usr/share/mime/|etc/pwpm/|etc/ssl/|etc/pki/|.*/__pycache__/|usr/lib/modules/[^/]+/modules\.)' \
             > "$run/leaked" || true
         if [ -s "$run/leaked" ]; then
             log "  ⚠ $n put $(wc -l < "$run/leaked") file(s) outside its package (DESTDIR ignored?), e.g.:"
@@ -295,6 +299,24 @@ for n in "${order[@]}"; do
     f=$out/$n-${ver[$n]}-${rel[$n]}-x86_64.pkg.tar.zst
     if [ -f "$f" ]; then built[$n]=$f st[$n]=done; log "✓ $n (built before: $f)"; fi
 done
+# Everything <name> needs on its build system: its dependencies, and theirs at
+# run time. A build waits for all of these that this run builds, not only the
+# direct ones (xdg-utils needs xmlto, which needs docbook).
+closure() {
+    local n=$1 d
+    declare -A seen=()
+    local queue=()
+    mapfile -t queue < <(deps "$(toml "$n")" runtime; deps "$(toml "$n")" build)
+    while [ ${#queue[@]} -gt 0 ]; do
+        d=${queue[0]}; queue=("${queue[@]:1}")
+        [ -n "${seen[$d]:-}" ] && continue
+        seen[$d]=1
+        [ -n "${ver[$d]:-}" ] && mapfile -t -O "${#queue[@]}" queue < <(deps "$(toml "$d")" runtime)
+    done
+    echo "${!seen[@]}"
+}
+declare -A closure_of
+for n in "${order[@]}"; do closure_of[$n]=$(closure "$n"); done
 running=0 stop=no
 while :; do
     launched=no
@@ -302,7 +324,7 @@ while :; do
         [ -z "${st[$n]:-}" ] || continue
         [ $stop = no ] && [ "$running" -lt "$jobs" ] || break
         ready=yes blocked=""
-        for d in $(deps "$(toml "$n")" runtime; deps "$(toml "$n")" build); do
+        for d in ${closure_of[$n]}; do
             [ -n "${in_todo[$d]:-}" ] || continue
             if [ -n "${failed[$d]:-}" ]; then blocked=$d; break; fi
             [ -n "${built[$d]:-}" ] || ready=no
