@@ -148,26 +148,28 @@ done
 if [ ${#new[@]} -gt 0 ]; then
     echo "=== uploading ${#new[@]} package(s) ==="
     gh release upload "$TAG" -R "$REPO" --clobber "${new[@]}"
-    # Every file of the release, page by page. GitHub lists fresh uploads
-    # late (seconds to minutes with dozens of them), so a missing name is
-    # looked for again for up to two minutes. (A renamed file never shows
-    # up; names are checked for that before the upload.)
-    release_id=$(gh api "repos/$REPO/releases/tags/$TAG" -q .id)
-    for try in $(seq 1 12); do
-        mapfile -t assets < <(gh api --paginate "repos/$REPO/releases/$release_id/assets?per_page=100" -q '.[].name')
-        missing=()
-        for f in "${new[@]}"; do
-            printf '%s\n' "${assets[@]}" | grep -qxF "${f##*/}" || missing+=("${f##*/}")
+    # Each new file, at the address pwpm downloads it from: GitHub answers
+    # with a redirect to the file when it's there. (The release's file list
+    # can't be trusted for this: page by page it repeats some files and
+    # leaves others out.) A fresh upload may take a moment to be served.
+    missing=("${new[@]##*/}")
+    for try in $(seq 1 6); do
+        still=()
+        for f in "${missing[@]}"; do
+            code=$(curl -s -o /dev/null -I --connect-timeout 15 -w '%{http_code}' "$FILES_URL/$f")
+            [ "$code" = 302 ] || [ "$code" = 200 ] || still+=("$f")
         done
+        missing=("${still[@]}")
         [ ${#missing[@]} -eq 0 ] && break
-        echo "    GitHub lists ${#assets[@]} files, not yet ${#missing[@]} of the new ones: waiting ($try/12)"
+        echo "    ${#missing[@]} of the new files can't be downloaded yet: waiting ($try/6)"
         sleep 10
     done
     if [ ${#missing[@]} -gt 0 ]; then
-        printf '✗ not in the release after two minutes: %s\n' "${missing[@]}"
+        printf '✗ not downloadable from the release: %s\n' "${missing[@]}"
         echo "  (run publish again: what's there is uploaded again, then the index)"
         exit 1
     fi
+    echo "✓ all ${#new[@]} new files can be downloaded from the release"
 fi
 
 # 3. Sign the index (the current one plus the new packages) and push it.
