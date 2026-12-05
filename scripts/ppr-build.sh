@@ -75,7 +75,7 @@ deps() { # deps <toml> runtime|build: names, one per line
     awk -F= -v k="$2" '/^\[depends\]/ { d = 1; next } /^\[/ { d = 0 }
         d && $1 ~ "^"k" *$" { sub(/^[^=]*= *\[/, ""); sub(/\].*$/, ""); gsub(/[", ]+/, " "); print }' "$1" | tr ' ' '\n' | grep . || true
 }
-declare -A ver rel heavy net
+declare -A ver=() rel=() heavy=() net=()
 for t in "$RECIPES"/*/recipe.toml; do
     n=$(key "$t" name)
     ver[$n]=$(key "$t" version)
@@ -89,7 +89,7 @@ toml() { echo "$RECIPES/$1/recipe.toml"; }
 idx=$work/index
 mkdir -p "$idx"
 idua_index "$idx"
-declare -A have
+declare -A have=()
 while read -r n v r; do have[$n]="$v-$r"; done < <(awk -F'"' '
     /^\[\[package\]\]/ { if (n != "") print n, v, r; n = v = r = "" }
     /^name = / { n = $2 } /^version = / { v = $2 } /^release = / { r = $0; sub(/^release = /, "", r) }
@@ -100,7 +100,7 @@ todo=()
 if [ ${#only[@]} -gt 0 ]; then
     # the recipes named, and what they need that ppr doesn't have at the
     # recipe's version (heavy or not: they were asked for)
-    declare -A picked
+    declare -A picked=()
     queue=("${only[@]}")
     while [ ${#queue[@]} -gt 0 ]; do
         n=${queue[0]}; queue=("${queue[@]:1}")
@@ -124,7 +124,7 @@ else
     done
 fi
 # Dependencies first (a depth-first walk over the recipes being built)
-declare -A in_todo state
+declare -A in_todo=() state=()
 for n in "${todo[@]}"; do in_todo[$n]=1; done
 order=()
 visit() {
@@ -214,7 +214,8 @@ RECIPES=$RECIPES SOURCES=$work/sources "$here/fetch-sources.sh" "${order[@]}" > 
     { grep '✗' "$work/logs/sources.log"; log "some sources failed: their recipes will fail"; }
 
 # ---------- build ----------
-declare -A built failed
+# (=(): with set -u, an array declared empty is "unbound" when counted)
+declare -A built=() failed=()
 # The dependencies to install for <name>: names from ppr, and files built in
 # this run (with their own runtime dependencies, recursively)
 needs() {
@@ -302,7 +303,7 @@ build_one() {
 # Up to --jobs builds at once; a recipe starts when everything it needs
 # from this run is built, and is skipped when something it needs failed.
 rm -f "$work/results"/*
-declare -A st pid_of
+declare -A st=() pid_of=()
 # A package an earlier run built into --out at the recipe's version (and
 # not published yet) is used, not built again: a run stopped halfway
 # continues where it was.
@@ -326,7 +327,7 @@ closure() {
     done
     echo "${!seen[@]}"
 }
-declare -A closure_of
+declare -A closure_of=()
 for n in "${order[@]}"; do closure_of[$n]=$(closure "$n"); done
 running=0 stop=no
 while :; do
