@@ -1,6 +1,6 @@
 # cosmic-app-library 1.12.0, as Alpine builds it
 # shellcheck shell=bash disable=SC2154,SC2164
-_dir=cosmic-applibrary-epoch-1.12.0
+_dir=cosmic-app-library-epoch-1.12.0   # the project was renamed from cosmic-applibrary
 build() {
     tar -xf "$SOURCES/cosmic-app-library-$pkgver.tar.gz"
     cd "$_dir"
