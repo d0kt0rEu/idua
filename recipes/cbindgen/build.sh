@@ -12,5 +12,5 @@ build() {
 
 package() {
     cd "$(cat "$_top/.cwd")"
-    install -Dm755 target/release/cbindgen "$pkgdir"/usr/bin/
+    install -Dm755 target/release/cbindgen "$pkgdir"/usr/bin/cbindgen
 }
