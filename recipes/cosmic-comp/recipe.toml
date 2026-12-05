@@ -10,7 +10,7 @@ license = "GPL-3.0-only"
 
 [depends]
 runtime = ["fontconfig", "libdisplay-info", "libinput", "seatd", "libxcb", "libxkbcommon", "mesa", "pixman", "wayland"]
-build   = ["rust", "just"]
+build   = ["rust", "just", "hwdata"]
 
 [options]
 network = true   # cargo downloads the locked dependencies (Cargo.lock)
@@ -18,3 +18,8 @@ network = true   # cargo downloads the locked dependencies (Cargo.lock)
 [[source]]
 url  = "https://github.com/pop-os/cosmic-comp/archive/refs/tags/epoch-1.12.0.tar.gz"
 file = "cosmic-comp-1.12.0.tar.gz"
+
+# libdisplay-info 0.3, linked statically: the locked libdisplay-info-sys 0.3.0
+# accepts only < 0.4, and the system's (BLFS, used by mesa) is 0.4.0
+[[source]]
+url = "https://gitlab.freedesktop.org/emersion/libdisplay-info/-/releases/0.3.0/downloads/libdisplay-info-0.3.0.tar.xz"
