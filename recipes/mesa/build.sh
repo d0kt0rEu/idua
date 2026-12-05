@@ -9,6 +9,13 @@ _top=$PWD   # the work folder: install-recipe.sh starts each step there
 build() {
     tar -xf "$SOURCES/mesa-26.1.7.tar.xz"
     cd "$(find . -mindepth 1 -maxdepth 1 -type d | head -n1)"
+    # The Rust crates of the Rust drivers (NVK, rusticl) come with the recipe's
+    # sources: meson takes them from packagecache instead of crates.io, which
+    # an offline build can't reach
+    mkdir -p subprojects/packagecache
+    for w in subprojects/*-rs.wrap; do
+        cp "$SOURCES/$(sed -n 's/^source_filename = //p' "$w")" subprojects/packagecache/
+    done
     mkdir build &&
     cd    build &&
 
