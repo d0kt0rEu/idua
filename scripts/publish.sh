@@ -128,6 +128,11 @@ for arg in "$@"; do
         src=$PKGS/$f
     fi
     name=${src##*/}
+    # GitHub renames a release file with other characters (a + becomes a .),
+    # and then the index would point at a file that isn't there
+    if [[ ! $name =~ ^[A-Za-z0-9._-]+$ ]]; then
+        echo "✗ $name: GitHub would rename it (only letters, digits, . _ - stay)"; exit 1
+    fi
     if published "$name"; then
         echo "✓ $name is published already (raise the release to publish a new build)"
         continue
@@ -143,22 +148,26 @@ done
 if [ ${#new[@]} -gt 0 ]; then
     echo "=== uploading ${#new[@]} package(s) ==="
     gh release upload "$TAG" -R "$REPO" --clobber "${new[@]}"
-    # every file of the release, page by page ("gh release view" lists only
-    # some of a release with hundreds); a fresh upload can take a moment to
-    # be listed, so a missing name is looked for again
+    # Every file of the release, page by page. GitHub lists fresh uploads
+    # late (seconds to minutes with dozens of them), so a missing name is
+    # looked for again for up to two minutes. (A renamed file never shows
+    # up; names are checked for that before the upload.)
     release_id=$(gh api "repos/$REPO/releases/tags/$TAG" -q .id)
-    for try in 1 2 3; do
+    for try in $(seq 1 12); do
         mapfile -t assets < <(gh api --paginate "repos/$REPO/releases/$release_id/assets?per_page=100" -q '.[].name')
         missing=()
         for f in "${new[@]}"; do
             printf '%s\n' "${assets[@]}" | grep -qxF "${f##*/}" || missing+=("${f##*/}")
         done
         [ ${#missing[@]} -eq 0 ] && break
-        if [ $try -lt 3 ]; then sleep 5; fi
+        echo "    GitHub lists ${#assets[@]} files, not yet ${#missing[@]} of the new ones: waiting ($try/12)"
+        sleep 10
     done
-    for f in "${missing[@]}"; do
-        echo "✗ $f isn't in the release under its own name: GitHub renamed it?"; exit 1
-    done
+    if [ ${#missing[@]} -gt 0 ]; then
+        printf '✗ not in the release after two minutes: %s\n' "${missing[@]}"
+        echo "  (run publish again: what's there is uploaded again, then the index)"
+        exit 1
+    fi
 fi
 
 # 3. Sign the index (the current one plus the new packages) and push it.
