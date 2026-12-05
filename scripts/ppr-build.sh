@@ -281,7 +281,7 @@ build_one() {
             "$r"/var/lib/pwpm/local/*/files.tsv | sort -u > "$run/owned"
         (cd "$run/upper" && find usr etc opt -xdev -type f 2>/dev/null) | sort |
             grep -vxF -f "$run/owned" |
-            grep -vE '^(etc/ld\.so\.cache|usr/share/info/dir|etc/resolv\.conf|usr/lib/locale/|usr/share/mime/|etc/pwpm/|etc/ssl/|etc/pki/|.*/__pycache__/|usr/lib/modules/[^/]+/modules\.)' \
+            grep -vE '^(etc/ld\.so\.cache|usr/share/info/dir|etc/resolv\.conf|usr/lib/locale/|usr/share/mime/|etc/pwpm/|etc/ssl/|etc/pki/|.*/__pycache__/|usr/lib/modules/[^/]+/modules\.|usr/share/fonts/.*/fonts\.(dir|scale)$)' \
             > "$run/leaked" || true
         if [ -s "$run/leaked" ]; then
             log "  ⚠ $n put $(wc -l < "$run/leaked") file(s) outside its package (DESTDIR ignored?), e.g.:"
