@@ -102,7 +102,7 @@ fn entry_for(root: &Path, path: &Path) -> Result<Entry, String> {
         if target.chars().any(|c| c.is_control()) {
             return Err(format!("{rel_str}: link target has a control character"));
         }
-        Ok(Entry { path: rel_str.to_string(), kind: 'l', mode: 0o777, size: 0, sum: target.to_string() })
+        Ok(Entry { path: rel_str.to_string(), kind: 'l', mode: 0o777, size: 0, sum: normal_link(target) })
     } else {
         Err(format!("{rel_str} is a device file, pipe or socket, which packages may not contain"))
     }
@@ -265,3 +265,37 @@ mod link_tests {
         assert!(!ok("usr/bin/x", "/"));
     }
 }
+
+/// A link target as the archive stores it: tar keeps a target as its path
+/// components, so "../doc//x" comes back as "../doc/x" and "a/./b" as "a/b".
+/// Recording that form makes the list match what an install unpacks (lynx's
+/// docs have such links).
+fn normal_link(target: &str) -> String {
+    let mut out = String::new();
+    for c in Path::new(target).components() {
+        match c {
+            Component::RootDir => out.push('/'),
+            other => {
+                if !out.is_empty() && !out.ends_with('/') {
+                    out.push('/');
+                }
+                out.push_str(&other.as_os_str().to_string_lossy());
+            }
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod normal_link_tests {
+    use super::normal_link;
+    #[test]
+    fn normal_links() {
+        assert_eq!(normal_link("../lynx_doc//COPYHEADER"), "../lynx_doc/COPYHEADER");
+        assert_eq!(normal_link("a/./b"), "a/b");
+        assert_eq!(normal_link("/usr/lib/x"), "/usr/lib/x");
+        assert_eq!(normal_link("./x"), "./x");
+        assert_eq!(normal_link("libfoo.so.1"), "libfoo.so.1");
+    }
+}
+

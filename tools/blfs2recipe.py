@@ -431,10 +431,11 @@ def _convert_root(cmd, todo):
             return [" ".join(toks[:i + 1] + [prefix(t) if t.startswith(ROOTS) else t for t in rest])], []
         conv = [prefix(t) for t in rest]
         lines = [" ".join(toks[:i + 1] + conv)]
-        # cp/mv/install into a folder that doesn't exist in $pkgdir yet (on a
-        # live system, /usr/bin is always there; "install x /usr/bin" into a
-        # missing folder would make a FILE called bin)
-        if base in ("cp", "mv", "install"):
+        # cp/mv/install/ln into a folder that doesn't exist in $pkgdir yet (on
+        # a live system, /usr/bin is always there; "install x /usr/bin" into a
+        # missing folder would make a FILE called bin, "ln -s x /usr/sbin" a
+        # link called sbin)
+        if base in ("cp", "mv", "install", "ln"):
             opts = [t for t in rest if t.startswith("-")]
             pos = [t for t in conv if not t.startswith("-")]
             if any(o == "-t" or (o.startswith("-") and not o.startswith("--") and o.count("t") and base != "install") for o in opts):

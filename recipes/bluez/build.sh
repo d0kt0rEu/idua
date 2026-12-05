@@ -17,6 +17,7 @@ build() {
 package() {
     cd "$(cat "$_top/.cwd")"
     make DESTDIR="$pkgdir" install
+    mkdir -p "$pkgdir"/usr/sbin
     ln -svf ../libexec/bluetooth/bluetoothd "$pkgdir"/usr/sbin
     install -v -dm555 "$pkgdir"/etc/bluetooth
     mkdir -p "$pkgdir/etc/bluetooth"
