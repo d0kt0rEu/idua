@@ -536,6 +536,21 @@ def list_page_items(page):
     return items
 
 
+FONT_INDEX = r"""    # fonts.dir and fonts.scale index a whole folder that several font
+    # packages share (Type1): made on the system instead, by post_install
+    find "$pkgdir"/usr/share/fonts \( -name fonts.dir -o -name fonts.scale \) -delete
+}
+
+post_install() {
+    local d
+    for d in /usr/share/fonts/X11/*/; do
+        [ "$d" = /usr/share/fonts/X11/encodings/ ] && continue
+        mkfontscale "$d" && mkfontdir "$d"
+    done
+}
+"""
+
+
 def write_list_page(page, outdir, force, page_deps):
     out = []
     prev = None
@@ -571,7 +586,11 @@ def write_list_page(page, outdir, force, page_deps):
              'XORG_PREFIX=/usr', 'XORG_CONFIG="--prefix=/usr --sysconfdir=/etc --localstatedir=/var --disable-static"', "",
              "build() {", f'    tar -xf "$SOURCES/{file}"', f"    cd {pdir}",
              f'    docdir="--docdir=$XORG_PREFIX/share/doc/{pdir}"']
-        b += ["    " + l for l in build] + ["}", "", "package() {", f"    cd {pdir}", f"    {install}", "}"]
+        b += ["    " + l for l in build] + ["}", "", "package() {", f"    cd {pdir}", f"    {install}"]
+        if page.id == "xorg7-font" and name not in ("font-util", "encodings", "font-alias"):
+            b += FONT_INDEX.rstrip("\n").split("\n")
+        else:
+            b += ["}"]
         open(os.path.join(d, "build.sh"), "w").write("\n".join(b) + "\n")
         out.append((name, "written"))
     return out

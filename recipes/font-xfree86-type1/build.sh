@@ -15,4 +15,15 @@ build() {
 package() {
     cd font-xfree86-type1-1.0.5
     make DESTDIR="$pkgdir" install
+    # fonts.dir and fonts.scale index a whole folder that several font
+    # packages share (Type1): made on the system instead, by post_install
+    find "$pkgdir"/usr/share/fonts \( -name fonts.dir -o -name fonts.scale \) -delete
+}
+
+post_install() {
+    local d
+    for d in /usr/share/fonts/X11/*/; do
+        [ "$d" = /usr/share/fonts/X11/encodings/ ] && continue
+        mkfontscale "$d" && mkfontdir "$d"
+    done
 }
