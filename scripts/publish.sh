@@ -136,10 +136,21 @@ done
 if [ ${#new[@]} -gt 0 ]; then
     echo "=== uploading ${#new[@]} package(s) ==="
     gh release upload "$TAG" -R "$REPO" --clobber "${new[@]}"
-    mapfile -t assets < <(gh release view "$TAG" -R "$REPO" --json assets -q '.assets[].name')
-    for f in "${new[@]}"; do
-        printf '%s\n' "${assets[@]}" | grep -qxF "${f##*/}" ||
-            { echo "✗ ${f##*/} isn't in the release under its own name: GitHub renamed it?"; exit 1; }
+    # every file of the release, page by page ("gh release view" lists only
+    # some of a release with hundreds); a fresh upload can take a moment to
+    # be listed, so a missing name is looked for again
+    release_id=$(gh api "repos/$REPO/releases/tags/$TAG" -q .id)
+    for try in 1 2 3; do
+        mapfile -t assets < <(gh api --paginate "repos/$REPO/releases/$release_id/assets?per_page=100" -q '.[].name')
+        missing=()
+        for f in "${new[@]}"; do
+            printf '%s\n' "${assets[@]}" | grep -qxF "${f##*/}" || missing+=("${f##*/}")
+        done
+        [ ${#missing[@]} -eq 0 ] && break
+        if [ $try -lt 3 ]; then sleep 5; fi
+    done
+    for f in "${missing[@]}"; do
+        echo "✗ $f isn't in the release under its own name: GitHub renamed it?"; exit 1
     done
 fi
 
