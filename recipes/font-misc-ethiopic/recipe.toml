@@ -1,5 +1,5 @@
 # font-misc-ethiopic: from BLFS 13.1 (xorg7-font: one of a list of packages built in turn) by tools/blfs2recipe.py.
-# Each depends on the one before it in the book's list, which is the order they build in.
+# Built independently of the others in the book's list.
 
 [package]
 name    = "font-misc-ethiopic"
@@ -9,7 +9,7 @@ system  = false
 license = "MIT"
 
 [depends]
-runtime = ["xcursor-themes", "font-ibm-type1"]
+runtime = ["mkfontscale", "font-util"]
 
 [[source]]
 url = "https://www.x.org/pub/individual/font/font-misc-ethiopic-1.0.5.tar.xz"

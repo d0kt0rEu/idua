@@ -9,7 +9,7 @@ system  = false
 license = "MIT"
 
 [depends]
-runtime = ["libxcvt", "pixman", "wayland-protocols", "font-util", "encodings", "font-alias", "font-adobe-utopia-type1", "font-bh-ttf", "font-bh-type1", "font-ibm-type1", "font-misc-ethiopic", "font-xfree86-type1", "libepoxy", "libtirpc", "mesa"]
+runtime = ["libxcvt", "pixman", "wayland-protocols", "font-util", "encodings", "font-alias", "font-adobe-utopia-type1", "font-bh-ttf", "font-bh-type1", "font-ibm-type1", "font-misc-ethiopic", "font-xfree86-type1", "libepoxy", "libtirpc", "mesa", "xkbcomp", "xkeyboard-config"]   # Xwayland runs xkbcomp on the keymaps
 
 [[source]]
 url = "https://www.x.org/pub/individual/xserver/xwayland-24.1.13.tar.xz"
