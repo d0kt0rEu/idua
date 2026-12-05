@@ -46,7 +46,7 @@
 set -euo pipefail
 # Install scripts run in chroots with this PATH (pwpm before 0.2.4 passes its
 # own on): /usr/sbin, where ldconfig is, isn't in Arch's sudo PATH
-export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:$PATH
+export PATH=$PATH:/usr/local/sbin:/usr/sbin   # added at the end: your own tools (rustup's cargo) stay first
 
 here=$(dirname "$(readlink -f "$0")")
 # shellcheck source=scripts/idua-lib.sh
