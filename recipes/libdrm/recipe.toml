@@ -4,9 +4,12 @@
 [package]
 name    = "libdrm"
 version = "2.4.134"
-release = 1
+release = 2
 system  = false
 license = "MIT"
+
+[depends]
+runtime = ["libpciaccess"]   # libdrm_intel, which mesa's Intel drivers need
 
 [[source]]
 url = "https://dri.freedesktop.org/libdrm/libdrm-2.4.134.tar.xz"

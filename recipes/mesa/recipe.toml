@@ -9,7 +9,7 @@ system  = false
 license = "MIT"
 
 [depends]
-runtime = ["xtrans", "libx11", "libxext", "libfs", "libice", "libsm", "libxscrnsaver", "libxt", "libxmu", "libxpm", "libxaw", "libxfixes", "libxcomposite", "libxrender", "libxcursor", "libxdamage", "libfontenc", "libxfont2", "libxft", "libxi", "libxinerama", "libxrandr", "libxres", "libxtst", "libxv", "libxvmc", "libxxf86dga", "libxxf86vm", "libpciaccess", "libxkbfile", "libxshmfence", "libxpresent", "libdrm", "mako", "pyyaml", "glslang", "libva", "llvm", "wayland-protocols", "spirv-llvm-translator", "vulkan-loader", "cbindgen", "rust-bindgen", "libglvnd"]
+runtime = ["xtrans", "libx11", "libxext", "libfs", "libice", "libsm", "libxscrnsaver", "libxt", "libxmu", "libxpm", "libxaw", "libxfixes", "libxcomposite", "libxrender", "libxcursor", "libxdamage", "libfontenc", "libxfont2", "libxft", "libxi", "libxinerama", "libxrandr", "libxres", "libxtst", "libxv", "libxvmc", "libxxf86dga", "libxxf86vm", "libpciaccess", "libxkbfile", "libxshmfence", "libxpresent", "libdrm", "mako", "pyyaml", "glslang", "libva", "llvm", "wayland-protocols", "spirv-llvm-translator", "vulkan-loader", "cbindgen", "rust-bindgen", "libglvnd", "libdisplay-info"]
 
 [[source]]
 url = "https://mesa.freedesktop.org/archive/mesa-26.1.7.tar.xz"

@@ -15,6 +15,7 @@ build() {
     meson setup --prefix=$XORG_PREFIX \
                 --buildtype=release   \
                 -D udev=true          \
+                -D intel=enabled      \
                 -D valgrind=disabled  \
                 ..                    &&
     ninja
