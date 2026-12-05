@@ -24,4 +24,10 @@ package() {
     cd "$(cat "$_top/.cwd")"
     make DESTDIR="$pkgdir" install-full
     chgrp -v -R root "$pkgdir"/usr/share/doc/lynx-2.9.3/lynx_doc
+    # its help links say ../lynx_doc//X; the package stores ../lynx_doc/X
+    # (pwpm before 0.2.6 then called it damaged)
+    find "$pkgdir" -type l | while read -r l; do
+        t=$(readlink "$l"); n=$(printf '%s' "$t" | tr -s /)
+        [ "$t" = "$n" ] || ln -sfn "$n" "$l"
+    done
 }
