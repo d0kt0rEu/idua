@@ -17,7 +17,8 @@ build() {
     meson setup ..              \
           --prefix=$XORG_PREFIX \
           --buildtype=release   \
-          -D xkb_output_dir=/var/lib/xkb &&
+          -D xkb_output_dir=/var/lib/xkb \
+          -D xdmcp=false        &&   # (Idua) remote X logins: no use under Wayland, and no libXdmcp
     ninja
     pwd > "$_top/.cwd"
 }
