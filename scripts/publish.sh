@@ -102,8 +102,8 @@ published() { [ -f "$index" ] && grep -qxF "file = \"$1\"" <(sed -n '/^\[\[packa
 
 # 1. The packages asked for, recompressed small for downloading
 #    (zstd -19; local builds use -3 to pack fast).
-newest() { # newest file for a package name in $PKGS
-    find "$PKGS" -maxdepth 1 -name "$1-[0-9]*-*-x86_64.pkg.tar.zst" -printf '%f\n' |
+newest() { # newest file for a package name in $PKGS (or in the folder $2)
+    find "${2:-$PKGS}" -maxdepth 1 -name "$1-[0-9]*-*-x86_64.pkg.tar.zst" -printf '%f\n' |
         awk -v n="$1" 'substr($0, 1, length(n) + 1) == n "-" &&
                        substr($0, length(n) + 2) ~ /^[0-9][^-]*-[0-9]+-x86_64\.pkg\.tar\.zst$/' |
         sort -V | tail -1
@@ -112,6 +112,13 @@ new=()
 for arg in "$@"; do
     if [ -f "$arg" ]; then
         src=$arg
+        # an older build beside a newer one (out/*.pkg.tar.zst after a
+        # release was raised): only the newest goes up
+        pkg=${src##*/}; pkg=${pkg%-*-*-x86_64.pkg.tar.zst}
+        if [ "$(newest "$pkg" "$(dirname "$src")")" != "${src##*/}" ]; then
+            echo "· ${src##*/}: a newer build is beside it, skipped"
+            continue
+        fi
     elif [[ $arg == */* ]]; then
         # a path that isn't there: usually a *.pkg.tar.zst that matched nothing
         echo "✗ $arg: no such file (nothing was built?)"; exit 1
