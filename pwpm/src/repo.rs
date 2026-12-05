@@ -87,6 +87,10 @@ fn index_url(root: &Path) -> Result<String, String> {
 fn agent() -> ureq::Agent {
     ureq::Agent::config_builder()
         .timeout_connect(Some(Duration::from_secs(20)))
+        // A server that stops sending (it happens on GitHub's CDN) would
+        // otherwise hang the download for ever; this fails it as "broke off",
+        // which fetch() tries again
+        .timeout_per_read(Some(Duration::from_secs(60)))
         .user_agent(concat!("pwpm/", env!("CARGO_PKG_VERSION")))
         .build()
         .into()

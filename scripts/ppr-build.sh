@@ -171,14 +171,24 @@ release() {
     if mountpoint -q "$r"; then umount "$r" 2>/dev/null || { sleep 1; umount "$r" 2>/dev/null; } || umount -l "$r"; fi
     return 0
 }
+kill_tree() { local c; for c in $(pgrep -P "$1"); do kill_tree "$c"; done; kill "$1" 2>/dev/null; return 0; }
 cleanup() {
     local m
+    trap '' INT TERM   # a second Ctrl+C mustn't leave mounts behind
+    # builds running in the background (and the pwpm or compiler they run)
+    # stop too: they don't get Ctrl+C themselves
+    for m in $(jobs -p); do kill_tree "$m"; done
     for m in "$work"/runs/*/root; do
         [ -d "$m" ] && release "$m"
     done
     idua_umount_api "$base"
 }
 trap cleanup EXIT
+trap 'echo; log "stopped (Ctrl+C): cleaning up"; exit 130' INT TERM
+# An earlier run that was killed may have left its mounts: release them first
+for m in "$work"/runs/*/root; do
+    [ -d "$m" ] && release "$m"
+done
 if [ ! -d "$base/var/lib/pwpm/local/base-devel" ]; then
     log "base system: base-devel from ppr into $base"
     idua_layout "$base"
@@ -232,6 +242,7 @@ needs() {
 build_one() {
     local n=$1 remote=$2 local_files=$3 run r logf pkg ok cores deps_ok
     run=$work/runs/$n
+    [ -d "$run/root" ] && release "$run/root"
     rm -rf --one-file-system "$run"
     mkdir -p "$run"/{upper,ovl,root}
     mount -t overlay overlay -o "lowerdir=$base,upperdir=$run/upper,workdir=$run/ovl" "$run/root"
