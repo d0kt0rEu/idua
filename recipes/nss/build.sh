@@ -25,6 +25,7 @@ package() {
     cd ../dist
     mkdir -p "$pkgdir"/usr/lib
     install -v -m755 Linux*/lib/*.so "$pkgdir"/usr/lib
+    rm -v "$pkgdir"/usr/lib/libnssckbi.so   # p11-kit provides it (its trust module)
     mkdir -p "$pkgdir"/usr/lib
     install -v -m644 Linux*/lib/*.chk "$pkgdir"/usr/lib
     install -v -m755 -d "$pkgdir"/usr/include/nss

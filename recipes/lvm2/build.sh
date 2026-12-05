@@ -11,13 +11,12 @@ build() {
                 --enable-cmdlib     \
                 --enable-pkgconfig  \
                 --enable-udev_sync  &&
-    make
+    env -u SOURCES make
     pwd > "$_top/.cwd"
 }
 
 package() {
     cd "$(cat "$_top/.cwd")"
-    mount -o remount,dev /tmp
-    make DESTDIR="$pkgdir" install
-    make DESTDIR="$pkgdir" install_systemd_units
+    env -u SOURCES make DESTDIR="$pkgdir" install
+    env -u SOURCES make DESTDIR="$pkgdir" install_systemd_units
 }

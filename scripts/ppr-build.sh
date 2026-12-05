@@ -69,7 +69,8 @@ log() { printf '%s %s\n' "$(date +%H:%M:%S)" "$*"; }
 
 # ---------- recipes ----------
 # key <toml> <key>: a value from [package]/[options] (one line each)
-key() { awk -F= -v k="$2" '$1 ~ "^"k" *$" { sub(/^[^=]*= */, ""); gsub(/^"|" *(#.*)?$/, ""); print; exit }' "$1"; }
+# (a trailing "# comment" isn't part of the value: "network = true  # cargo")
+key() { awk -F= -v k="$2" '$1 ~ "^"k" *$" { sub(/^[^=]*= */, ""); sub(/[ \t]+#.*$/, ""); gsub(/^"|" *$/, ""); print; exit }' "$1"; }
 deps() { # deps <toml> runtime|build: names, one per line
     awk -F= -v k="$2" '/^\[depends\]/ { d = 1; next } /^\[/ { d = 0 }
         d && $1 ~ "^"k" *$" { sub(/^[^=]*= *\[/, ""); sub(/\].*$/, ""); gsub(/[", ]+/, " "); print }' "$1" | tr ' ' '\n' | grep . || true
@@ -190,6 +191,10 @@ else
     "$pwpm" -Uas --root "$base" --progress classic > "$work/logs/base.log" 2>&1 ||
         { tail -20 "$work/logs/base.log"; exit 1; }
 fi
+# Build tools many recipes use without naming them (BLFS counts them as
+# part of a build system): in every build root. base-devel 1-3 has them too.
+"$pwpm" -i cmake nasm --root "$base" --progress classic >> "$work/logs/base.log" 2>&1 ||
+    { tail -20 "$work/logs/base.log"; exit 1; }
 cp -L /etc/resolv.conf "$base/etc/resolv.conf"
 idua_umount_api "$base"
 

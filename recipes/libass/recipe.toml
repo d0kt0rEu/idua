@@ -9,7 +9,7 @@ system  = false
 license = "ISC"
 
 [depends]
-runtime = ["freetype2", "fribidi"]
+runtime = ["freetype2", "fribidi", "harfbuzz"]
 
 [[source]]
 url = "https://github.com/libass/libass/releases/download/0.17.5/libass-0.17.5.tar.xz"

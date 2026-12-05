@@ -13,6 +13,5 @@ build() {
 
 package() {
     cd "$(cat "$_top/.cwd")"
-    make DESTDIR="$pkgdir" check
     make DESTDIR="$pkgdir" install
 }

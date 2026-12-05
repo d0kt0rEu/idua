@@ -20,7 +20,6 @@ build() {
                 --without-systemd     \
                 --enable-dynamic      \
                 --enable-crypt        \
-                --enable-spasswd      \
                 --enable-slapd        \
                 --enable-modules      \
                 --enable-rlookups     \

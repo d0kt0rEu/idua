@@ -15,6 +15,7 @@ build() {
                 -D doxygen=false    \
                 -D bluez5=disabled  \
                 -D tests=false      \
+                -D man=false        \
                 ..                  &&
     ninja
     pwd > "$_top/.cwd"

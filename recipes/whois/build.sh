@@ -13,6 +13,5 @@ build() {
 package() {
     cd "$(cat "$_top/.cwd")"
     make DESTDIR="$pkgdir" prefix=/usr install-whois
-    make DESTDIR="$pkgdir" prefix=/usr install-mkpasswd
     make DESTDIR="$pkgdir" prefix=/usr install-pos
 }
